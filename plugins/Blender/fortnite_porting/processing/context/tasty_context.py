@@ -237,11 +237,18 @@ class TastyImportContext:
     
         r_eye_name = "FACIAL_R_Eye" if is_metahuman else "R_eye"
         l_eye_name = "FACIAL_L_Eye" if is_metahuman else "L_eye"
+
+        def leg_pole_calf(side):
+            calf_names = [f"wolf_calf_{side}", f"dog_calf_{side}", f"calf_{side}"]
+            for name in calf_names:
+                if bone := edit_bones.get(name):
+                    return bone
+            return None
     
         # new name, parent name, (head, tail, roll)
         new_bones = [
-            ("ik_foot_pole_r", "ik_foot_root", Lazy(lambda: (edit_bones["calf_r"].head + Vector((-0.05, -0.75, 0)), edit_bones["calf_r"].head + Vector((-0.05, -0.7, 0)), 0))),
-            ("ik_foot_pole_l", "ik_foot_root", Lazy(lambda: (edit_bones["calf_l"].head + Vector((0.05, -0.75, 0)), edit_bones["calf_l"].head + Vector((0.05, -0.7, 0)), 0))),
+            ("ik_foot_pole_r", "ik_foot_root", Lazy(lambda: (leg_pole_calf("r").head + Vector((-0.05, -0.75, 0)), leg_pole_calf("r").head + Vector((-0.05, -0.7, 0)), 0))),
+            ("ik_foot_pole_l", "ik_foot_root", Lazy(lambda: (leg_pole_calf("l").head + Vector((0.05, -0.75, 0)), leg_pole_calf("l").head + Vector((0.05, -0.7, 0)), 0))),
             ("ik_hand_pole_r", "ik_hand_root", Lazy(lambda: (edit_bones["lowerarm_r"].head + Vector((0, 0.75, 0)), edit_bones["lowerarm_r"].head + Vector((0, 0.7, 0)), 0))),
             ("ik_hand_pole_l", "ik_hand_root", Lazy(lambda: (edit_bones["lowerarm_l"].head + Vector((0, 0.75, 0)), edit_bones["lowerarm_l"].head + Vector((0, 0.7, 0)), 0))),
     
@@ -276,12 +283,11 @@ class TastyImportContext:
             ("ik_finger_middle_l", "ik_hand_parent_l", Lazy(lambda: (edit_bones["middle_03_l"].tail, 2 * edit_bones["middle_03_l"].tail - edit_bones["middle_03_l"].head, edit_bones["middle_03_l"].roll))),
             ("ik_finger_ring_l", "ik_hand_parent_l", Lazy(lambda: (edit_bones["ring_03_l"].tail, 2 * edit_bones["ring_03_l"].tail - edit_bones["ring_03_l"].head, edit_bones["ring_03_l"].roll))),
             ("ik_finger_pinky_l", "ik_hand_parent_l", Lazy(lambda: (edit_bones["pinky_03_l"].tail, 2 * edit_bones["pinky_03_l"].tail - edit_bones["pinky_03_l"].head, edit_bones["pinky_03_l"].roll))),
-    
+
             ("ik_dog_ball_r", "ik_foot_target_r", Lazy(lambda: (edit_bones["dog_ball_r"].tail, 2 * edit_bones["dog_ball_r"].tail - edit_bones["dog_ball_r"].head, edit_bones["dog_ball_r"].roll))),
             ("ik_dog_ball_l", "ik_foot_target_l", Lazy(lambda: (edit_bones["dog_ball_l"].tail, 2 * edit_bones["dog_ball_l"].tail - edit_bones["dog_ball_l"].head, edit_bones["dog_ball_l"].roll))),
-    
-            ("ik_wolf_ball_r", "ik_foot_target_r", Lazy(lambda: (edit_bones["wolf_ball_r"].tail, edit_bones["wolf_ball_r"].tail + Vector((0, 0.25, 0)), edit_bones["wolf_ball_r"].roll))),
-            ("ik_wolf_ball_l", "ik_foot_target_l", Lazy(lambda: (edit_bones["wolf_ball_l"].tail,edit_bones["wolf_ball_l"].tail + Vector((0, 0.25, 0)), edit_bones["wolf_ball_l"].roll))),
+            ("ik_wolf_ball_r", "ik_foot_target_r", Lazy(lambda: (edit_bones["wolf_ball_r"].tail, 2 * edit_bones["wolf_ball_r"].tail - edit_bones["wolf_ball_r"].head, edit_bones["wolf_ball_r"].roll))),
+            ("ik_wolf_ball_l", "ik_foot_target_l", Lazy(lambda: (edit_bones["wolf_ball_l"].tail, 2 * edit_bones["wolf_ball_l"].tail - edit_bones["wolf_ball_l"].head, edit_bones["wolf_ball_l"].roll))),
     
             ("eye_control_r", "head", Lazy(lambda: (edit_bones[r_eye_name].head - Vector((0, 0.325, 0)), edit_bones[r_eye_name].head - Vector((0, 0.35, 0)), edit_bones[r_eye_name].roll))),
             ("eye_control_l", "head", Lazy(lambda: (edit_bones[l_eye_name].head - Vector((0, 0.325, 0)), edit_bones[l_eye_name].head - Vector((0, 0.35, 0)), edit_bones[l_eye_name].roll))),
@@ -682,54 +688,52 @@ class TastyImportContext:
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_l"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
-        
+
             IKBone("dog_ball_r", "ik_dog_ball_r", "ik_foot_pole_r", 4, use_rotation=True, name="IK w/ Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * use_pole", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_r"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
             IKBone("dog_ball_r", "ik_dog_ball_r", None, 4, use_rotation=True, name="IK w/o Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * (1 - use_pole)", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_r"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
-        
             IKBone("dog_ball_l", "ik_dog_ball_l", "ik_foot_pole_l", 4, use_rotation=True, name="IK w/ Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * use_pole", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_l"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
             IKBone("dog_ball_l", "ik_dog_ball_l", None, 4, use_rotation=True, name="IK w/o Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * (1 - use_pole)", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_l"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
-        
+
             IKBone("wolf_ball_r", "ik_wolf_ball_r", "ik_foot_pole_r", 4, use_rotation=True, name="IK w/ Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * use_pole", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_r"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
             IKBone("wolf_ball_r", "ik_wolf_ball_r", None, 4, use_rotation=True, name="IK w/o Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * (1 - use_pole)", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_r"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
-        
             IKBone("wolf_ball_l", "ik_wolf_ball_l", "ik_foot_pole_l", 4, use_rotation=True, name="IK w/ Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * use_pole", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_l"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
                    ])),
             IKBone("wolf_ball_l", "ik_wolf_ball_l", None, 4, use_rotation=True, name="IK w/o Pole",
-                   lock_axes=["X"], limit_axes={"Y": [-15, 15], "Z": [-135, 5]},
+                   lock_axes=["X"],
                    driver=DriverBuilder("use_ik * (1 - use_pole)", [
                        DriverVariable("use_ik", "SINGLE_PROP", target_skeleton, '["use_ik_leg_l"]'),
                        DriverVariable("use_pole", "SINGLE_PROP", target_skeleton, '["use_pole_targets"]')
@@ -774,21 +778,26 @@ class TastyImportContext:
     
             if ik_bone.driver:
                 ik_bone.driver.add_to(constraint, "influence")
-    
+
+        # bone name, lock axes, limit axes
         lock_ik_bones = [
-            ("dog_foot_r", ["X"]),
-            ("dog_foot_l", ["X"]),
-            ("wolf_foot_r", ["X"]),
-            ("wolf_foot_l", ["X"]),
+            ("dog_foot_r", ["X"], {"Z": [-35, 135]}),
+            ("dog_foot_l", ["X"], {"Z": [-35, 135]}),
+            ("wolf_foot_r", ["X"], {"Z": [-35, 135]}),
+            ("wolf_foot_l", ["X"], {"Z": [-35, 135]}),
         ]
-    
-        for name, axes in lock_ik_bones:
+
+        for name, axes, limits in lock_ik_bones:
             if not (bone := pose_bones.get(name)): continue
-    
+
             for axis in axes:
                 setattr(bone, f"lock_ik_{axis.lower()}", True)
-    
-    
+
+            for axis, values in limits.items():
+                setattr(bone, f"use_ik_limit_{axis.lower()}", True)
+                setattr(bone, f"ik_min_{axis.lower()}", radians(values[0]))
+                setattr(bone, f"ik_max_{axis.lower()}", radians(values[1]))
+
         # bone name, target name, target space, owner space, mix, weight
         copy_rotation_bones = [
             ("hand_r", "fk_hand_r", "POSE", "POSE", "REPLACE", 1.0, dont_use_ik_hand_r_driver),
@@ -800,6 +809,16 @@ class TastyImportContext:
             ("hand_l", "ik_hand_parent_l", "POSE", "POSE", "REPLACE", 1.0, use_ik_hand_l_driver),
             ("foot_r", "ik_foot_rot_ctrl_r", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_r_driver),
             ("foot_l", "ik_foot_rot_ctrl_l", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_l_driver),
+
+            ("dog_ball_r", "ik_foot_rot_ctrl_r", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_r_driver),
+            ("dog_ball_l", "ik_foot_rot_ctrl_l", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_l_driver),
+            ("wolf_ball_r", "ik_foot_rot_ctrl_r", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_r_driver),
+            ("wolf_ball_l", "ik_foot_rot_ctrl_l", "POSE", "POSE", "REPLACE", 1.0, use_ik_leg_l_driver),
+
+            ("dog_toe_r", "ball_r", "LOCAL", "LOCAL", "REPLACE", 1.0, None),
+            ("dog_toe_l", "ball_l", "LOCAL", "LOCAL", "REPLACE", 1.0, None),
+            ("wolf_toe_r", "ball_r", "LOCAL", "LOCAL", "REPLACE", 1.0, None),
+            ("wolf_toe_l", "ball_l", "LOCAL", "LOCAL", "REPLACE", 1.0, None),
     
             ("R_eye_lid_upper_mid", "R_eye", "LOCAL_OWNER_ORIENT", "LOCAL_WITH_PARENT", "REPLACE", 0.25, None),
             ("R_eye_lid_lower_mid", "R_eye", "LOCAL_OWNER_ORIENT", "LOCAL_WITH_PARENT", "REPLACE", 0.25, None),
@@ -1086,6 +1105,28 @@ class TastyImportContext:
             "thigh_l",
             "calf_l",
             "foot_l",
+
+            "dog_thigh_r",
+            "dog_calf_r",
+            "dog_foot_r",
+            "dog_ball_r",
+            "dog_toe_r",
+            "dog_thigh_l",
+            "dog_calf_l",
+            "dog_foot_l",
+            "dog_ball_l",
+            "dog_toe_l",
+
+            "wolf_thigh_r",
+            "wolf_calf_r",
+            "wolf_foot_r",
+            "wolf_ball_r",
+            "wolf_toe_r",
+            "wolf_thigh_l",
+            "wolf_calf_l",
+            "wolf_foot_l",
+            "wolf_ball_l",
+            "wolf_toe_l",
     
             "thumb_01_r",
             "thumb_02_r",
