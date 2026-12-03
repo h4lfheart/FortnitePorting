@@ -29,6 +29,7 @@ public class FortnitePortingAPI(RestClient client) : APIBase(client)
     public async Task<FortniteVersionResponse?> FortniteVersion(string version = "latest")
         => await ExecuteAsync<FortniteVersionResponse>($"fortnite/versions/{version}");
 
+    public async Task<ManifestsResponse?> Manifests() => await ExecuteAsync<ManifestsResponse>("fortnite/manifests");
     
     // Auth
     public async Task<AuthResponse?> AuthInfo() => await ExecuteAsync<AuthResponse?>("auth/info");
