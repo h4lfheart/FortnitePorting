@@ -58,9 +58,6 @@ public partial class AppWindowModel(
         var broadcastResponse = await _api.FortnitePorting.Broadcasts();
         foreach (var broadcast in broadcastResponse.Entries)
         {
-            if (!broadcast.IsEnabled)
-                continue;
-
             var satisfiesMaxVersion = broadcast.MaxVersion is null || Globals.Version <= broadcast.MaxVersion;
             var satisfiesMinVersion = broadcast.MinVersion is null || Globals.Version >= broadcast.MinVersion;
 

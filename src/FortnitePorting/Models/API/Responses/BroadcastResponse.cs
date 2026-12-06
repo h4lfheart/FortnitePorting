@@ -15,5 +15,4 @@ public class BroadcastResponseEntry
     [JsonProperty("timestamp")] public DateTime Timestamp { get; set; }
     [JsonProperty("minVersion")] public FPVersion? MinVersion { get; set; }
     [JsonProperty("maxVersion")] public FPVersion? MaxVersion { get; set; }
-    [JsonProperty("isEnabled")] public bool IsEnabled { get; set; }
 }
