@@ -74,7 +74,7 @@ public class MaterialNodeTree : NodeTree
     {
         if (!materialFunction.TryLoadEditorData<UMaterialFunctionEditorOnlyData>(out var editorData) || editorData is null)
         {
-            Info.Message("Material Preview", $"Failed to load {materialFunction.Name} because it has no editor-only data.");
+            Info.Message("Material Preview", $"Failed to load {materialFunction.Name} because it has no editor-only data. Is your UEFN installation up-to-date?");
             return;
         }
         
@@ -86,7 +86,7 @@ public class MaterialNodeTree : NodeTree
     {
         if (!material.TryLoadEditorData<UMaterialEditorOnlyData>(out var editorData) || editorData is null)
         {
-            Info.Message("Material Preview", $"Failed to load {material.Name} because it has no editor-only data.");
+            Info.Message("Material Preview", $"Failed to load {material.Name} because it has no editor-only data. Is your UEFN installation up-to-date?");
             return;
         }
         
