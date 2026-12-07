@@ -98,7 +98,7 @@ public partial class FlatItem : ObservableObject
         await TaskService.RunDispatcherAsync(() =>
         {
             ChatVM.PendingGameFile = new PendingGameFileAttachment(Path, icon, displayName);
-            Navigation.App.Open<ChatView>();
+            Navigation.CreateBuilder<ChatView>().Open();
         });
     }
 }

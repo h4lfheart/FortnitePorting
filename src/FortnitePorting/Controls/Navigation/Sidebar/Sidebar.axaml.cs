@@ -10,7 +10,6 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Lucdem.Avalonia.SourceGenerators.Attributes;
 
@@ -38,7 +37,6 @@ public partial class Sidebar : UserControl
     [AvaDirectProperty] private Control _header;
     [AvaDirectProperty] private Control _footer;
     [AvaDirectProperty] private ObservableCollection<ISidebarItem> _items = [];
-    [AvaDirectProperty] private bool _autoSelectDefault = true;
 
     public static readonly StyledProperty<ObservableCollection<ISidebarItem>> FlattenedItemsProperty =
         AvaloniaProperty.Register<Sidebar, ObservableCollection<ISidebarItem>>(nameof(FlattenedItems), new ObservableCollection<ISidebarItem>());
@@ -59,7 +57,6 @@ public partial class Sidebar : UserControl
     }
 
     private SidebarItemButton? _selectedButton;
-    private bool _hasSelectedFirstButton;
     private bool _isUpdatingSelection;
     private readonly Dictionary<SidebarItemsSource, EventHandler> _itemsSourceSubscriptions = new();
     private readonly Dictionary<SidebarItemButton, (SidebarItemsSource itemsSource, object dataItem)> _buttonToDataMap = new();
@@ -93,22 +90,6 @@ public partial class Sidebar : UserControl
         Items.CollectionChanged += OnItemsCollectionChanged;
         this.GetObservable(SelectedItemProperty).Subscribe(OnSelectedItemChanged);
         AddHandler(ItemDragDropEvent, OnItemDragDropInternal);
-
-        AttachedToVisualTree += async (sender, args) =>
-        {
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                if (_hasSelectedFirstButton) return;
-
-                var firstValidButton = GetAllButtons().FirstOrDefault(b => b.Tag is not null);
-                if (firstValidButton is not null)
-                {
-                    if (AutoSelectDefault)
-                        SelectButton(firstValidButton);
-                    _hasSelectedFirstButton = true;
-                }
-            }, DispatcherPriority.Background);
-        };
 
         RebuildFlattenedItems();
     }
@@ -302,6 +283,11 @@ public partial class Sidebar : UserControl
             button.RaiseSelected();
         else
             SelectButton(button);
+    }
+
+    public void SelectFirst()
+    {
+        SelectButton(GetAllButtons().FirstOrDefault(button => button.Tag is not null));
     }
 
     public void SelectButton(SidebarItemButton? button, bool raiseEvent = true)

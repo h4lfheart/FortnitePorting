@@ -15,6 +15,7 @@ using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Supabase.Tables;
 using FortnitePorting.Services;
+using FortnitePorting.ViewModels;
 using FortnitePorting.Views;
 
 namespace FortnitePorting.Models.Chat;
@@ -116,9 +117,14 @@ public partial class ChatMessage : ObservableObject, IChatFeedItem
     public void NavigateToFiles()
     {
         if (string.IsNullOrEmpty(GameFilePath) || UEParse.Provider is null) return;
-        Navigation.App.Open<FilesView>();
-        FilesVM.JumpTo(UEParse.Provider.FixPath(GameFilePath));
-        AppWM.Window.BringToTop();
+        var path = UEParse.Provider.FixPath(GameFilePath);
+        Navigation.CreateBuilder<FilesView>()
+            .OnReady<FilesViewModel>(files =>
+            {
+                files.JumpTo(path);
+                AppWM.Window.BringToTop();
+            })
+            .Open();
     }
 
     public void LoadGameFileData()

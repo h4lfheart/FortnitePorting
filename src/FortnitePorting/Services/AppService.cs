@@ -181,9 +181,13 @@ public class AppService : IService
                     if (UEParse.Provider is not null)
                         filePath = UEParse.Provider.FixPath(filePath);
 
-                    Navigation.App.Open<FilesView>();
-                    FilesVM.JumpTo(filePath);
-                    AppWM.Window.BringToTop();
+                    Navigation.CreateBuilder<FilesView>()
+                        .OnReady<FilesViewModel>(files =>
+                        {
+                            files.JumpTo(filePath);
+                            AppWM.Window.BringToTop();
+                        })
+                        .Open();
                     break;
                 }
                 case var _ when path.StartsWith("route"):
@@ -220,7 +224,7 @@ public class AppService : IService
         
         if (AppSettings.Installation.FinishedSetup)
         {
-            Navigation.App.Open<HomeView>();
+            Navigation.CreateBuilder<HomeView>().Open();
         }
 
         if (e.Args is { Length: > 0 } args

@@ -30,6 +30,7 @@ public partial class AssetsView : ViewBase<AssetsViewModel>
     {
         InitializeComponent();
 
+        Navigation.Assets.IsHostActive = () => Navigation.App.IsShowing(typeof(AssetsView));
         Navigation.Assets.Initialize(Sidebar);
         Navigation.Assets.AddBehaviorResolver<EExportType>(ChangeTab);
         Navigation.Assets.AddBehaviorResolver<string>(type =>

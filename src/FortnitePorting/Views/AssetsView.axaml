@@ -29,7 +29,7 @@
             <ColumnDefinition Width="6*" />
         </Grid.ColumnDefinitions>
 
-        <sidebar:Sidebar x:Name="Sidebar" Grid.Column="0" ItemSelected="OnItemSelected" AutoSelectDefault="False">
+        <sidebar:Sidebar x:Name="Sidebar" Grid.Column="0" ItemSelected="OnItemSelected">
             <sidebar:Sidebar.Items>
                 <sidebar:SidebarItemsSource ItemsSource="{Binding SidebarItems}" />
             </sidebar:Sidebar.Items>

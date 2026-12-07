@@ -26,6 +26,6 @@ public partial class ApplicationSetupViewModel() : ViewModelBase
     [RelayCommand]
     public async Task Continue()
     {
-        Navigation.Setup.Open<InstallationSetupView>();
+        Navigation.CreateBuilder<InstallationSetupView>().Open();
     }
 }

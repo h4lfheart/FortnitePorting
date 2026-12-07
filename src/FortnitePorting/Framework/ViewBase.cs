@@ -16,17 +16,28 @@ public abstract class ViewBase<T> : UserControl where T : ViewModelBase
         DataContext = ViewModel;
     }
 
-    protected override async void OnLoaded(RoutedEventArgs e)
+    protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
 
         if (!ViewModel.IsInitialized)
         {
             ViewModel.IsInitialized = true;
-            TaskService.Run(ViewModel.Initialize);
+            TaskService.Run(async () =>
+            {
+                await ViewModel.Initialize();
+                await TaskService.RunDispatcherAsync(FinishOpen);
+            });
+            return;
         }
 
-        await ViewModel.OnViewOpened();
+        TaskService.RunDispatcher(FinishOpen);
+    }
+
+    private void FinishOpen()
+    {
+        Navigation.NotifyViewReady(GetType());
+        TaskService.RunDispatcher(ViewModel.OnViewOpened);
     }
 
     protected override async void OnUnloaded(RoutedEventArgs e)

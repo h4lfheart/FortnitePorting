@@ -13,7 +13,7 @@ public partial class FinishedSetupViewModel : ViewModelBase
     {
         AppSettings.Installation.FinishedSetup = true;
         AppSettings.Application.NextKofiAskDate = DateTime.Today.AddDays(7);
-        Navigation.App.Open<HomeView>();
+        Navigation.CreateBuilder<HomeView>().Open();
         AppSettings.Save();
     }
 }

@@ -12,6 +12,7 @@ using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Nodes;
 using FortnitePorting.Services;
+using FortnitePorting.ViewModels;
 using FortnitePorting.Views;
 
 namespace FortnitePorting.WindowModels;
@@ -53,10 +54,13 @@ public abstract partial class NodeGraphPreviewWindowModelBase<TTree>(SettingsSer
         if (asset is null) return;
 
         var assetPath = UEParse.Provider.FixPath(UEParse.Provider.FixPath(asset.GetPathName().SubstringBefore(".")));
-        FilesVM.JumpTo(assetPath);
-
-        Navigation.App.Open<FilesView>();
-        AppWM.Window.BringToTop();
+        Navigation.CreateBuilder<FilesView>()
+            .OnReady<FilesViewModel>(files =>
+            {
+                files.JumpTo(assetPath);
+                AppWM.Window.BringToTop();
+            })
+            .Open();
     }
 
     [RelayCommand]
@@ -66,10 +70,13 @@ public abstract partial class NodeGraphPreviewWindowModelBase<TTree>(SettingsSer
         if (asset is null) return;
 
         var assetPath = UEParse.Provider.FixPath(UEParse.Provider.FixPath(asset.GetPathName().SubstringBefore(".")));
-        FilesVM.JumpTo(assetPath);
-
-        Navigation.App.Open<FilesView>();
-        AppWM.Window.BringToTop();
+        Navigation.CreateBuilder<FilesView>()
+            .OnReady<FilesViewModel>(files =>
+            {
+                files.JumpTo(assetPath);
+                AppWM.Window.BringToTop();
+            })
+            .Open();
     }
 
     public void Load(UObject obj)

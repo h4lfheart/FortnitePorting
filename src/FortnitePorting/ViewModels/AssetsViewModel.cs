@@ -105,15 +105,17 @@ public partial class AssetsViewModel(
             }
         });
 
-        _navigation.Assets.Open(_settings.Application.UseDefaultExportLoadType
+        _navigation.Assets.OpenInitial(_settings.Application.UseDefaultExportLoadType
             ? _settings.Application.DefaultExportLoadType
             : EExportType.Outfit);
     }
 
     public override async Task OnViewOpened()
     {
-        if (_assetLoader.ActiveLoader is null) return;
-        _navigation.Assets.Open(_assetLoader.ActiveLoader.Type);
+        if (_assetLoader.ActiveLoader is null)
+            return;
+
+        _navigation.Assets.OpenInitial(_assetLoader.ActiveLoader.Type);
     }
 
     public override async Task OnViewExited()
@@ -279,14 +281,16 @@ public partial class AssetsViewModel(
     [RelayCommand]
     public async Task OpenSettings()
     {
-        _navigation.App.Open<ExportSettingsView>();
-        _navigation.ExportSettings.Open(ExportLocation);
+        _navigation.CreateBuilder<ExportSettingsView>()
+            .Select(ExportLocation)
+            .Open();
     }
 
     public void ChangeTab(EExportType assetType)
     {
         if (_assetLoader.ActiveLoader?.Type == assetType) return;
 
+        _assetLoader.Set(assetType);
         _discord.Update(assetType);
 
         var loaders = _assetLoader.Categories.SelectMany(category => category.Loaders);
