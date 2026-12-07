@@ -113,12 +113,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
                 {
                     Text = "Open Installation Settings",
                     IsPrimary = true,
-                    Action = () => TaskService.Run(async () =>
-                    {
-                        AppWM.OpenSettings();
-                        await Task.Delay(250);
-                        Navigation.Settings.Open<InstallationSettingsView>();
-                    })
+                    Action = () => Navigation.CreateBuilder<InstallationSettingsView>().Open()
                 },
                 new DialogButton
                 {

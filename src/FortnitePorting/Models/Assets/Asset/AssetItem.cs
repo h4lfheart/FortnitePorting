@@ -15,6 +15,7 @@ using FortnitePorting.Framework;
 using FortnitePorting.Models.Chat;
 using FortnitePorting.Models.Clipboard;
 using FortnitePorting.Services;
+using FortnitePorting.ViewModels;
 using FortnitePorting.Views;
 using FortnitePorting.Windows;
 using Newtonsoft.Json;
@@ -187,12 +188,14 @@ public class AssetItem : Base.BaseAssetItem
 
     public override async Task NavigateTo()
     {
-        Navigation.App.Open<FilesView>();
-
         var assetPath = UEParse.Provider!.FixPath(CreationData.Object.GetPathName().SubstringBefore("."));
-        FilesVM.JumpTo(assetPath);
-        
-        AppWM.Window.BringToTop();
+        Navigation.CreateBuilder<FilesView>()
+            .OnReady<FilesViewModel>(files =>
+            {
+                files.JumpTo(assetPath);
+                AppWM.Window.BringToTop();
+            })
+            .Open();
     }
 
     public override async Task CopyPath()
@@ -255,7 +258,7 @@ public class AssetItem : Base.BaseAssetItem
         TaskService.RunDispatcher(() =>
         {
             ChatVM.PendingGameFile = new PendingGameFileAttachment(path, icon, displayName);
-            Navigation.App.Open<ChatView>();
+            Navigation.CreateBuilder<ChatView>().Open();
         });
     }
 }

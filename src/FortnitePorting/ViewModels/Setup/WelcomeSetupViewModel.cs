@@ -13,6 +13,6 @@ public partial class WelcomeSetupViewModel : ViewModelBase
     [RelayCommand]
     public async Task Continue()
     {
-        Navigation.Setup.Open<ApplicationSetupView>();
+        Navigation.CreateBuilder<ApplicationSetupView>().Open();
     }
 }

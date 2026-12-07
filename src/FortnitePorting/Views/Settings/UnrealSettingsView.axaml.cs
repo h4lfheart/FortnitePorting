@@ -9,6 +9,7 @@ public partial class UnrealSettingsView : SettingsSectionViewBase<UnrealSettings
     public UnrealSettingsView() : base(AppSettings.ExportSettings.Unreal)
     {
         InitializeComponent();
+        SettingsSidebar.SelectFirst();
     }
 
     private void OnItemSelected(object? sender, SidebarItemSelectedArgs e)

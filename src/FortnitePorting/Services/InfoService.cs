@@ -154,12 +154,7 @@ public partial class InfoService : ObservableObject, IService, ILogEventSink
             new DialogButton
             {
                 Text = "Open Console",
-                Action = () => TaskService.Run(async () =>
-                {
-                    AppWM.OpenSettings();
-                    await Task.Delay(250);
-                    Navigation.Settings.Open<ConsoleView>();
-                })
+                Action = () => Navigation.CreateBuilder<ConsoleView>().Open()
             },
             new DialogButton
             {

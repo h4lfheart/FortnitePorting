@@ -37,6 +37,13 @@ public partial class InstallationSettingsViewModel : SettingsViewModelBase
     public override async Task Initialize()
     {
         Profiles.CollectionChanged += (sender, args) => OnPropertyChanged(nameof(CanRemoveProfiles));
+
+        if (SelectedEditProfile is not null)
+            return;
+
+        var profile = Profiles.FirstOrDefault(profile => profile.IsSelected) ?? Profiles.FirstOrDefault();
+        if (profile is not null)
+            SelectedEditProfile = profile;
     }
 
     [RelayCommand]
@@ -119,7 +126,7 @@ public partial class InstallationSettingsViewModel : SettingsViewModelBase
                     Action = () => TaskService.Run(async () =>
                     {
                         AppSettings.Save();
-                        Navigation.App.Open<HomeView>();
+                        Navigation.CreateBuilder<HomeView>().Open();
                         await App.ReloadInstallationAsync();
                     })
                 },

@@ -9,6 +9,7 @@ public partial class BlenderSettingsView : SettingsSectionViewBase<BlenderSettin
     public BlenderSettingsView() : base(AppSettings.ExportSettings.Blender)
     {
         InitializeComponent();
+        SettingsSidebar.SelectFirst();
     }
 
     private void OnItemSelected(object? sender, SidebarItemSelectedArgs e)

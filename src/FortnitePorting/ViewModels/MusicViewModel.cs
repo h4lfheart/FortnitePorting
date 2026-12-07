@@ -25,7 +25,7 @@ public partial class MusicViewModel : ViewModelBase, IResettable
 {
     [ObservableProperty] private ReadOnlyObservableCollection<MusicPackItem> _activeCollection;
     [ObservableProperty] private string _searchFilter = string.Empty;
-    [ObservableProperty] private RadioPlaylist _activePlaylist;
+    [ObservableProperty] private RadioPlaylist _activePlaylist = RadioPlaylist.Default;
     [ObservableProperty] private ObservableCollection<RadioPlaylist> _playlists = [RadioPlaylist.Default];
 
     public RadioPlaylist[] CustomPlaylists => Playlists.Where(p => !p.IsDefault).ToArray();

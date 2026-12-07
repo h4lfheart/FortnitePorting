@@ -12,6 +12,7 @@ using CUE4Parse.Utils;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Clipboard;
+using FortnitePorting.ViewModels;
 using FortnitePorting.Views;
 
 namespace FortnitePorting.Models.Assets;
@@ -96,12 +97,14 @@ public partial class ObjectStyleData : BaseStyleData
 
     public override async Task NavigateTo()
     {
-        Navigation.App.Open<FilesView>();
-
         var assetPath = UEParse.Provider.FixPath(StyleData.GetPathName().SubstringBefore("."));
-        FilesVM.JumpTo(assetPath);
-        
-        AppWM.Window.BringToTop();
+        Navigation.CreateBuilder<FilesView>()
+            .OnReady<FilesViewModel>(files =>
+            {
+                files.JumpTo(assetPath);
+                AppWM.Window.BringToTop();
+            })
+            .Open();
     }
 }
 

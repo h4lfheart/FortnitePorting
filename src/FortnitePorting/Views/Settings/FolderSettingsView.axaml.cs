@@ -9,6 +9,7 @@ public partial class FolderSettingsView : SettingsSectionViewBase<FolderSettings
     public FolderSettingsView() : base(AppSettings.ExportSettings.Folder)
     {
         InitializeComponent();
+        SettingsSidebar.SelectFirst();
     }
 
     private void OnItemSelected(object? sender, SidebarItemSelectedArgs e)

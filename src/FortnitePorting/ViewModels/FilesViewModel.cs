@@ -118,8 +118,9 @@ public partial class FilesViewModel(
     [RelayCommand]
     public async Task OpenSettings()
     {
-        _navigation.App.Open<ExportSettingsView>();
-        _navigation.ExportSettings.Open(AssetExportLocation);
+        _navigation.CreateBuilder<ExportSettingsView>()
+            .Select(AssetExportLocation)
+            .Open();
     }
 
     [RelayCommand]

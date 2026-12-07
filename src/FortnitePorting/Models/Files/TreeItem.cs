@@ -100,7 +100,7 @@ public partial class TreeItem : ObservableObject
         await TaskService.RunDispatcherAsync(() =>
         {
             ChatVM.PendingGameFile = new PendingGameFileAttachment(FilePath, icon, displayName);
-            Navigation.App.Open<ChatView>();
+            Navigation.CreateBuilder<ChatView>().Open();
         });
     }
 }

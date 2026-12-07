@@ -96,7 +96,7 @@ public partial class InstallationSetupViewModel : ViewModelBase
     {
         AppSettings.Installation.Profiles.Add(Profile);
         
-        Navigation.Setup.Open<OnlineSetupView>();
+        Navigation.CreateBuilder<OnlineSetupView>().Open();
     }
 }
 

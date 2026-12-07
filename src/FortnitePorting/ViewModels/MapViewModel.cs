@@ -291,8 +291,9 @@ public partial class MapViewModel(
     [RelayCommand]
     public async Task OpenSettings()
     {
-        _navigation.App.Open<ExportSettingsView>();
-        _navigation.ExportSettings.Open(ExportLocation);
+        _navigation.CreateBuilder<ExportSettingsView>()
+            .Select(ExportLocation)
+            .Open();
     }
     
     [RelayCommand]

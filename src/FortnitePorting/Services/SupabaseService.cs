@@ -139,7 +139,7 @@ public partial class SupabaseService : ObservableObject, IService
     {
         // TODO on sign out event to decouple ui responsiblities
         if (Navigation.Settings.IsTabOpen<AccountSettingsView>())
-            Navigation.Settings.Open<ApplicationSettingsView>();
+            Navigation.CreateBuilder<ApplicationSettingsView>().Open();
 
         await Chat.Uninitialize();
 
