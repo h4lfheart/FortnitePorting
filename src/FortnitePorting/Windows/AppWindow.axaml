@@ -90,6 +90,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="{ext:Space 2}" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
@@ -109,9 +110,34 @@
                                 </Grid>
                             </controls:ContentCard>
 
-                            <sidebar:SidebarItemSeparator Grid.Row="1" />
+                            <controls:ContentCard Grid.Row="1"
+                                                  Classes="Interactive"
+                                                  Margin="{ext:Space 0, 0, 0, 2}"
+                                                  Padding="{ext:Space 1.5, 1}"
+                                                  PointerPressed="OnCommandPaletteClick">
+                                <Grid ColumnDefinitions="Auto, Auto, *, Auto">
+                                    <material:MaterialIcon Grid.Column="0"
+                                                           Kind="Magnify"
+                                                           Width="16" Height="16"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextFillSecondaryBrush}" />
 
-                            <Grid Grid.Row="3"
+                                    <TextBlock Grid.Column="1"
+                                               Text="Search"
+                                               Margin="{ext:Space 1, 0, 0, 0}"
+                                               VerticalAlignment="Center"
+                                               Classes="TextFillColorSecondaryBrush" />
+
+                                    <TextBlock Grid.Column="3"
+                                               Text="Ctrl+K"
+                                               VerticalAlignment="Center"
+                                               Classes="CaptionTextBlockStyle TextFillColorTertiaryBrush" />
+                                </Grid>
+                            </controls:ContentCard>
+
+                            <sidebar:SidebarItemSeparator Grid.Row="2" />
+
+                            <Grid Grid.Row="4"
                                   ColumnDefinitions="* Auto"
                                   IsVisible="{Binding Settings.Account.SupaBase.IsLoggedIn}">
                                 <Grid Grid.Column="0" ColumnDefinitions="Auto *">
@@ -144,7 +170,7 @@
                                         Command="{Binding OpenSettingsCommand}" />
                             </Grid>
 
-                            <Grid Grid.Row="3" ColumnDefinitions="* Auto"
+                            <Grid Grid.Row="4" ColumnDefinitions="* Auto"
                                   IsVisible="{Binding !Settings.Account.SupaBase.IsLoggedIn}">
                                 <Button Grid.Column="0"
                                         Content="{controls:ImageText 'Sign In', 'avares://FortnitePorting/Assets/Icons/Discord.png'}"

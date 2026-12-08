@@ -58,6 +58,12 @@ public partial class AppWindow : WindowBase<AppWindowModel>
         App.Launch(Globals.DOCS_URL);
     }
 
+    private void OnCommandPaletteClick(object? sender, PointerPressedEventArgs e)
+    {
+        _commandPalette.Open();
+        e.Handled = true;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);

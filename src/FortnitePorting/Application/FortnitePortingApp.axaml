@@ -136,6 +136,20 @@
             </Style>
         </Style>
 
+        <Style Selector="controls|ContentCard.Interactive">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource FPButtonBackground}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.083" />
+                </Transitions>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOver}" />
+            </Style>
+        </Style>
+
         <Style Selector="controls|ContentCard.Selected">
             <Setter Property="Background" Value="{DynamicResource FPButtonBackground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource FPButtonBorderBrush}" />
