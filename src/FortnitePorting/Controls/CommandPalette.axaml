@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:material="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:models="clr-namespace:FortnitePorting.Models.CommandPalette"
+             xmlns:viewModels="clr-namespace:FortnitePorting.ViewModels"
+             mc:Ignorable="d"
+             d:DesignWidth="1600" d:DesignHeight="900"
+             x:Class="FortnitePorting.Controls.CommandPalette"
+             x:DataType="viewModels:CommandPaletteViewModel"
+             IsHitTestVisible="{Binding IsOpen}"
+             Focusable="True">
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="models:CommandPaletteEntry">
+            <StackPanel>
+                <TextBlock Text="{Binding Group, Converter={StaticResource EnumToString}}"
+                           IsVisible="{Binding ShowGroupHeader}"
+                           FontSize="13"
+                           FontFamily="{StaticResource SFTextRegular}"
+                           Classes="TextFillColorTertiaryBrush"
+                           Margin="{ext:Space 2, 1, 2, 0.5}"
+                           IsHitTestVisible="False" />
+
+                <Grid MinHeight="40" ClipToBounds="False">
+                    <controls:ContentCard CornerRadius="16"
+                                          ClipToBounds="False"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"
+                                          BorderThickness="0"
+                                          Classes.Selected="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                          Classes.NotSelected="{Binding !IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, FallbackValue=True}" />
+
+                    <Grid ColumnDefinitions="Auto, *, Auto"
+                          Margin="{ext:Space 2, 0.5}"
+                          IsHitTestVisible="False">
+                        <Grid Grid.Column="0"
+                              Width="20" Height="20"
+                              VerticalAlignment="Center"
+                              IsHitTestVisible="False">
+                            <material:MaterialIcon IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNull}}"
+                                                   Kind="{Binding Icon}"
+                                                   Width="20" Height="20"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillSecondaryBrush}" />
+                            <Border IsVisible="{Binding IconBitmap, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Width="20" Height="20"
+                                    ClipToBounds="True"
+                                    CornerRadius="4">
+                                <Image Width="20" Height="20"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality"
+                                       Source="{Binding IconBitmap}" />
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Grid.Column="1"
+                                   Margin="{ext:Space 2, 0, 0, 0}"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding Title, Converter={StaticResource TitleCaseString}}"
+                                   FontFamily="{StaticResource SFTextRegular}"
+                                   Classes="TextFillColorPrimaryBrush"
+                                   TextTrimming="CharacterEllipsis"
+                                   IsHitTestVisible="False" />
+
+                        <TextBlock Grid.Column="2"
+                                   Margin="{ext:Space 2, 0, 0, 0}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding Subtitle}"
+                                   IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                                   IsHitTestVisible="False" />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Panel IsVisible="{Binding IsOpen}">
+        <Border x:Name="Backdrop"
+                Background="{DynamicResource DialogOverlayBackgroundBrush}"
+                PointerPressed="OnBackdropPointerPressed" />
+
+        <Grid VerticalAlignment="Center" ColumnDefinitions="*, 540, *"
+              Margin="{ext:Space 2}">
+            <controls:ContentCard Grid.Column="1"
+                                  ClipToBounds="False"
+                                  MaxHeight="560">
+                <Grid RowDefinitions="Auto, Auto, *"
+                      Margin="{ext:Space 2}">
+                    <controls:SearchBar Grid.Row="0"
+                                        x:Name="SearchBar"
+                                        Watermark="Search"
+                                        Text="{Binding Query, Mode=TwoWay}" />
+
+                    <Border Grid.Row="1" Height="{ext:Space 1}" />
+
+                    <Grid Grid.Row="2"
+                          MinHeight="200"
+                          MaxHeight="460">
+                        <TextBlock Text="No Items Found"
+                                   IsVisible="{Binding !HasResults}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Classes="BodyTextBlockStyle TextFillColorSecondaryBrush" />
+
+                        <controls:DynamicFadeScrollViewer IsVisible="{Binding HasResults}"
+                                                          HorizontalScrollBarVisibility="Disabled"
+                                                          VerticalScrollBarVisibility="Auto"
+                                                          ClipToBounds="False">
+                            <ListBox x:Name="ResultsList"
+                                     Classes="Bare"
+                                     ItemsSource="{Binding Results}"
+                                     SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Focusable="False"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     ContainerPrepared="OnResultsContainerPrepared"
+                                     PointerReleased="OnResultsPointerReleased">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+                        </controls:DynamicFadeScrollViewer>
+                    </Grid>
+                </Grid>
+            </controls:ContentCard>
+        </Grid>
+    </Panel>
+</UserControl>

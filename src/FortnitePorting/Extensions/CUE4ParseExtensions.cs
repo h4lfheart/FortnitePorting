@@ -48,7 +48,7 @@ public static class CUE4ParseExtensions
             typeName = typeName.Replace("EditorOnlyData", string.Empty);
 
             var filePath = $"avares://FortnitePorting/Assets/Unreal/{typeName}_64x.png";
-            return !AssetLoader.Exists(new Uri(filePath)) ? null : ImageExtensions.AvaresBitmap(filePath);
+            return ImageExtensions.AvaresBitmapOrDefault(filePath);
         }
     }
 }

@@ -36,6 +36,9 @@ public partial class SearchBar : UserControl
 
     private void OnTextBoxKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Handled)
+            return;
+
         RaiseEvent(new KeyEventArgs
         {
             RoutedEvent = KeyDownEvent,
@@ -44,6 +47,8 @@ public partial class SearchBar : UserControl
             KeyModifiers = e.KeyModifiers
         });
     }
+
+    public void FocusQuery() => PART_TextBox.Focus();
 
     private void OnClearPressed(object? sender, PointerPressedEventArgs e)
     {
