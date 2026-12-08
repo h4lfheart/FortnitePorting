@@ -119,7 +119,7 @@ public partial class AssetLoader : ObservableObject
     [ObservableProperty] private ObservableCollection<FilterItem> _activeFilters = [];
     public List<FilterCategory> FilterCategories { get; } =
     [
-        new("APPLICATION")
+        new("Application")
         {
             Filters = 
             [
@@ -127,7 +127,7 @@ public partial class AssetLoader : ObservableObject
                 new FilterItem("Hidden Items", asset => asset.CreationData.IsHidden)
             ]
         },
-        new("COSMETIC")
+        new("Cosmetic")
         {
             Filters = 
             [
@@ -148,7 +148,7 @@ public partial class AssetLoader : ObservableObject
                 EExportType.LoadingScreen
             ]
         },
-        new("EMOTE")
+        new("Emote")
         {
             Filters = 
             [
@@ -160,7 +160,7 @@ public partial class AssetLoader : ObservableObject
                 EExportType.Emote
             ]
         },
-        new("GAME")
+        new("Game")
         {
             Filters = 
             [
@@ -182,7 +182,7 @@ public partial class AssetLoader : ObservableObject
                 EExportType.Trap
             ]
         },
-        new("CREATIVE")
+        new("Creative")
         {
             Filters = 
             [
@@ -195,7 +195,7 @@ public partial class AssetLoader : ObservableObject
                EExportType.Prefab
             ]
         },
-        new("ITEM")
+        new("Item")
         {
             Filters = 
             [
@@ -208,6 +208,19 @@ public partial class AssetLoader : ObservableObject
             AllowedTypes = 
             [
                 EExportType.Item
+            ]
+        },
+        new("Builds")
+        {
+            Filters = 
+            [
+                new FilterItem("Level 1", asset => asset.CreationData.DisplayName.Contains("L1")),
+                new FilterItem("Level 2", asset => asset.CreationData.DisplayName.Contains("L2")),
+                new FilterItem("Level 3", asset => asset.CreationData.DisplayName.Contains("L3"))
+            ],
+            AllowedTypes = 
+            [
+                EExportType.Build
             ]
         }
     ];
