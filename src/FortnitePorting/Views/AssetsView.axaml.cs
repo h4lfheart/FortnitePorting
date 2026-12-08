@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using FortnitePorting.Controls;
 using FortnitePorting.Controls.Navigation.Sidebar;
 using FortnitePorting.Controls.WrapPanel;
 using FortnitePorting.Framework;
@@ -98,6 +99,14 @@ public partial class AssetsView : ViewBase<AssetsViewModel>
         if (sender is not CheckBox { Content: not null, IsChecked: { } isChecked, DataContext: FilterItem filterItem }) return;
 
         ViewModel.UpdateFilter(filterItem, isChecked);
+    }
+
+    private void OnSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        if (sender is not SearchBar searchBar) return;
+
+        ViewModel.AssetLoader.ActiveLoader.SearchFilter = searchBar.Text;
     }
 
     private void OnItemSelected(object? sender, SidebarItemSelectedArgs e)
