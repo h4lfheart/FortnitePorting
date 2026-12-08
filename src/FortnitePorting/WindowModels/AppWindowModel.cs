@@ -47,7 +47,7 @@ public partial class AppWindowModel(
 
     public override async Task Initialize()
     {
-        if (!_settings.Installation.FinishedSetup)
+        if (!Settings.Installation.FinishedSetup)
         {
             await TaskService.RunDispatcherAsync(() =>
             {
@@ -60,9 +60,10 @@ public partial class AppWindowModel(
         {
             var satisfiesMaxVersion = broadcast.MaxVersion is null || Globals.Version <= broadcast.MaxVersion;
             var satisfiesMinVersion = broadcast.MinVersion is null || Globals.Version >= broadcast.MinVersion;
+            var hasValidVisibility = broadcast.Permanent || Settings.Application.DiscoveredBroadcastIds.Add(broadcast.Id);
 
-            if (satisfiesMaxVersion && satisfiesMinVersion)
-                _info.Broadcast(broadcast);
+            if (satisfiesMaxVersion && satisfiesMinVersion && hasValidVisibility)
+                Info.Broadcast(broadcast);
         }
 
         await CheckForUpdate();
@@ -73,10 +74,10 @@ public partial class AppWindowModel(
     {
         var remoteHash = _api.GetHash(PORTLE_URL) ?? string.Empty;
 
-        if (!File.Exists(_settings.Developer.PortlePath) || (!_settings.Developer.UsePortlePath && !remoteHash.Equals(_settings.Developer.PortlePath.GetHash(), StringComparison.OrdinalIgnoreCase)))
+        if (!File.Exists(Settings.Developer.PortlePath) || (!Settings.Developer.UsePortlePath && !remoteHash.Equals(Settings.Developer.PortlePath.GetHash(), StringComparison.OrdinalIgnoreCase)))
         {
-            Log.Information($"Updating portle executable from {PORTLE_URL} at {_settings.Developer.PortlePath}");
-            await _api.DownloadFileAsync(PORTLE_URL, _settings.Developer.PortlePath);
+            Log.Information($"Updating portle executable from {PORTLE_URL} at {Settings.Developer.PortlePath}");
+            await _api.DownloadFileAsync(PORTLE_URL, Settings.Developer.PortlePath);
         }
 
         var args = new[]
@@ -95,7 +96,7 @@ public partial class AppWindowModel(
 
         Process.Start(new ProcessStartInfo
         {
-            FileName = _settings.Developer.PortlePath,
+            FileName = Settings.Developer.PortlePath,
             Arguments = string.Join(' ', args),
             WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
             UseShellExecute = true
@@ -117,7 +118,7 @@ public partial class AppWindowModel(
         if (DateTime.Today > newestVersion.UploadTime.AddDays(6))
         {
             var outOfDateDays = DateTime.Today - newestVersion.UploadTime;
-            _info.Dialog($"Update {newestVersion.Version}", $"Your Fortnite Porting is {outOfDateDays.Days} days out of date, please consider updating.", buttons: [
+            Info.Dialog($"Update {newestVersion.Version}", $"Your Fortnite Porting is {outOfDateDays.Days} days out of date, please consider updating.", buttons: [
                 new DialogButton
                 {
                     Text = "Update",

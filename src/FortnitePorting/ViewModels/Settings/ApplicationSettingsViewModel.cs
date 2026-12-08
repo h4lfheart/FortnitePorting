@@ -65,6 +65,8 @@ public partial class ApplicationSettingsViewModel : SettingsViewModelBase
     [ObservableProperty] private bool _showVideoPreviews = true;
     [ObservableProperty] private float _assetScale = 1.0f;
     
+    [ObservableProperty] private HashSet<Guid> _discoveredBroadcastIds = [];
+    
     [ObservableProperty] private bool _dontAskAboutKofi;
     [ObservableProperty] private DateTime _nextKofiAskDate = DateTime.Today;
     [ObservableProperty] private bool _showAssetNames;
