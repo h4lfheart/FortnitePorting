@@ -6,13 +6,17 @@ public enum ECommandGroup
 {
     [Description("Navigate")]
     Navigate,
-
+    
+    [Description("Assets")]
+    Assets,
+    
+    [Description("Plugins")]
+    Plugins,
+    
     [Description("Settings")]
     Settings,
 
-    [Description("Plugins")]
-    Plugins,
+    [Description("Utilities")]
+    Utilities,
 
-    [Description("Assets")]
-    Assets
 }
