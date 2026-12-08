@@ -335,8 +335,8 @@ public static class CUE4ParseExtensions
 
         public T GetEnumOrDefault<T>(string propertyName, T def = default) where T : unmanaged
         {
-            return propertyHolder.GetByteEnum<T>(propertyName)
-                   ?? propertyHolder.GetFNameEnum<T>(propertyName)
+            return propertyHolder.GetFNameEnum<T>(propertyName) 
+                   ?? propertyHolder.GetByteEnum<T>(propertyName)
                    ?? propertyHolder.GetOrDefault(propertyName, def);
         }
     }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -52,7 +51,7 @@ public partial class AssetLoader : ObservableObject
     public readonly ConcurrentBag<BaseAssetItem> AssetBag = [];
     public readonly ReadOnlyObservableCollection<BaseAssetItem> Filtered;
     public SourceCache<BaseAssetItem, Guid> Source = new(asset => asset.Id);
-    public readonly ConcurrentBag<string> FilteredAssetBag = [];
+    public readonly ConcurrentDictionary<string, byte> FilteredAssetBag = [];
     public readonly ConcurrentDictionary<string, ConcurrentBag<string>> StyleDictionary = [];
 
     private List<FPartialAssetData> AssetDatas;
@@ -282,7 +281,11 @@ public partial class AssetLoader : ObservableObject
         var manuallyDefinedAssets = ManuallyDefinedAssetsFactory?.Invoke() ?? [];
         TotalAssets = AssetDatas.Count + manuallyDefinedAssets.Length + CustomAssets.Length;
 
-        await Parallel.ForEachAsync(AssetDatas, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(2, Environment.ProcessorCount / 2) },
+        var maxParallelLoads = Math.Max(2, Environment.ProcessorCount / 2);
+        var progressUpdateInterval = Math.Max(1, TotalAssets / 500);
+        var parallelLoaded = 0;
+
+        await Parallel.ForEachAsync(AssetDatas, new ParallelOptions { MaxDegreeOfParallelism = maxParallelLoads },
             async (asset, ct) =>
             {
                 if (token.IsCancellationRequested) return;
@@ -296,8 +299,12 @@ public partial class AssetLoader : ObservableObject
                     Log.Error("{0}", e);
                 }
 
-                LoadedAssets++;
+                var loadedCount = Interlocked.Increment(ref parallelLoaded);
+                if (loadedCount % progressUpdateInterval == 0)
+                    LoadedAssets = loadedCount;
             });
+
+        LoadedAssets = parallelLoaded;
 
         foreach (var manualAsset in manuallyDefinedAssets)
         {
