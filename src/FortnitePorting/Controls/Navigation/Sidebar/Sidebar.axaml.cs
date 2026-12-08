@@ -330,11 +330,24 @@ public partial class Sidebar : UserControl
             if (ContainsDescendant(candidate, button))
                 candidate.IsExpanded = true;
         }
+
+        foreach (var group in FlattenedItems.OfType<SidebarItemGroup>())
+        {
+            if (ContainsGroupDescendant(group, button))
+                group.IsExpanded = true;
+        }
     }
 
     private static bool ContainsDescendant(SidebarItemButton parent, SidebarItemButton target)
     {
         return parent.Items
+            .OfType<SidebarItemButton>()
+            .Any(child => child == target || ContainsDescendant(child, target));
+    }
+
+    private static bool ContainsGroupDescendant(SidebarItemGroup group, SidebarItemButton target)
+    {
+        return group.Items
             .OfType<SidebarItemButton>()
             .Any(child => child == target || ContainsDescendant(child, target));
     }

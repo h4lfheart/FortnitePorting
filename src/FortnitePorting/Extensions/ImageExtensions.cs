@@ -102,16 +102,22 @@ public static class ImageExtensions
     public static Bitmap AvaresBitmap(string path)
     {
         if (CachedBitmaps.TryGetValue(path, out var existingBitmap))
-        {
             return existingBitmap;
-        }
 
         var uri = new Uri(path);
         var stream = AssetLoader.Open(uri);
         var bitmap = new Bitmap(stream);
         CachedBitmaps[path] = bitmap;
         return bitmap;
+    }
 
+    public static Bitmap? AvaresBitmapOrDefault(string path)
+    {
+        if (CachedBitmaps.TryGetValue(path, out var existingBitmap))
+            return existingBitmap;
+
+        var uri = new Uri(path);
+        return !AssetLoader.Exists(uri) ? null : AvaresBitmap(path);
     }
     
     public static Color LerpColor(Color color1, Color color2, double factor)

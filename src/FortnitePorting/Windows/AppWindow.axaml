@@ -397,6 +397,10 @@
             </controls:ContentCard>
         </Grid>
         
+        <controls:CommandPalette x:Name="CommandPalette"
+                                 Grid.Row="0"
+                                 Grid.RowSpan="2" />
+
         <controls:LevelUpOverlay x:Name="LevelUpOverlay" 
                                  Grid.Row="0" 
                                  Grid.RowSpan="2" />

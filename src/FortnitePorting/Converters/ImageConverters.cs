@@ -11,7 +11,7 @@ public class ExportTypeIconConverter : IValueConverter
     {
         if (value is EExportType exportType)
         {
-            return ImageExtensions.AvaresBitmap($"avares://FortnitePorting/Assets/FN/{exportType}.png");
+            return ImageExtensions.AvaresBitmapOrDefault($"avares://FortnitePorting/Assets/FN/{exportType}.png");
         }
         
         return null;

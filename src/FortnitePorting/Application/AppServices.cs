@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using FortnitePorting.Framework;
 using FortnitePorting.Services;
+using FortnitePorting.Models.CommandPalette.Sources;
 using FortnitePorting.Providers;
 using FortnitePorting.ViewModels;
 using FortnitePorting.WindowModels;
@@ -18,6 +19,7 @@ public static class AppServices
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddCommonServices();
+        serviceCollection.AddCommandSources();
         serviceCollection.AddViewModels();
 
         Services = serviceCollection.BuildServiceProvider();
@@ -66,6 +68,19 @@ public static class AppServiceExtensions
             foreach (var serviceType in serviceTypes)
             {
                 collection.AddSingleton(serviceType);
+            }
+        }
+
+        public void AddCommandSources()
+        {
+            var sourceTypes = Assembly.GetAssembly(typeof(ICommandSource))?
+                .GetTypes()
+                .Where(type => !type.IsAbstract && type.IsAssignableTo(typeof(ICommandSource))) ?? [];
+
+            foreach (var sourceType in sourceTypes)
+            {
+                collection.AddSingleton(sourceType);
+                collection.AddSingleton(typeof(ICommandSource), provider => provider.GetRequiredService(sourceType));
             }
         }
     
