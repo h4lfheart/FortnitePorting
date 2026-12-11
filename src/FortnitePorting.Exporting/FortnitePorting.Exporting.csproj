@@ -4,6 +4,7 @@
         <PackageReference Include="FFMpegCore" />
         <PackageReference Include="Material.Icons" />
         <PackageReference Include="Serilog" />
+        <PackageReference Include="System.Drawing.Common" />
     </ItemGroup>
 
     <ItemGroup>

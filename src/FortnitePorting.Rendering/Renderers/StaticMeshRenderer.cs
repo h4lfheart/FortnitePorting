@@ -11,7 +11,7 @@ using FortnitePorting.Rendering.Components.Rendering;
 using FortnitePorting.Rendering.Data.Programs;
 using FortnitePorting.Rendering.Exceptions;
 using FortnitePorting.Rendering.Materials;
-using FortnitePorting.Shared.Options;
+using FortnitePorting.CUE4Parse.Options;
 using RenderMaterial = FortnitePorting.Rendering.Materials.Material;
 
 namespace FortnitePorting.Rendering.Renderers;

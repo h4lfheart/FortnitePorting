@@ -90,27 +90,11 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="{ext:Space 2}" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            
-                            <controls:ContentCard Grid.Row="0" Margin="{ext:Space 0, 0, 0, 2}"
-                                                  IsVisible="{Binding UpdateVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <Grid ColumnDefinitions="* 8 Auto" Margin="{ext:Space 2, 1}">
-                                    <StackPanel Grid.Column="0" Spacing="{ext:Space 0.5}" VerticalAlignment="Center">
-                                        <TextBlock Text="Update Available"/>
-                                        <TextBlock Text="{Binding UpdateVersion.Version}" 
-                                                   Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"/>
-                                    </StackPanel>
-                                    
-                                    <Button Grid.Column="2" Content="{material:MaterialIconExt Download}"
-                                            Command="{Binding UpdateCommand}"
-                                            HorizontalAlignment="Stretch"/>
-                                </Grid>
-                            </controls:ContentCard>
 
-                            <controls:ContentCard Grid.Row="1"
+                            <controls:ContentCard Grid.Row="0"
                                                   Classes="Interactive"
                                                   Margin="{ext:Space 0, 0, 0, 2}"
                                                   Padding="{ext:Space 1.5, 1}"
@@ -135,9 +119,9 @@
                                 </Grid>
                             </controls:ContentCard>
 
-                            <sidebar:SidebarItemSeparator Grid.Row="2" />
+                            <sidebar:SidebarItemSeparator Grid.Row="1" />
 
-                            <Grid Grid.Row="4"
+                            <Grid Grid.Row="3"
                                   ColumnDefinitions="* Auto"
                                   IsVisible="{Binding Settings.Account.SupaBase.IsLoggedIn}">
                                 <Grid Grid.Column="0" ColumnDefinitions="Auto *">
@@ -170,7 +154,7 @@
                                         Command="{Binding OpenSettingsCommand}" />
                             </Grid>
 
-                            <Grid Grid.Row="4" ColumnDefinitions="* Auto"
+                            <Grid Grid.Row="3" ColumnDefinitions="* Auto"
                                   IsVisible="{Binding !Settings.Account.SupaBase.IsLoggedIn}">
                                 <Button Grid.Column="0"
                                         Content="{controls:ImageText 'Sign In', 'avares://FortnitePorting/Assets/Icons/Discord.png'}"

@@ -5,7 +5,7 @@ using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
 using FortnitePorting.Rendering.Animation.Pose;
 using FortnitePorting.Rendering.Extensions;
-using FortnitePorting.Shared.Options;
+using FortnitePorting.CUE4Parse.Options;
 
 namespace FortnitePorting.Rendering.Animation.Props;
 

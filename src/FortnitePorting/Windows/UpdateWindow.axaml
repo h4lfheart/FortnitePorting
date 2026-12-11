@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+        xmlns:windowModels="clr-namespace:FortnitePorting.WindowModels"
+        x:Class="FortnitePorting.Windows.UpdateWindow"
+        x:DataType="windowModels:UpdateWindowModel"
+        Width="360" Height="360"
+        CanResize="False"
+        SystemDecorations="None"
+        WindowStartupLocation="CenterScreen"
+        RequestedThemeVariant="Dark"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="0"
+        FontFamily="{StaticResource SFTextRegular}"
+        Icon="/Assets/LogoRebrand.ico"
+        Title="Fortnite Porting"
+        PointerPressed="OnPointerPressed">
+
+    <Grid Margin="{ext:Space 3}">
+        <StackPanel VerticalAlignment="Center" Spacing="{ext:Space 1.5}">
+            <Image Source="{DynamicResource FPLogoBitmap}"
+                   Width="72" Height="72"
+                   HorizontalAlignment="Center"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+
+            <TextBlock Text="{Binding Status}"
+                       Classes="BodyStrongTextBlockStyle"
+                       FontSize="16"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+
+            <TextBlock Text="{Binding Version, StringFormat={}Version {0}}"
+                       Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                       HorizontalAlignment="Center"
+                       IsVisible="{Binding Version, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <ProgressBar Height="8"
+                         Margin="{ext:Space 0, 0.5, 0, 0}"
+                         HorizontalAlignment="Stretch"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{Binding Progress}"/>
+
+            <TextBlock Text="{Binding ProgressText}"
+                       Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                       HorizontalAlignment="Center"
+                       IsVisible="{Binding ProgressText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <TextBlock Text="{Binding Error}"
+                       Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <Button Content="Continue to Application"
+                    Command="{Binding ContinueCommand}"
+                    IsVisible="{Binding ShowContinue}"
+                    HorizontalAlignment="Stretch"
+                    Margin="{ext:Space 0, 1, 0, 0}"/>
+        </StackPanel>
+    </Grid>
+</Window>

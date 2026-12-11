@@ -13,4 +13,7 @@
     <Project Path="../external/CUE4Parse/CUE4Parse/CUE4Parse.csproj" />
     <Project Path="../external/FluentAvalonia.BreadcrumbBar/FluentAvalonia.BreadcrumbBar/FluentAvalonia.BreadcrumbBar.csproj" />
   </Folder>
+  <Folder Name="/Updater/">
+    <Project Path="FortnitePorting.Updater/FortnitePorting.Updater.csproj" />
+  </Folder>
 </Solution>
