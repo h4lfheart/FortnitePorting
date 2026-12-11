@@ -21,7 +21,7 @@ public static class FileSystemExtensions
         var probe = Path.Combine(directory, $".write-probe-{Guid.NewGuid():N}");
         try
         {
-            using var _ = File.Create(probe);
+            using (File.Create(probe)) { }
 
             TryDeleteFile(probe);
             return true;
