@@ -24,10 +24,11 @@ using FortnitePorting.Views;
 using FortnitePorting.Windows;
 using Microsoft.Win32;
 using RestSharp;
+using Serilog;
 
 namespace FortnitePorting.Services;
 
-public class AppService : IService
+public class AppService(UpdateService updates) : IService
 {
     public IClassicDesktopStyleApplicationLifetime Lifetime;
     public IStorageProvider StorageProvider => Lifetime.MainWindow!.StorageProvider;
@@ -49,29 +50,70 @@ public class AppService : IService
     public void InitializeDesktop(IClassicDesktopStyleApplicationLifetime desktop)
     {
         Lifetime = desktop;
+        Lifetime.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        Lifetime.Exit += OnAppExit;
         
         Initialize();
+        TaskService.Run(StartAsync);
     }
 
     public void Initialize()
     {
         AppSettings.Load();
         AssetLoading.SetMaxParallelIconLoads(AppSettings.Application.MaxParallelIconLoads);
-        
         Info.CreateLogger();
-        Dependencies.Ensure();
-
         DataFolder.Create();
+    }
+
+    private async Task StartAsync()
+    {
+        var hasUpdate = !Globals.IsDevBuild && await TryCheckForUpdateAsync();
+        await TaskService.RunDispatcherAsync(() =>
+        {
+            if (hasUpdate)
+                ShowUpdateWindow();
+            else
+                ShowMainWindow();
+        });
+    }
+
+    private async Task<bool> TryCheckForUpdateAsync()
+    {
+        try
+        {
+            return await updates.CheckForUpdateAsync();
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Update check failed");
+            return false;
+        }
+    }
+
+    public void ShowMainWindow()
+    {
+        if (Lifetime.MainWindow is AppWindow)
+            return;
+
+        Dependencies.Ensure();
         AssetsFolder.Create();
         PluginsFolder.Create();
-
         RegisterUrlScheme();
 
-        Lifetime.Startup += OnAppStart;
-        Lifetime.Exit += OnAppExit;
-        Lifetime.MainWindow = new AppWindow();
+        var window = new AppWindow();
+        Lifetime.MainWindow = window;
+        Lifetime.ShutdownMode = ShutdownMode.OnLastWindowClose;
+        window.Show();
+
+        Start(Lifetime.Args ?? []);
     }
-    
+
+    private void ShowUpdateWindow()
+    {
+        var window = new UpdateWindow();
+        Lifetime.MainWindow = window;
+        window.Show();
+    }
     
     public async Task ReloadInstallationAsync()
     {
@@ -200,7 +242,7 @@ public class AppService : IService
         });
     }
 
-    private void OnAppStart(object? sender, ControlledApplicationLifetimeStartupEventArgs e)
+    private void Start(string[] args)
     {
         if (AppSettings.Account.UseDiscordRichPresence)
             Discord.Initialize();
@@ -208,30 +250,19 @@ public class AppService : IService
         TaskService.Run(AppWM.Initialize);
 
         if (AppSettings.Installation is { FinishedSetup: true, CurrentProfile: null })
-        {
             AppSettings.Installation.Profiles.FirstOrDefault()?.IsSelected = true;
-        }
 
         if (AppSettings.Plugin.Blender.DefaultInstallation is null && AppSettings.Plugin.Blender.Installations.Count > 0)
-        {
             AppSettings.Plugin.Blender.Installations[0].IsDefault = true;
-        }
-        
-        if (AppSettings.Plugin.Blender.AutomaticallySync && Dependencies.FinishedEnsuring)
-        {
-            TaskService.Run(async () => await AppSettings.Plugin.Blender.SyncInstallations(verbose: false));
-        }
-        
-        if (AppSettings.Installation.FinishedSetup)
-        {
-            Navigation.CreateBuilder<HomeView>().Open();
-        }
 
-        if (e.Args is { Length: > 0 } args
-            && args[0].StartsWith($"{SCHEME_NAME}://", StringComparison.OrdinalIgnoreCase))
-        {
+        if (AppSettings.Plugin.Blender.AutomaticallySync && Dependencies.FinishedEnsuring)
+            TaskService.Run(async () => await AppSettings.Plugin.Blender.SyncInstallations(verbose: false));
+
+        if (AppSettings.Installation.FinishedSetup)
+            Navigation.CreateBuilder<HomeView>().Open();
+
+        if (args is { Length: > 0 } && args[0].StartsWith($"{SCHEME_NAME}://", StringComparison.OrdinalIgnoreCase))
             HandleUrlScheme(args[0]);
-        }
     }
 
     private void OnAppExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)

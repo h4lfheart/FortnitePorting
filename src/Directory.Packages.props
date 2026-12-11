@@ -20,6 +20,8 @@
     <PackageVersion Include="Serilog" Version="4.3.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
     <PackageVersion Include="Serilog.Sinks.File" Version="5.0.1-dev-00972" />
+    <PackageVersion Include="System.CommandLine" Version="2.0.0" />
+    <PackageVersion Include="System.Drawing.Common" Version="10.0.0" />
     <PackageVersion Include="RestSharp" Version="114.0.0" />
     <PackageVersion Include="RestSharp.Serializers.NewtonsoftJson" Version="114.0.0" />
     <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />

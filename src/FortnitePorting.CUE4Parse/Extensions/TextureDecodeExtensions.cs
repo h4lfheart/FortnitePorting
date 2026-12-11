@@ -1,8 +1,8 @@
 using CUE4Parse_Conversion.Textures;
 using CUE4Parse.UE4.Assets.Exports.Texture;
-using FortnitePorting.Shared.Options;
+using FortnitePorting.CUE4Parse.Options;
 
-namespace FortnitePorting.Shared.Extensions;
+namespace FortnitePorting.CUE4Parse.Extensions;
 
 public static class TextureDecodeExtensions
 {

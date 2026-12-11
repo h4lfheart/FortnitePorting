@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using FortnitePorting.Models.API;
 using RestSharp;
@@ -133,10 +134,26 @@ public class APIService : IService
         return DownloadFileAsync(url, destination).GetAwaiter().GetResult();
     }
 
-    public string? GetHash(string url)
+    public async Task<FileInfo?> DownloadFileAsync(string url, string destination, Action<long, long?>? progress, CancellationToken cancellationToken = default)
     {
-        var response = _client.Head(new RestRequest(url));
-        var hashHeader = response.Headers?.FirstOrDefault(header => header.Name?.Equals("Hash") ?? false);
-        return hashHeader?.Value?.ToString();
+        Log.Information("Downloading {Url} to {Destination}", url, destination);
+
+        var head = await _client.ExecuteAsync(new RestRequest(url, Method.Head), cancellationToken);
+        
+        await using var responseStream = await _client.DownloadStreamAsync(new RestRequest(url), cancellationToken);
+        if (responseStream is null)
+        {
+            Log.Information("Failed to download {Url} to {Destination}", url, destination);
+            return null;
+        }
+
+        var directory = Path.GetDirectoryName(destination);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        await using var fileStream = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None);
+        await responseStream.CopyToAsync(fileStream, bytesRead => progress?.Invoke(bytesRead, head.ContentLength), cancellationToken);
+
+        return new FileInfo(destination);
     }
 }

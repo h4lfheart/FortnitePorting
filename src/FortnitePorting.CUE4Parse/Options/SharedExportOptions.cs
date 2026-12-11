@@ -1,6 +1,6 @@
 using CUE4Parse_Conversion.Options;
 
-namespace FortnitePorting.Shared.Options;
+namespace FortnitePorting.CUE4Parse.Options;
 
 public static class SharedExportOptions
 {

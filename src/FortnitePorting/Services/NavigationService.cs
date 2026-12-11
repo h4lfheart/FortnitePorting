@@ -256,7 +256,7 @@ public sealed class NavigationBuilder
 public class NavigatorContext
 {
     public string Name;
-    public NavigationTransitionInfo TransitionInfo;
+    public NavigationTransitionInfo? TransitionInfo;
     public Func<bool>? IsHostActive;
 
     private readonly NavigationService _navigation;
@@ -274,11 +274,12 @@ public class NavigatorContext
     {
         _navigation = navigation;
         Name = name;
-        TransitionInfo = transitionInfo ?? new EntranceNavigationTransitionInfo();
+        TransitionInfo = transitionInfo;
     }
 
     public void Initialize(Sidebar sidebar, Frame? contentFrame = null)
     {
+        TransitionInfo ??= new EntranceNavigationTransitionInfo();
         _sidebar = sidebar;
         _contentFrame = contentFrame;
 
@@ -301,6 +302,7 @@ public class NavigatorContext
 
     public void Initialize(Frame contentFrame)
     {
+        TransitionInfo ??= new EntranceNavigationTransitionInfo();
         _contentFrame = contentFrame;
         _frameOnly = true;
     }

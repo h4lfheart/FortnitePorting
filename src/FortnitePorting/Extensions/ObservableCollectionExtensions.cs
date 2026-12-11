@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using DynamicData.Binding;
 
-namespace FortnitePorting.Shared.Extensions;
+namespace FortnitePorting.Extensions;
 
 public static class ObservableCollectionExtensions
 {

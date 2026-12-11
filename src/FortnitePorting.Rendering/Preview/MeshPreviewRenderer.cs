@@ -3,7 +3,7 @@ using CUE4Parse_Conversion.Dto;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
-using FortnitePorting.Shared.Options;
+using FortnitePorting.CUE4Parse.Options;
 using SkiaSharp;
 
 namespace FortnitePorting.Rendering.Preview;
