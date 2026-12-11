@@ -93,7 +93,7 @@
             BeforeTargets="BeforeBuild"
             Condition="'$(EmbedUpdater)' == 'true' and '$(DesignTimeBuild)' != 'true'">
         <MSBuild Projects="$(UpdaterProject)"
-                 Targets="Publish"
+                 Targets="Restore;Publish"
                  Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x64;SelfContained=true;PublishDir=$(UpdaterPublishDir)" />
 
         <Error Condition="!Exists('$(UpdaterExePath)')"
