@@ -247,6 +247,8 @@ public class AppService(UpdateService updates) : IService
         if (AppSettings.Account.UseDiscordRichPresence)
             Discord.Initialize();
 
+        Mcp.Sync();
+
         TaskService.Run(AppWM.Initialize);
 
         if (AppSettings.Installation is { FinishedSetup: true, CurrentProfile: null })
@@ -269,6 +271,8 @@ public class AppService(UpdateService updates) : IService
     {
         if (AppSettings.ShouldSaveOnExit)
             AppSettings.Save();
+
+        Mcp.Stop();
         
         var viewModelTypes = Assembly.GetAssembly(typeof(ViewModelBase))?
             .GetTypes()
