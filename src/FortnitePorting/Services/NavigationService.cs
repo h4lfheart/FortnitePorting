@@ -195,6 +195,7 @@ public class NavigationService : IService
         RegisterChild<SettingsView, InstallationSettingsView>();
         RegisterChild<SettingsView, AccountSettingsView>();
         RegisterChild<SettingsView, DeveloperSettingsView>();
+        RegisterChild<SettingsView, McpSettingsView>();
         RegisterChild<SettingsView, ConsoleView>();
 
         RegisterSetup<SetupView>(Setup);

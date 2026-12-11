@@ -29,7 +29,8 @@
     <PackageVersion Include="OpenTK" Version="5.0.0-pre.13" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.4" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="10.0.4" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.4" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+    <PackageVersion Include="Shiny.Net.HttpServer.Mcp" Version="3.2.0" />
     <PackageVersion Include="NAudio" Version="2.2.1" />
     <PackageVersion Include="NAudio.Vorbis" Version="1.5.0" />
     <PackageVersion Include="Clowd.Clipboard" Version="1.0.1" />

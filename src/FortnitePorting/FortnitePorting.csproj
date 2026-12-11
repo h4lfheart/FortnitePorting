@@ -45,6 +45,7 @@
         <PackageReference Include="Microsoft.AspNetCore.DataProtection" />
         <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Shiny.Net.HttpServer.Mcp" />
         <PackageReference Include="NAudio" />
         <PackageReference Include="NAudio.Vorbis" />
         <PackageReference Include="NodifyAvalonia" />

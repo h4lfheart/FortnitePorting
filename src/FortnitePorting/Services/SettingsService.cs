@@ -16,6 +16,7 @@ public partial class SettingsService : ObservableObject, IService
     [ObservableProperty] private AccountSettingsViewModel _account = new();
     [ObservableProperty] private PluginViewModel _plugin = new();
     [ObservableProperty] private DeveloperSettingsViewModel _developer = new();
+    [ObservableProperty] private McpSettingsViewModel _mcp = new();
 
     [JsonIgnore]
     public bool ShouldSaveOnExit = true;

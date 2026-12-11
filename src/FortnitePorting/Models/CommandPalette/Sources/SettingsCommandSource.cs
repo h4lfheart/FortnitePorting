@@ -16,6 +16,7 @@ public class SettingsCommandSource(NavigationService navigation) : ICommandSourc
         yield return Page<InstallationSettingsView>("Installation", MaterialIconKind.Folder);
         yield return Page<AccountSettingsView>("Account", MaterialIconKind.Account);
         yield return Page<DeveloperSettingsView>("Developer", MaterialIconKind.Bug);
+        yield return Page<McpSettingsView>("MCP", MaterialIconKind.Robot);
         yield return Page<ConsoleView>("Console", MaterialIconKind.Console);
     }
 
