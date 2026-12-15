@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
 using FluentAvalonia.UI.Controls;
+using FortnitePorting.Exporting;
 using FortnitePorting.Models.CUE4Parse;
 using FortnitePorting.Services;
 using FortnitePorting.Shared.Extensions;
@@ -89,7 +90,7 @@ public partial class InstallationProfile : ObservableValidator
         if (!CanFetchVersion) return;
 
         var version = FetchVersion.Trim();
-        var response = await Api.FortnitePorting.FortniteVersion(version);
+        var response = await ApiClient.FortniteVersionAsync(version);
         if (response is null)
         {
             Info.Message("Fetch Data", $"Failed to data for {version}", InfoBarSeverity.Error);

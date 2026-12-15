@@ -195,7 +195,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
 
         if (AppSettings.Installation.CurrentProfile.FortniteVersion is EFortniteVersion.LatestInstalled or EFortniteVersion.LatestOnDemand)
         {
-            _resolvedVersion = await Api.FortnitePorting.FortniteVersion();
+            _resolvedVersion = await ApiClient.FortniteVersionAsync();
             if (_resolvedVersion is not null)
                 Log.Information("Resolved Fortnite Version: {Version}", _resolvedVersion.Version);
             else
@@ -351,7 +351,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
             var tocPath = await GetTocPath(AppSettings.Installation.CurrentProfile.FortniteVersion);
             if (string.IsNullOrEmpty(tocPath)) return;
 
-            await Provider.LoadTextureStreamingAsync(tocPath, CacheFolder, Api.DownloadFileAsync);
+            await Provider.LoadTextureStreamingAsync(tocPath, CacheFolder);
         }
         catch (Exception e)
         {
@@ -386,8 +386,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
             AppSettings.Installation.CurrentProfile.FortniteVersion,
             _resolvedVersion?.Mappings,
             AppSettings.Installation.CurrentProfile.UseMappingsFile ? AppSettings.Installation.CurrentProfile.MappingsFile : null,
-            App.DataFolder,
-            Api.DownloadFileAsync);
+            App.DataFolder);
     }
     
     [LoadingStage("Loading Required Assets", stage: 9, weight: 5)]

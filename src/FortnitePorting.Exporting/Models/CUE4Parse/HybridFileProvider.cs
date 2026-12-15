@@ -13,6 +13,7 @@ using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
+using FortnitePorting.Exporting;
 using FortnitePorting.Models.API.Responses;
 using FortnitePorting.Shared.Extensions;
 using Serilog;
@@ -133,7 +134,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
         return File.Exists(onDemandPath) ? ParseTocPath(await File.ReadAllTextAsync(onDemandPath)) : string.Empty;
     }
 
-    public async Task LoadTextureStreamingAsync(string tocPath, DirectoryInfo cacheFolder, Func<string, string, Task<FileInfo?>> downloadFile)
+    public async Task LoadTextureStreamingAsync(string tocPath, DirectoryInfo cacheFolder)
     {
         Log.Information("Found toc path: {tocPath}", tocPath);
 
@@ -141,7 +142,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
         var onDemandFile = new FileInfo(Path.Combine(cacheFolder.FullName, tocName));
         if (!onDemandFile.Exists || onDemandFile.Length == 0)
         {
-            await downloadFile($"https://download.epicgames.com/{tocPath}", onDemandFile.FullName);
+            await ApiClient.DownloadFileAsync($"https://download.epicgames.com/{tocPath}", onDemandFile.FullName);
         }
         
         await RegisterVfsAsync(new IoChunkToc(onDemandFile.FullName, Versions));
@@ -217,11 +218,11 @@ public class HybridFileProvider : AbstractVfsFileProvider
         return gameLanguage is ELanguage.English || TryChangeCulture(GetLanguageCode(gameLanguage));
     }
 
-    public async Task LoadMappingsAsync(EFortniteVersion fortniteVersion, FortniteVersionMappings? mappings, string? mappingsFile, DirectoryInfo dataFolder, Func<string, string, Task<FileInfo?>> downloadFile)
+    public async Task LoadMappingsAsync(EFortniteVersion fortniteVersion, FortniteVersionMappings? mappings, string? mappingsFile, DirectoryInfo dataFolder)
     {
         var mappingsPath = fortniteVersion switch
         {
-            EFortniteVersion.LatestInstalled or EFortniteVersion.LatestOnDemand => await GetEndpointMappingsAsync(mappings, dataFolder, downloadFile) ?? GetLocalMappings(dataFolder),
+            EFortniteVersion.LatestInstalled or EFortniteVersion.LatestOnDemand => await GetEndpointMappingsAsync(mappings, dataFolder) ?? GetLocalMappings(dataFolder),
             _ when File.Exists(mappingsFile) => mappingsFile,
             _ => string.Empty
         };
@@ -236,7 +237,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
         Log.Information("Loaded Mappings: {Path}", mappingsPath);
     }
 
-    private static async Task<string?> GetEndpointMappingsAsync(FortniteVersionMappings? mappings, DirectoryInfo dataFolder, Func<string, string, Task<FileInfo?>> downloadFile)
+    private static async Task<string?> GetEndpointMappingsAsync(FortniteVersionMappings? mappings, DirectoryInfo dataFolder)
     {
         if (mappings?.Url is null) return null;
 
@@ -244,7 +245,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
         if (File.Exists(mappingsFilePath) && new FileInfo(mappingsFilePath).GetFileHashMD5().Equals(mappings.Md5Hash))
             return mappingsFilePath;
             
-        var createdFile = await downloadFile(mappings.Url, mappingsFilePath);
+        var createdFile = await ApiClient.DownloadFileAsync(mappings.Url, mappingsFilePath);
         if (createdFile is { Exists: false}) return null;
             
         File.SetCreationTime(mappingsFilePath, DateTime.Now);
