@@ -246,7 +246,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
             return mappingsFilePath;
             
         var createdFile = await ApiClient.DownloadFileAsync(mappings.Url, mappingsFilePath);
-        if (createdFile is { Exists: false}) return null;
+        if (createdFile is not { Exists: true }) return null;
             
         File.SetCreationTime(mappingsFilePath, DateTime.Now);
 
