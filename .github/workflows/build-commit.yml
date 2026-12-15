@@ -40,6 +40,9 @@ jobs:
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:Version=${{ env.FP_VERSION }}
 
+      - name: .NET Build CLI
+        run: dotnet build ./src/FortnitePorting.Cli -c Release -p:Version=${{ env.FP_VERSION }}
+
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:

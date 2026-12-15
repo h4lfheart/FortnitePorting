@@ -47,6 +47,18 @@ Download the latest release from [GitHub Releases](../../releases/latest).
 | **Assets Folder** | Offline export to the default Fortnite Porting assets directory while maintaining folder structure |
 | **Custom Folder** | Offline export to a directory of your choice without maintaining folder structure |
 
+## Command Line
+
+`FortnitePorting.Cli` exports without the GUI, from scripts. It uses the installation and export settings set up in Fortnite Porting, so set those up in the app first. It is built from source for now (see below).
+
+```sh
+FortnitePorting.Cli list outfits --search korra
+FortnitePorting.Cli export Character_PlantStand --style Progressive=Stage2 --to Blender
+FortnitePorting.Cli export Character_PlantStand --json korra.json
+```
+
+`list outfits` prints each outfit's id, name and styles as `Channel=Style`. `export` exports one outfit per run, with the styles given (the first of each channel otherwise), to `Blender`, `Unreal` or `AssetsFolder`; `--json` writes the data the plugin would get to a file instead.
+
 ---
 
 ## Building from Source
@@ -63,6 +75,12 @@ From the repository root, publish a self-contained build:
 
 ```sh
 dotnet publish FortnitePorting -c Release --self-contained -r win-x64 -o "./Release" -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+The command line tool publishes the same way:
+
+```sh
+dotnet publish FortnitePorting.Cli -c Release --self-contained -r win-x64 -o "./Release" -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
 ## Links
