@@ -7,7 +7,6 @@ using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
-using EpicManifestParser.UE;
 
 namespace FortnitePorting.Models.CUE4Parse;
 
@@ -15,6 +14,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
 {
     public bool LoadExtraDirectories;
     public bool LoadOnDemandTocs;
+    public event Action<string>? StatusChanged;
     private readonly DirectoryInfo WorkingDirectory;
     private readonly IEnumerable<DirectoryInfo> ExtraDirectories;
     private const SearchOption SearchOption = System.IO.SearchOption.AllDirectories;
@@ -65,7 +65,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
     {
         foreach (var file in directory.EnumerateFiles("*.*", EnumerationOptions))
         {
-            UEParse.UpdateStatus($"Registering {file.Name}");
+            StatusChanged?.Invoke($"Registering {file.Name}");
             
             var extension = file.Extension.SubstringAfter('.').ToLower();
             if (extension is "pak" or "utoc")
@@ -80,43 +80,6 @@ public class HybridFileProvider : AbstractVfsFileProvider
 
                 await RegisterVfsAsync(ioChunkToc);
             }
-        }
-    }
-    
-    public async Task RegisterFiles(FBuildPatchAppManifest manifest)
-    {
-        var targetCacheDirectory = Path.Combine(UEParse.CacheFolder.FullName, "uondemandtoc", manifest.Meta.BuildVersion);
-        Directory.CreateDirectory(targetCacheDirectory);
-        
-        foreach (var file in manifest.Files)
-        {
-            if (!file.FileName.Contains("FortniteGame/Content/Paks")) continue;
-            
-            UEParse.UpdateStatus($"Registering {file.FileName.SubstringAfterLast("/")}");
-            
-            var extension = file.FileName.SubstringAfter('.').ToLower();
-            if (extension is "pak" or "utoc")
-            {
-                RegisterVfs(file.FileName, (Stream[]) [file.GetStream()],
-                    name => new FStreamArchive(name,
-                        manifest.Files.First(subFile => subFile.FileName.Equals(name)).GetStream()));
-            }
-
-            if (extension is "uondemandtoc" && LoadOnDemandTocs)
-            {
-                var targetPath = Path.Combine(targetCacheDirectory, file.FileName.SubstringAfterLast("/"));
-                if (!File.Exists(targetPath))
-                {
-                    await using var fileStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write);
-                    await file.GetStream().CopyToAsync(fileStream);
-                }
-                
-                var archive = new FByteArchive(targetPath, await File.ReadAllBytesAsync(targetPath), Versions);
-                var ioChunkToc = new IoChunkToc(archive);
-                
-                await RegisterVfsAsync(ioChunkToc);
-            }
-
         }
     }
 }

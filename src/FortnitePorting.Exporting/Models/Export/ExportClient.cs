@@ -5,15 +5,9 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Writers;
-using CUE4Parse.Utils;
-using FortnitePorting.Exporting;
-using FortnitePorting.Extensions;
 using FortnitePorting.Services;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Serilog;
 
 namespace FortnitePorting.Models.Export;
 
@@ -31,6 +25,8 @@ public class ExportClient(EExportServerType serverType) : IDisposable
     private TcpClient? _client;
     private Thread? _listenerThread;
     private volatile bool _isListening;
+
+    public event Action<EExportCommandType, string>? MessageReceived;
 
     public async Task<bool> IsRunning()
     {
@@ -208,7 +204,7 @@ public class ExportClient(EExportServerType serverType) : IDisposable
                 var dataBytes = ReadExact(stream, length);
                 var jsonData = Encoding.UTF8.GetString(dataBytes);
                 
-                HandleReceivedMessage(jsonData, commandType);
+                MessageReceived?.Invoke(commandType, jsonData);
             }
             catch (Exception ex)
             {
@@ -237,40 +233,6 @@ public class ExportClient(EExportServerType serverType) : IDisposable
             totalRead += bytesRead;
         }
         return buffer;
-    }
-
-
-    private void HandleReceivedMessage(string jsonData, EExportCommandType commandType)
-    {
-        switch (commandType)
-        {
-            case EExportCommandType.Message:
-                var message = JsonConvert.DeserializeObject<string>(jsonData) ?? string.Empty;
-                Info.Message($"{serverType.Description} Server", message);
-                break;
-            case EExportCommandType.Dialog:
-                var dialogMessage = JsonConvert.DeserializeObject<string>(jsonData) ?? string.Empty;
-                Info.Dialog($"{serverType.Description} Plugin", dialogMessage);
-                break;
-            case EExportCommandType.DragDropRequest:
-                if (JObject.Parse(jsonData).TryGetValue("paths", out var token) 
-                    && token.ToArray() is { } paths)
-                {
-                    TaskService.Run(async () =>
-                    {
-                        var loadedObjects = paths
-                            .Select(path => UEParse.Provider.SafeLoadPackageObject(path.Value<string>()!.SubstringBeforeLast(".")))
-                            .Where(asset => asset is not null);
-                        var location = serverType.LocationType;
-                        await Exporter.Export(
-                            loadedObjects!,
-                            AppSettings.ExportSettings.CreateExportMeta(location));
-                    });
-                }
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(commandType), commandType, null);
-        }
     }
 
     private void CloseConnection()

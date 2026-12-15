@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Linq;
@@ -9,7 +8,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AvaloniaEdit.Utils;
+using CUE4Parse.Utils;
 using FortnitePorting.Models.Export;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using ZstdSharp;
 
 namespace FortnitePorting.Services;
@@ -24,10 +26,45 @@ public class ExportClientService : IService
         {
             if (serverType is EExportServerType.None) continue;
 
-            _clients[serverType] = new ExportClient(serverType);
+            var client = new ExportClient(serverType);
+            client.MessageReceived += (commandType, jsonData) => HandleReceivedMessage(serverType, commandType, jsonData);
+            _clients[serverType] = client;
         }
     }
-    
+
+    private static void HandleReceivedMessage(EExportServerType serverType, EExportCommandType commandType, string jsonData)
+    {
+        switch (commandType)
+        {
+            case EExportCommandType.Message:
+                var message = JsonConvert.DeserializeObject<string>(jsonData) ?? string.Empty;
+                Info.Message($"{serverType.Description} Server", message);
+                break;
+            case EExportCommandType.Dialog:
+                var dialogMessage = JsonConvert.DeserializeObject<string>(jsonData) ?? string.Empty;
+                Info.Dialog($"{serverType.Description} Plugin", dialogMessage);
+                break;
+            case EExportCommandType.DragDropRequest:
+                if (JObject.Parse(jsonData).TryGetValue("paths", out var token)
+                    && token.ToArray() is { } paths)
+                {
+                    TaskService.Run(async () =>
+                    {
+                        var loadedObjects = paths
+                            .Select(path => UEParse.Provider.SafeLoadPackageObject(path.Value<string>()!.SubstringBeforeLast(".")))
+                            .Where(asset => asset is not null);
+                        var location = serverType.LocationType;
+                        await Exporter.Export(
+                            loadedObjects!,
+                            AppSettings.ExportSettings.CreateExportMeta(location));
+                    });
+                }
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(commandType), commandType, null);
+        }
+    }
+
     public async Task DiscoverAsync()
     {
         await Task.WhenAll(_clients.Values.Select(client => client.IsRunning()));
@@ -84,40 +121,5 @@ public class ExportClientService : IService
         {
             await client.SendDataAsync(message, EExportCommandType.Message);
         }
-    }
-}
-
-
-public enum EExportServerType
-{
-    None = -1,
-    
-    [Description("Blender")]
-    Blender = 40000,
-    
-    [Description("Unreal Engine")]
-    Unreal = 40001
-}
-
-public static class EExportServerTypeExtensions
-{
-    extension(EExportLocation exportLocation)
-    {
-        public EExportServerType ServerType => exportLocation switch
-        {
-            EExportLocation.Blender => EExportServerType.Blender,
-            EExportLocation.Unreal => EExportServerType.Unreal,
-            _ => EExportServerType.None
-        };
-    }
-    
-    extension(EExportServerType serverType)
-    {
-        public EExportLocation LocationType => serverType switch
-        {
-            EExportServerType.Blender => EExportLocation.Blender,
-            EExportServerType.Unreal => EExportLocation.Unreal,
-            _ => EExportLocation.AssetsFolder
-        };
     }
 }
