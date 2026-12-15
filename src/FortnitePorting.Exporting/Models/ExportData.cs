@@ -11,6 +11,17 @@ public class ExportData
 {
     public ExportDataMeta MetaData;
     public BaseExport[] Exports;
+
+    public object ToPluginPayload(object pluginSettings) => new
+    {
+        MetaData = new
+        {
+            MetaData.Version,
+            MetaData.AssetsRoot,
+            Settings = pluginSettings
+        },
+        Exports
+    };
 }
 
 public class ExportDataMeta : IDisposable

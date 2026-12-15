@@ -16,6 +16,7 @@ using CUE4Parse.UE4.Objects.GameplayTags;
 using DynamicData;
 using DynamicData.Binding;
 using FortnitePorting.Application;
+using FortnitePorting.Exporting;
 using FortnitePorting.Extensions;
 using FortnitePorting.Models.Assets.Asset;
 using FortnitePorting.Models.Assets.Base;
@@ -44,7 +45,7 @@ public partial class AssetLoader : ObservableObject
     public string PlaceholderIconPath = "FortniteGame/Content/Global/Textures/Default/DefaultUI/T_Placeholder_Generic";
     public Func<UObject, string?> LowResIconHandler = GetLowResIconPath;
     public Func<UObject, string?> HighResIconHandler = GetHighResIconPath;
-    public Func<UObject, string?> DisplayNameHandler = asset => asset.GetAnyOrDefault<FText?>("DisplayName", "ItemName")?.Text;
+    public Func<UObject, string?> DisplayNameHandler = asset => asset.GetDisplayName();
     public Func<UObject, string?> DescriptionHandler = asset => asset.GetAnyOrDefault<FText?>("Description", "ItemDescription")?.Text.TrimEnd();
     public Func<UObject, FGameplayTagContainer?> GameplayTagHandler = GetGameplayTags;
     
@@ -261,22 +262,7 @@ public partial class AssetLoader : ObservableObject
 
         var token = _loadCts.Token;
 
-        AssetDatas = UEParse.AssetRegistry
-            .Where(data => ClassNames.Contains(data.AssetClass.Text))
-            .ToList();
-        AssetDatas.RemoveAll(data => data.AssetName.Text.EndsWith("Random", StringComparison.OrdinalIgnoreCase));
-
-        AssetDatas.RemoveAll(asset => DisallowedNames.Any(name => asset.PackageName.Text.Contains(name, StringComparison.OrdinalIgnoreCase)));
-        
-        if (AllowNames.Length > 0)
-        {
-            AssetDatas.RemoveAll(asset => !AllowNames.Any(name => asset.PackageName.Text.Contains(name, StringComparison.OrdinalIgnoreCase)));
-        }
-
-        if (!LoadHiddenAssets)
-        {
-            AssetDatas.RemoveAll(asset => HideNames.Any(name => asset.PackageName.Text.Contains(name, StringComparison.OrdinalIgnoreCase)) || asset.PackageName.Text.Contains("Placeholder", StringComparison.OrdinalIgnoreCase));
-        }
+        AssetDatas = new RegistryFilter(ClassNames, AllowNames, HideNames, DisallowedNames, LoadHiddenAssets).Apply(UEParse.AssetRegistry);
 
         var manuallyDefinedAssets = ManuallyDefinedAssetsFactory?.Invoke() ?? [];
         TotalAssets = AssetDatas.Count + manuallyDefinedAssets.Length + CustomAssets.Length;

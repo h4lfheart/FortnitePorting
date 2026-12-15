@@ -3,7 +3,6 @@ global using FortnitePorting.CUE4Parse.Extensions;
 global using FortnitePorting.Extensions;
 global using FortnitePorting.Shared.Extensions;
 
-using System.Reflection;
 using Avalonia.Platform.Storage;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using FortnitePorting.Models;
@@ -12,11 +11,7 @@ namespace FortnitePorting;
 
 public static class Globals
 {
-    public static readonly FPVersion Version = new(
-        Assembly.GetEntryAssembly()!
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
-            .InformationalVersion
-            .Split('+')[0]);
+    public static readonly FPVersion Version = FPVersion.FromEntryAssembly();
 
     public static string VersionString => Version.GetDisplayString();
     public static string VersionLabel { get; } = Version.Identifier switch

@@ -15,6 +15,7 @@ using CommunityToolkit.Mvvm.Input;
 using CUE4Parse.Utils;
 using FluentAvalonia.UI.Controls;
 using FortnitePorting.Application;
+using FortnitePorting.Exporting;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Information;
@@ -38,12 +39,13 @@ public class AppService(UpdateService updates) : IService
     private string? _pendingUrl;
 
     public DirectoryInfo ApplicationDataFolder => AppSettings.Application.UseAppDataPath && Directory.Exists(AppSettings.Application.AppDataPath)
-        ? new DirectoryInfo(AppSettings.Application.AppDataPath) 
-        : new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortnitePorting"));
-    
-    public DirectoryInfo DataFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, ".data"));
-    public DirectoryInfo AssetsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Assets"));
-    public DirectoryInfo PluginsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Plugins"));
+        ? new DirectoryInfo(AppSettings.Application.AppDataPath)
+        : AppFolders.DefaultRoot;
+
+    public AppFolders Folders => new(ApplicationDataFolder);
+    public DirectoryInfo DataFolder => Folders.Data;
+    public DirectoryInfo AssetsFolder => Folders.Assets;
+    public DirectoryInfo PluginsFolder => Folders.Plugins;
     
     private const string SCHEME_NAME = "fortniteporting";
     

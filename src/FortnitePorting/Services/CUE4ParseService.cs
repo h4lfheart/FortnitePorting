@@ -71,7 +71,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
     
     private FortniteVersionResponse? _resolvedVersion;
     
-    public DirectoryInfo CacheFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, ".cache"));
+    public DirectoryInfo CacheFolder => App.Folders.Cache;
 
     public CUE4ParseService()
     {
@@ -529,7 +529,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
             return (icon, displayName, exportType);
         }
 
-        displayName = obj.GetAnyOrDefault<FText?>("DisplayName", "ItemName")?.Text;
+        displayName = obj.GetDisplayName();
 
         if (obj.GetEditorIconBitmap() is { } editorIcon)
             return (editorIcon, displayName, exportType);

@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 
@@ -34,6 +35,12 @@ public class FPVersion : IComparable<FPVersion>, IParsable<FPVersion>
         Patch = patch;
         Identifier = identifier;
     }
+
+    public static FPVersion FromEntryAssembly() => new(
+        Assembly.GetEntryAssembly()!
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion
+            .Split('+')[0]);
 
     public Version ToVersion()
     {

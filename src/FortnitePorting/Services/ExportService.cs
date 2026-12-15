@@ -266,18 +266,7 @@ public class ExportService(
 
     private async Task SendToPluginAsync(EExportServerType serverType, ExportData exportData, BaseExportSettings pluginSettings)
     {
-        var wirePayload = new
-        {
-            MetaData = new
-            {
-                exportData.MetaData.Version,
-                exportData.MetaData.AssetsRoot,
-                Settings = pluginSettings
-            },
-            exportData.Exports
-        };
-
-        await exportClient.SendExportAsync(serverType, wirePayload);
+        await exportClient.SendExportAsync(serverType, exportData.ToPluginPayload(pluginSettings));
     }
 
     private async Task<bool> TryEnsurePluginServerRunningAsync(EExportServerType serverType, ExportDataMeta metaData)

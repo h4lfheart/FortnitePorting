@@ -11,6 +11,7 @@ using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.Utils;
 using FortnitePorting.CUE4Parse.Models.Fortnite;
 using FortnitePorting.CUE4Parse.Models.Fortnite.Enums;
+using FortnitePorting.Exporting.Styles;
 using FortnitePorting.Extensions;
 using Serilog;
 
@@ -32,34 +33,21 @@ public partial class AssetInfo : Base.BaseAssetInfo
         var styles = Asset.CreationData.Object.GetOrDefault("ItemVariants", Array.Empty<UObject>());
         foreach (var style in styles)
         {
-            var channel = style.GetOrDefault("VariantChannelName", new FText("Style")).Text.ToLower().TitleCase();
-            var optionsName = style.ExportType switch
-            {
-                "FortCosmeticCharacterPartVariant" => "PartOptions",
-                "FortCosmeticMaterialVariant" => "MaterialOptions",
-                "FortCosmeticParticleVariant" => "ParticleOptions",
-                "FortCosmeticMeshVariant" => "MeshOptions",
-                "FortCosmeticGameplayTagVariant" => "GenericTagOptions",
-                "FortCosmeticRichColorVariant" => "InlineVariant",
-                "FortCosmeticMaterialParameterSetVariant" => "MaterialParameterSetChoices",
-                "FortCosmeticMorphTargetVariant" => "MorphTargetOptions",
-                "FortCosmeticLoadoutTagDrivenVariant" => "Variants",
-                _ => null
-            };
-
+            var channel = CosmeticVariants.ChannelName(style).ToLower().TitleCase();
+            var optionsName = CosmeticVariants.OptionsName(style);
             if (optionsName is null) continue;
-            
+
             // TODO: MaterialsToAlterForAllVariantMaterialParams handling (example in Wonder Onesie color styles)
             AssetStyleInfo styleInfo;
-            if ("FortCosmeticRichColorVariant".Equals(style.ExportType) || "FortCosmeticMaterialParameterSetVariant".Equals(style.ExportType))
+            if (CosmeticVariants.IsColor(style))
             {
-                styleInfo = new AssetStyleInfo(channel, style, "FortCosmeticMaterialParameterSetVariant".Equals(style.ExportType));
+                styleInfo = new AssetStyleInfo(channel, style, CosmeticVariants.IsParamSet(style));
             }
             else
             {
                 var options = style.Get<FStructFallback[]>(optionsName);
                 if (options.Length == 0) continue;
-                    styleInfo = new AssetStyleInfo(channel, options, Asset.IconDisplayImage, "FortCosmeticLoadoutTagDrivenVariant".Equals(style.ExportType));
+                    styleInfo = new AssetStyleInfo(channel, options, Asset.IconDisplayImage, CosmeticVariants.HasUniversalStyle(style));
             }
 
             if (styleInfo.StyleDatas.Count > 0) StyleInfos.Add(styleInfo);

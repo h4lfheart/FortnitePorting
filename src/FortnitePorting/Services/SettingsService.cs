@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FortnitePorting.Exporting;
 using FortnitePorting.ViewModels;
 using FortnitePorting.ViewModels.Settings;
 using Newtonsoft.Json;
@@ -20,8 +21,8 @@ public partial class SettingsService : ObservableObject, IService
     [JsonIgnore]
     public bool ShouldSaveOnExit = true;
     
-    public static readonly DirectoryInfo DirectoryPath = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FortnitePorting"));
-    public static readonly FileInfo FilePath = new(Path.Combine(DirectoryPath.FullName, "AppSettingsV4.json"));
+    public static readonly DirectoryInfo DirectoryPath = AppFolders.SettingsFile.Directory!;
+    public static readonly FileInfo FilePath = AppFolders.SettingsFile;
 
     public SettingsService()
     {

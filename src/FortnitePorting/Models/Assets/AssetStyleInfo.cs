@@ -14,6 +14,7 @@ using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.Utils;
 using DynamicData;
+using FortnitePorting.Exporting.Styles;
 using FortnitePorting.Extensions;
 using SkiaSharp;
 using AssetLoader = FortnitePorting.Models.Assets.Loading.AssetLoader;
@@ -43,16 +44,12 @@ public partial class AssetStyleInfo : ObservableObject
         if (addDefault)
         {
             var noneIcon = UEParse.Provider.LoadPackageObject<UTexture2D>("/Game/UI/Foundation/Textures/Icons/Locker/T_Ui_Elastic_NoColor");
-            StyleDatas.Add(new AssetStyleData("Universal", new FStructFallback(), noneIcon.Decode()!.ToWriteableBitmap()));
+            StyleDatas.Add(new AssetStyleData(CosmeticVariants.UNIVERSAL_STYLE, new FStructFallback(), noneIcon.Decode()!.ToWriteableBitmap()));
         }
-        
+
         foreach (var style in styles)
         {
-            if (style.GetOrDefault<FText?>("VariantName") is not { } variantNameText 
-                || variantNameText.Text.Equals("Empty", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+            if (!CosmeticVariants.IsShown(style)) continue;
 
             // TODO: If addDefault and variantNameText = "", use RequiredCondition value as name?
             

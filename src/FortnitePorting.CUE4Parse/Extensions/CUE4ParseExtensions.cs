@@ -4,6 +4,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Exports.Material.Parameters;
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Objects.Core.i18N;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.GameplayTags;
 using CUE4Parse.UE4.Objects.UObject;
@@ -245,6 +246,8 @@ public static class CUE4ParseExtensions
 
             return default;
         }
+
+        public string? GetDisplayName() => propertyHolder.GetAnyOrDefault<FText?>("DisplayName", "ItemName")?.Text;
 
         public List<KeyValuePair<T, int>> GetAllProperties<T>(string name)
         {

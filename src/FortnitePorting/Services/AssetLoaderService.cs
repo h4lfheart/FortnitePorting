@@ -15,6 +15,7 @@ using CUE4Parse.UE4.Objects.GameplayTags;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.Utils;
 using FortnitePorting.Application;
+using FortnitePorting.Exporting;
 using FortnitePorting.Exporting.Custom;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
@@ -51,11 +52,11 @@ public partial class AssetLoaderService : ObservableObject, IService, IResettabl
             [
                 new AssetLoader(EExportType.Outfit)
                 {
-                    ClassNames = ["AthenaCharacterItemDefinition"],
-                    HideNames = ["_NPC", "_TBD", "CID_VIP", "_Creative", "_SG"],
-                    DisallowedNames = ["Bean_", "BeanCharacter"],
+                    ClassNames = RegistryFilter.Outfits.ClassNames,
+                    HideNames = RegistryFilter.Outfits.HideNames,
+                    DisallowedNames = RegistryFilter.Outfits.DisallowedNames,
                     PlaceholderIconPath = "FortniteGame/Content/Athena/Prototype/Textures/T_Placeholder_Item_Outfit",
-                    LoadHiddenAssets = true,
+                    LoadHiddenAssets = RegistryFilter.Outfits.LoadHiddenAssets,
                     LowResIconHandler = asset =>
                     {
                         var previewImage = AssetLoader.GetLowResIconPath(asset);
@@ -496,7 +497,7 @@ public partial class AssetLoaderService : ObservableObject, IService, IResettabl
                     DisplayNameHandler = asset =>
                     {
                         var baseItemDefinition = asset.GetOrDefault<UObject?>("BaseAthenaCharacterItemDefinition");
-                        return baseItemDefinition?.GetAnyOrDefault<FText?>("DisplayName", "ItemName")?.Text ?? asset.Name;
+                        return baseItemDefinition?.GetDisplayName() ?? asset.Name;
                     },
                     DescriptionHandler = asset =>
                     {
@@ -515,7 +516,7 @@ public partial class AssetLoaderService : ObservableObject, IService, IResettabl
                     DisplayNameHandler = asset =>
                     {
                         var baseItemDefinition = asset.GetOrDefault<UObject?>("BaseAthenaDanceItemDefinition");
-                        return baseItemDefinition?.GetAnyOrDefault<FText?>("DisplayName", "ItemName")?.Text ?? asset.Name;
+                        return baseItemDefinition?.GetDisplayName() ?? asset.Name;
                     },
                     DescriptionHandler = asset =>
                     {

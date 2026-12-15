@@ -10,11 +10,11 @@ public class DependencyService : IService
 {
     public bool FinishedEnsuring;
     
-    public readonly FileInfo BinkaDecoderFile = new(Path.Combine(App.DataFolder.FullName, "binka", "binkadec.exe"));
-    public readonly FileInfo RadaDecoderFile = new(Path.Combine(App.DataFolder.FullName, "rada", "radadec.exe"));
-    public readonly FileInfo VgmStreamFile = new(Path.Combine(App.DataFolder.FullName, "vgmstream", "vgmstream-cli.exe"));
-    
-    public readonly DirectoryInfo VgmStreamFolder = new(Path.Combine(App.DataFolder.FullName, "vgmstream"));
+    public readonly FileInfo BinkaDecoderFile = App.Folders.BinkaDecoder;
+    public readonly FileInfo RadaDecoderFile = App.Folders.RadaDecoder;
+    public readonly FileInfo VgmStreamFile = App.Folders.VgmStream;
+
+    public readonly DirectoryInfo VgmStreamFolder = App.Folders.VgmStream.Directory!;
 
     public void Ensure()
     {
