@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -15,8 +14,6 @@ using CUE4Parse_Conversion.Textures;
 using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.MappingsProvider;
-using CUE4Parse.MappingsProvider.Usmap;
-using CUE4Parse.UE4.AssetRegistry;
 using CUE4Parse.UE4.AssetRegistry.Objects;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
@@ -25,7 +22,6 @@ using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Engine;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
-using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.Objects.Core.i18N;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
@@ -41,6 +37,7 @@ using FortnitePorting.CUE4Parse.Models.Fortnite;
 using FortnitePorting.CUE4Parse.Models.Fortnite.GameFeature;
 using FortnitePorting.CUE4Parse.Models.Fortnite.Styles;
 using FortnitePorting.Exporting;
+using FortnitePorting.Exporting.Providers;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.API.Responses;
@@ -50,8 +47,6 @@ using FortnitePorting.Rendering.Preview;
 using FortnitePorting.Shared.Extensions;
 using FortnitePorting.Views.Settings;
 using Serilog;
-using UE4Config.Parsing;
-using FGuid = CUE4Parse.UE4.Objects.Core.Misc.FGuid;
 
 namespace FortnitePorting.Services;
 
@@ -74,28 +69,6 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
     public readonly List<UAnimMontage> FemaleLobbyMontages = [];
     public readonly Dictionary<string, string> SetNames = [];
     
-    private static readonly List<DirectoryInfo> ExtraDirectories = 
-    [
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortniteGame", "Saved", "PersistentDownloadDir", "GameCustom", "InstalledBundles"))
-    ];
-    
-    private static readonly List<string> MaleLobbyMontagePaths = 
-    [
-        "FortniteGame/Content/Animation/Game/MainPlayer/Menu/BR/Male_Commando_Idle_01_M",
-        "FortniteGame/Content/Animation/Game/MainPlayer/Menu/BR/Male_commando_Idle_2_M",
-        "FortniteGame/Plugins/GameFeatures/BRCosmetics/Content/Animation/Game/MainPlayer/Menu/BR/Male_commando_Idle_01_M",
-        "FortniteGame/Plugins/GameFeatures/BRCosmetics/Content/Animation/Game/MainPlayer/Menu/BR/Male_commando_Idle_2_M"
-    ];
-    
-    private static readonly List<string> FemaleLobbyMontagePaths = 
-    [
-        "FortniteGame/Content/Animation/Game/MainPlayer/Menu/BR/Female_Commando_Idle_02_Rebirth_Montage",
-        "FortniteGame/Content/Animation/Game/MainPlayer/Menu/BR/Female_Commando_Idle_03_Montage",
-        "FortniteGame/Plugins/GameFeatures/BRCosmetics/Content/Animation/Game/MainPlayer/Menu/BR/Female_Commando_Idle_02_Rebirth_Montage"
-    ];
-
-    private const EGame LATEST_GAME_VERSION = EGame.GAME_UE6_0;
-
     private FortniteVersionResponse? _resolvedVersion;
     
     public DirectoryInfo CacheFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, ".cache"));
@@ -214,12 +187,10 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
     [LoadingStage("Initializing CUE4Parse", stage: 0, weight: 5)]
     private async Task InitializeProviderSetup()
     {
-        Provider = AppSettings.Installation.CurrentProfile.FortniteVersion switch
-        {
-            EFortniteVersion.LatestOnDemand => new HybridFileProvider(new VersionContainer(LATEST_GAME_VERSION)),
-            EFortniteVersion.LatestInstalled => new HybridFileProvider(AppSettings.Installation.CurrentProfile.ArchiveDirectory, ExtraDirectories, new VersionContainer(LATEST_GAME_VERSION)),
-            _ => new HybridFileProvider(AppSettings.Installation.CurrentProfile.ArchiveDirectory, [], new VersionContainer(AppSettings.Installation.CurrentProfile.UnrealVersion)),
-        };
+        Provider = HybridFileProvider.Create(
+            AppSettings.Installation.CurrentProfile.FortniteVersion,
+            AppSettings.Installation.CurrentProfile.ArchiveDirectory,
+            AppSettings.Installation.CurrentProfile.UnrealVersion);
         Provider.StatusChanged += UpdateStatus;
 
         if (AppSettings.Installation.CurrentProfile.FortniteVersion is EFortniteVersion.LatestInstalled or EFortniteVersion.LatestOnDemand)
@@ -241,13 +212,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
         Provider.LoadOnDemandTocs = AppSettings.Installation.CurrentProfile is { TextureStreamingEnabled: true, UseTextureStreaming: true };
         Provider.LoadExtraDirectories = AppSettings.Installation.CurrentProfile.LoadInstalledBundles;
         Provider.ReadNaniteData = AppSettings.Installation.CurrentProfile.LoadNaniteData;
-        Provider.OnDemandOptions = new IoStoreOnDemandOptions
-        {
-            ChunkHostUri = new Uri("https://egdownload.fastly-edge.com/", UriKind.Absolute),
-            ChunkCacheDirectory = CacheFolder,
-            Authorization = new AuthenticationHeaderValue("Bearer", AppSettings.Application.EpicAuth?.Token),
-            Timeout = TimeSpan.FromSeconds(AppSettings.Developer.RequestTimeoutSeconds)
-        };
+        Provider.OnDemandOptions = HybridFileProvider.CreateOnDemandOptions(CacheFolder, AppSettings.Application.EpicAuth?.Token, TimeSpan.FromSeconds(AppSettings.Developer.RequestTimeoutSeconds));
 
         Provider.VfsMounted += (sender, _) =>
         {
@@ -385,18 +350,8 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
         {
             var tocPath = await GetTocPath(AppSettings.Installation.CurrentProfile.FortniteVersion);
             if (string.IsNullOrEmpty(tocPath)) return;
-            
-            Log.Information("Found toc path: {tocPath}", tocPath);
 
-            var tocName = tocPath.SubstringAfterLast("/");
-            var onDemandFile = new FileInfo(Path.Combine(CacheFolder.FullName, tocName));
-            if (!onDemandFile.Exists || onDemandFile.Length == 0)
-            {
-                await Api.DownloadFileAsync($"https://download.epicgames.com/{tocPath}", onDemandFile.FullName);
-            }
-            
-            await Provider.RegisterVfsAsync(new IoChunkToc(onDemandFile.FullName, Provider.Versions));
-            await Provider.MountAsync();
+            await Provider.LoadTextureStreamingAsync(tocPath, CacheFolder, Api.DownloadFileAsync);
         }
         catch (Exception e)
         {
@@ -408,47 +363,17 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
     [LoadingStage("Submitting Keys", stage: 6, weight: 20)]
     private async Task LoadKeys()
     {
-        switch (AppSettings.Installation.CurrentProfile.FortniteVersion)
-        {
-            case EFortniteVersion.LatestInstalled:
-            case EFortniteVersion.LatestOnDemand:
-            {
-                var keys = _resolvedVersion?.Keys;
-                if (keys?.MainKey is null)
-                {
-                    await LoadLocalKeys();
-                    break;
-                }
-
-                Log.Information("Submitting Main Key {Key}", keys.MainKey.Key);
-                await Provider.SubmitKeyAsync(Globals.ZERO_GUID, new FAesKey(keys.MainKey.Key));
-                
-                foreach (var key in keys.ExtraKeys)
-                {
-                    Log.Information("Submitting Dynamic Key {Key} with GUID {Guid}", key.Key, key.GUID);
-                    await Provider.SubmitKeyAsync(new FGuid(key.GUID), new FAesKey(key.Key));
-                }
-
-                await LoadLocalExtraKeys();
-                
-                break;
-            }
-            default:
-            {
-                await LoadLocalKeys();
-                break;
-            }
-        }
+        await Provider.LoadKeysAsync(
+            AppSettings.Installation.CurrentProfile.FortniteVersion,
+            _resolvedVersion?.Keys,
+            AppSettings.Installation.CurrentProfile.MainKey.KeyString,
+            AppSettings.Installation.CurrentProfile.ExtraKeys.Select(key => key.KeyString));
     }
     
     [LoadingStage("Loading Virtual Paths", stage: 7, weight: 15)]
     private async Task LoadVirtualPaths()
     {
-        Provider.LoadVirtualPaths();
-        Provider.PostMount();
-        
-        if (AppSettings.Installation.CurrentProfile.GameLanguage is not ELanguage.English 
-            && !Provider.TryChangeCulture(Provider.GetLanguageCode(AppSettings.Installation.CurrentProfile.GameLanguage)))
+        if (!Provider.LoadVirtualPathsAndCulture(AppSettings.Installation.CurrentProfile.GameLanguage))
         {
             Info.Message("Internationalization", $"Failed to load language \"{AppSettings.Installation.CurrentProfile.GameLanguage.Description}\"");
         }
@@ -457,21 +382,12 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
     [LoadingStage("Loading Mappings", stage: 8, weight: 1)]
     private async Task LoadMappings()
     {
-        var mappingsPath = AppSettings.Installation.CurrentProfile.FortniteVersion switch
-        {
-            EFortniteVersion.LatestInstalled or EFortniteVersion.LatestOnDemand => await GetEndpointMappings() ?? GetLocalMappings(),
-            _ when AppSettings.Installation.CurrentProfile.UseMappingsFile && File.Exists(AppSettings.Installation.CurrentProfile.MappingsFile) => AppSettings.Installation.CurrentProfile.MappingsFile,
-            _ => string.Empty
-        };
-
-        if (string.IsNullOrEmpty(mappingsPath))
-        {
-            Log.Information("Failed to load mappings, path is empty");
-            return;
-        }
-        
-        Provider.MappingsContainer = new FileUsmapTypeMappingsProvider(mappingsPath, StringComparer.Ordinal);
-        Log.Information("Loaded Mappings: {Path}", mappingsPath);
+        await Provider.LoadMappingsAsync(
+            AppSettings.Installation.CurrentProfile.FortniteVersion,
+            _resolvedVersion?.Mappings,
+            AppSettings.Installation.CurrentProfile.UseMappingsFile ? AppSettings.Installation.CurrentProfile.MappingsFile : null,
+            App.DataFolder,
+            Api.DownloadFileAsync);
     }
     
     [LoadingStage("Loading Required Assets", stage: 9, weight: 5)]
@@ -483,67 +399,6 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
                 RarityColors.Add(rarityData.GetByIndex<FRarityCollection>(i));
         }
 
-        if (await Provider.SafeLoadPackageObjectAsync("/BeanstalkCosmetics/Cosmetics/DataTables/DT_BeanstalkCosmetics_Colors") is UDataTable beanstalkColorTable)
-        {
-            foreach (var (name, fallback) in beanstalkColorTable.RowMap)
-            {
-                var index = int.Parse(name.Text);
-                BeanstalkColors[index] = fallback.GetOrDefault<FColor>("Color");
-            }
-        }
-        
-        if (await Provider.SafeLoadPackageObjectAsync("/BeanstalkCosmetics/Cosmetics/DataTables/DT_BeanstalkCosmetics_MaterialTypes") is UDataTable beanstalkMaterialTypesTable)
-        {
-            foreach (var (name, fallback) in beanstalkMaterialTypesTable.RowMap)
-            {
-                var index = int.Parse(name.Text);
-                var color = new FLinearColor();
-                foreach (var property in fallback.Properties)
-                {
-                    if (property.Tag is null) continue;
-                    
-                    var actualName = property.Name.Text.SubstringBefore("_");
-                    switch (actualName)
-                    {
-                        case "Metallic":
-                        {
-                            color.R = (float) property.Tag.GetValue<double>();
-                            break;
-                        }
-                        case "Roughness":
-                        {
-                            color.G = (float) property.Tag.GetValue<double>();
-                            break;
-                        }
-                        case "Emissive":
-                        {
-                            color.B = (float) property.Tag.GetValue<double>();
-                            break;
-                        }
-                    }
-                }
-                
-                BeanstalkMaterialProps[index] = color;
-            }
-        }
-        
-        if (await Provider.SafeLoadPackageObjectAsync("/BeanstalkCosmetics/Cosmetics/DataTables/DT_PatternAtlasTextureSlots") is UDataTable beanstalkAtlasSlotsTable)
-        {
-            foreach (var (name, fallback) in beanstalkAtlasSlotsTable.RowMap)
-            {
-                var index = int.Parse(name.Text);
-                foreach (var property in fallback.Properties)
-                {
-                    if (property.Tag is null) continue;
-                    
-                    var actualName = property.Name.Text.SubstringBefore("_");
-                    if (!actualName.Equals("UV")) continue;
-                    
-                    BeanstalkAtlasTextureUVs[index] = property.Tag.GetValue<FVector>();
-                }
-            }
-        }
-
         if (await Provider.SafeLoadPackageObjectAsync(
                 "FortniteGame/Content/Athena/Items/Cosmetics/Metadata/CosmeticSets") is UDataTable cosmeticSetsTable)
         {
@@ -553,47 +408,15 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
                 SetNames[tagName.Text] = displayName.Text;
             }
         }
-        
-        foreach (var path in MaleLobbyMontagePaths)
-        {
-            MaleLobbyMontages.AddIfNotNull(await Provider.SafeLoadPackageObjectAsync<UAnimMontage>(path));
-        }
-        
-        foreach (var path in FemaleLobbyMontagePaths)
-        {
-            FemaleLobbyMontages.AddIfNotNull(await Provider.SafeLoadPackageObjectAsync<UAnimMontage>(path));
-        }
+
+        await ExportAssets.LoadExportAssetsAsync();
     }
     
     
     [LoadingStage("Loading Asset Registries", stage: 10, weight: 10)]
     private async Task LoadAssetRegistries()
     {
-        var assetRegistries = Provider.Files
-            .Where(x => x.Key.Contains("AssetRegistry", StringComparison.OrdinalIgnoreCase))
-            .ToArray();
-        
-        foreach (var (path, file) in assetRegistries)
-        {
-            if (!path.EndsWith(".bin")) continue;
-            if (path.Contains("Editor", StringComparison.OrdinalIgnoreCase)) continue;
-
-            UpdateStatus($"Loading {file.Path}");
-            var assetArchive = await file.SafeCreateReaderAsync();
-            if (assetArchive is null) continue;
-
-            try
-            {
-                var assetRegistry = new FPartialAssetRegistryState(assetArchive);
-                AssetRegistry.AddRange(assetRegistry.PreallocatedAssetDataBuffers);
-                Log.Information("Loaded Asset Registry: {FilePath}", file.Path);
-            }
-            catch (Exception e)
-            {
-                Log.Warning("Failed to load asset registry: {FilePath}", file.Path);
-                Log.Error(e.ToString());
-            }
-        }
+        AssetRegistry.AddRange(await Provider.LoadAssetRegistriesAsync());
     }
 
     private async Task<string> GetTocPath(EFortniteVersion loadingType)
@@ -603,9 +426,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
         {
             case EFortniteVersion.LatestInstalled:
             {
-                var onDemandPath = Path.Combine(AppSettings.Installation.CurrentProfile.ArchiveDirectory, @"..\..\..\Cloud\IoStoreOnDemand.ini");
-                if (File.Exists(onDemandPath)) onDemandText = await File.ReadAllTextAsync(onDemandPath);
-                break;
+                return await HybridFileProvider.GetInstalledTocPathAsync(AppSettings.Installation.CurrentProfile.ArchiveDirectory);
             }
             case EFortniteVersion.LatestOnDemand:
             {
@@ -615,67 +436,7 @@ public partial class CUE4ParseService : ObservableObject, IService, IResettable
             }
         }
 
-        if (string.IsNullOrEmpty(onDemandText)) return string.Empty;
-
-        var onDemandIni = new ConfigIni();
-        onDemandIni.Read(new StringReader(onDemandText));
-        return onDemandIni
-            .Sections.FirstOrDefault(section => section.Name?.Equals("Endpoint") ?? false)?
-            .Tokens.OfType<InstructionToken>().FirstOrDefault(token => token.Key.Equals("TocPath"))?
-            .Value.Replace("\"", string.Empty) ?? string.Empty;
-    }
-    
-    private async Task LoadLocalKeys()
-    {
-        var mainKey = AppSettings.Installation.CurrentProfile.MainKey;
-        if (mainKey.IsEmpty) mainKey = FileEncryptionKey.Empty;
-                
-        
-        Log.Information("Submitting Local Main Key {Key}", mainKey.KeyString);
-        await Provider.SubmitKeyAsync(Globals.ZERO_GUID, mainKey.EncryptionKey);
-
-        await LoadLocalExtraKeys();
-    }
-    
-    private async Task LoadLocalExtraKeys()
-    {
-        foreach (var vfs in Provider.UnloadedVfs.ToArray())
-        {
-            foreach (var extraKey in AppSettings.Installation.CurrentProfile.ExtraKeys)
-            {
-                if (extraKey.IsEmpty) continue;
-                if (!vfs.TestAesKey(extraKey.EncryptionKey)) continue;
-                        
-                Log.Information("Submitting Local Extra Key {Key} with GUID {Guid} for {FileName}", extraKey.EncryptionKey, vfs.EncryptionKeyGuid, vfs.Name);
-                await Provider.SubmitKeyAsync(vfs.EncryptionKeyGuid, extraKey.EncryptionKey);
-            }
-        }
-    }
-    
-    private async Task<string?> GetEndpointMappings()
-    {
-        var mappings = _resolvedVersion?.Mappings;
-        if (mappings?.Url is null) return null;
-
-        var mappingsFilePath = Path.Combine(App.DataFolder.FullName, mappings.Url.SubstringAfterLast("/"));
-        if (File.Exists(mappingsFilePath) && new FileInfo(mappingsFilePath).GetFileHashMD5().Equals(mappings.Md5Hash))
-            return mappingsFilePath;
-            
-        var createdFile = await Api.DownloadFileAsync(mappings.Url, mappingsFilePath);
-        if (createdFile is { Exists: false}) return null;
-            
-        File.SetCreationTime(mappingsFilePath, DateTime.Now);
-
-        return mappingsFilePath;
-    }
-
-    private string? GetLocalMappings()
-    {
-        var usmapFiles = App.DataFolder.GetFiles("*.usmap");
-        if (usmapFiles.Length <= 0) return null;
-
-        var latestUsmap = usmapFiles.MaxBy(x => x.CreationTime);
-        return latestUsmap?.FullName;
+        return HybridFileProvider.ParseTocPath(onDemandText);
     }
 
     public async Task<(Bitmap Icon, string? DisplayName, string? ExportType)> ResolveGameFileAsync(string gameFilePath)
