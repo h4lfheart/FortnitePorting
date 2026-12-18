@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: locker-preview-\${{ github.ref }}
+  group: locker-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,9 +23,9 @@ jobs:
     permissions:
       contents: read
     outputs:
-      version: \${{ steps.metadata.outputs.version }}
-      short_sha: \${{ steps.metadata.outputs.short_sha }}
-      artifact_name: \${{ steps.metadata.outputs.artifact_name }}
+      version: ${{ steps.metadata.outputs.version }}
+      short_sha: ${{ steps.metadata.outputs.short_sha }}
+      artifact_name: ${{ steps.metadata.outputs.artifact_name }}
 
     steps:
       - name: Checkout repository and submodules
@@ -43,8 +43,8 @@ jobs:
         id: metadata
         shell: pwsh
         run: |
-          $version = "4.0.0-preview.\${{ github.run_number }}"
-          $shortSha = "\${{ github.sha }}".Substring(0, 7)
+          $version = "4.0.0-preview.${{ github.run_number }}"
+          $shortSha = "${{ github.sha }}".Substring(0, 7)
           $artifactName = "FortniteLockerSimulator-$version-$shortSha-win-x64"
 
           "version=$version" >> $env:GITHUB_OUTPUT
@@ -59,24 +59,24 @@ jobs:
       - name: Build complete solution
         shell: pwsh
         run: |
-          dotnet build ./src/FortnitePorting.slnx \`
-            --configuration Release \`
-            --no-restore \`
+          dotnet build ./src/FortnitePorting.slnx `
+            --configuration Release `
+            --no-restore `
             "-p:Version=$env:APP_VERSION"
 
       - name: Publish self-contained Windows application
         shell: pwsh
         run: |
-          dotnet publish ./src/FortnitePorting \`
-            --configuration Release \`
-            --no-restore \`
-            --self-contained true \`
-            --runtime win-x64 \`
-            --output ./Release \`
-            "-p:Version=$env:APP_VERSION" \`
-            -p:PublishSingleFile=true \`
-            -p:DebugType=None \`
-            -p:DebugSymbols=false \`
+          dotnet publish ./src/FortnitePorting `
+            --configuration Release `
+            --no-restore `
+            --self-contained true `
+            --runtime win-x64 `
+            --output ./Release `
+            "-p:Version=$env:APP_VERSION" `
+            -p:PublishSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
             -p:IncludeNativeLibrariesForSelfExtract=true
 
           $exe = Join-Path $PWD "Release/FortnitePorting.exe"
@@ -85,12 +85,14 @@ jobs:
           }
 
           @"
+          $buildInfo = @"
           Product: Fortnite Locker Simulator
           Version: $env:APP_VERSION
           Runtime: win-x64 (self-contained)
-          Commit: \${{ github.sha }}
-          Workflow run: \${{ github.run_id }}
-          "@ | Set-Content -LiteralPath "./Release/build-info.txt" -Encoding utf8
+          Commit: ${{ github.sha }}
+          Workflow run: ${{ github.run_id }}
+          "@
+          $buildInfo | Set-Content -LiteralPath "./Release/build-info.txt" -Encoding utf8
 
           Compress-Archive -Path "./Release/*" -DestinationPath "./$env:APP_ARCHIVE" -Force
           $hash = (Get-FileHash -LiteralPath "./$env:APP_ARCHIVE" -Algorithm SHA256).Hash
@@ -99,10 +101,10 @@ jobs:
       - name: Upload finished build package
         uses: actions/upload-artifact@v7
         with:
-          name: \${{ steps.metadata.outputs.artifact_name }}
+          name: ${{ steps.metadata.outputs.artifact_name }}
           path: |
-            \${{ env.APP_ARCHIVE }}
-            \${{ env.APP_ARCHIVE }}.sha256
+            ${{ env.APP_ARCHIVE }}
+            ${{ env.APP_ARCHIVE }}.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -118,19 +120,19 @@ jobs:
       - name: Download successful build package
         uses: actions/download-artifact@v8
         with:
-          name: \${{ needs.build.outputs.artifact_name }}
+          name: ${{ needs.build.outputs.artifact_name }}
           path: ./release-files
 
       - name: Publish prerelease
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: preview-\${{ github.run_number }}-\${{ needs.build.outputs.short_sha }}
-          name: Preview \${{ needs.build.outputs.version }} (\${{ needs.build.outputs.short_sha }})
+          tag_name: preview-${{ github.run_number }}-${{ needs.build.outputs.short_sha }}
+          name: Preview ${{ needs.build.outputs.version }} (${{ needs.build.outputs.short_sha }})
           body: |
             Automatically built Windows x64 preview of Fortnite Locker Simulator.
 
-            - Build: \`\${{ needs.build.outputs.version }}\`
-            - Commit: \`\${{ github.sha }}\`
+            - Build: `${{ needs.build.outputs.version }}`
+            - Commit: `${{ github.sha }}`
             - Runtime: self-contained Windows x64
             - The archive contains the application build only. Local Fortnite assets are read by the app and are not included.
           prerelease: true
