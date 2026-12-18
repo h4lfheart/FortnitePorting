@@ -59,9 +59,12 @@ jobs:
       - name: Build complete solution
         shell: pwsh
         run: |
+          # Serialise MSBuild projects: the solution contains shared project outputs
+          # that can otherwise be opened for writing by concurrent compiler processes.
           dotnet build ./src/FortnitePorting.slnx `
             --configuration Release `
             --no-restore `
+            -m:1 `
             "-p:Version=$env:APP_VERSION"
 
       - name: Publish self-contained Windows application
@@ -73,6 +76,7 @@ jobs:
             --self-contained true `
             --runtime win-x64 `
             --output ./Release `
+            -m:1 `
             "-p:Version=$env:APP_VERSION" `
             -p:PublishSingleFile=true `
             -p:DebugType=None `
