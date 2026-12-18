@@ -19,7 +19,7 @@
         WindowStartupLocation="CenterScreen" ClosingBehavior="OwnerAndChildWindows"
         ExtendClientAreaTitleBarHeightHint="35"
         Icon="/Assets/LogoRebrand.ico"
-        Title="Fortnite Porting">
+        Title="Fortnite Locker Simulator">
 
     <Grid RowDefinitions="35, *" Margin="{Binding $parent[Window].OffScreenMargin}">
 
@@ -58,6 +58,8 @@
                             </Grid>
                         </sidebar:SidebarItemContent>
                         <sidebar:SidebarItemButton Text="Assets" Icon="File" Tag="{x:Type views:AssetsView}"
+                                                   IsEnabled="{Binding UEParse.FinishedLoading}" />
+                        <sidebar:SidebarItemButton Text="Locker" Icon="Account" Tag="{x:Type views:LockerView}"
                                                    IsEnabled="{Binding UEParse.FinishedLoading}" />
                         <sidebar:SidebarItemButton Text="Files" Icon="Folder" Tag="{x:Type views:FilesView}"
                                                    IsEnabled="{Binding UEParse.FinishedLoading}" />
