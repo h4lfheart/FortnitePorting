@@ -80,6 +80,12 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
     private ObservableCollection<string> _filterModes = ["All", "Favorites", "Archived"];
 
     [ObservableProperty]
+    private ObservableCollection<string> _advancedFilterModes = ["Any", "Has Set", "Has Series"];
+
+    [ObservableProperty]
+    private string _advancedFilter = "Any";
+
+    [ObservableProperty]
     private ObservableCollection<string> _presetGroups = ["Full", "Character", "Emotes", "Lobby", "Instruments", "Cars"];
 
     [ObservableProperty]
@@ -99,6 +105,9 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
     [ObservableProperty]
     private BaseAssetItem? _selectedAsset;
+
+    [ObservableProperty]
+    private string _selectedMetadata = string.Empty;
 
     [ObservableProperty]
     private string _selectedCategoryLabel = "Outfits";
@@ -190,6 +199,15 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         OnPropertyChanged(nameof(IsSelectedArchived));
         OnPropertyChanged(nameof(FavoriteActionLabel));
         OnPropertyChanged(nameof(ArchiveActionLabel));
+        SelectedMetadata = value is AssetItem asset
+            ? BuildSelectedMetadata(asset)
+            : value?.CreationData.Description ?? string.Empty;
+    }
+
+    partial void OnAdvancedFilterChanged(string value)
+    {
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
     }
 
     partial void OnActiveFilterChanged(string value)
@@ -828,13 +846,39 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         return loader.Filtered.Where(item =>
         {
             var isArchived = _archivedAssetIds.Contains(GetStableAssetId(item));
-            return ActiveFilter switch
+            var matchesPrimaryFilter = ActiveFilter switch
             {
                 "Favorites" => item.IsFavorite && !isArchived,
                 "Archived" => isArchived,
                 _ => !isArchived
             };
+
+            var matchesAdvancedFilter = AdvancedFilter switch
+            {
+                "Has Set" => item is AssetItem { SetName: { Length: > 0 } },
+                "Has Series" => item is AssetItem { Series: not null },
+                _ => true
+            };
+
+            return matchesPrimaryFilter && matchesAdvancedFilter;
         }).ToArray();
+    }
+
+    private static string BuildSelectedMetadata(AssetItem item)
+    {
+        var season = item.Season == AssetItem.INVALID_SEASON
+            ? "Season unknown"
+            : $"Season {item.Season}";
+        var series = item.SeriesName;
+        var setName = item.SetName;
+
+        var details = new List<string> { item.Rarity.ToString(), season };
+        if (!string.IsNullOrWhiteSpace(series))
+            details.Add(series);
+        if (!string.IsNullOrWhiteSpace(setName))
+            details.Add(setName);
+
+        return string.Join(" · ", details);
     }
 
     private static string GetStableAssetId(BaseAssetItem item)
