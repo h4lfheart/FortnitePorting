@@ -84,7 +84,6 @@ jobs:
             throw "Publish completed without producing FortnitePorting.exe"
           }
 
-          @"
           $buildInfo = @"
           Product: Fortnite Locker Simulator
           Version: $env:APP_VERSION
