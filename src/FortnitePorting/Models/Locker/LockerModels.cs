@@ -18,11 +18,12 @@ public sealed partial class LockerCategoryOption : ObservableObject
     }
 }
 
-public sealed class LockerEquippedSlot(EExportType type, string label, string name)
+public sealed class LockerEquippedSlot(EExportType type, string label, string name, string path)
 {
     public EExportType Type { get; } = type;
     public string Label { get; } = label;
     public string Name { get; } = name;
+    public string Path { get; } = path;
 }
 
 public sealed class LockerPresetItem
