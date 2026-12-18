@@ -7,9 +7,18 @@ The simulator reads the cosmetic catalog available in the user's own local Fortn
 ## Current development milestones
 
 - Native Locker page with category navigation, catalog search, and local outfit/back-bling/pickaxe/glider/emote selections.
-- Named JSON loadout presets stored in the application's local data folder.
+- Grouped local presets for full loadouts, character, emotes, lobby, instruments, and cars, with backward-compatible loading of earlier preset files.
+- Favorite and archive filters, cosmetic metadata filters, A–Z/season/rarity/series sorting, and random selection.
+- A six-entry emote wheel and additional local car and Festival instrument categories.
 - Local UI resource compiler: decodes up to 384 relevant UI textures, builds a metadata catalogue of up to 96 matching Widget Blueprints, records widget-tree information where CUE4Parse can deserialize it, and writes a versioned manifest into the private app-data folder. It never uploads or commits extracted game assets.
 - Interactive 3D preview using FortnitePorting's existing skeletal-mesh renderer. Outfit previews resolve the first HeroDefinition specialization's CharacterParts and overlay their skeletal meshes; an available lobby idle montage is applied.
+
+
+### Locker parity features
+
+The Locker supports a local favorite list, an archive that hides items without deleting them, filters for favorites/archive/set/series, sorting by name/season/rarity/series, and random selection from the current filtered catalog. Presets can be saved as full or grouped character, emote, lobby, instrument, and car selections. The first emote wheel supports up to six locally assigned emotes.
+
+The simulator exposes the existing local asset loaders for cars and Festival instruments. Wraps and Jam Tracks are not currently exposed as Locker categories because this codebase does not yet provide compatible Locker asset loaders for those content types. No online Epic Locker connection or account changes are performed.
 
 ## Important implementation boundary
 
