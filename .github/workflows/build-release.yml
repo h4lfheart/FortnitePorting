@@ -38,7 +38,8 @@ jobs:
             -p:DebugType=None `
             -p:DebugSymbols=false `
             -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:Version=${{ env.FP_VERSION }}
+            -p:Version=${{ env.FP_VERSION }} `
+            -m:1
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
