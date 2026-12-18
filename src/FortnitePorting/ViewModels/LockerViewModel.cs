@@ -618,9 +618,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             return;
         }
 
-        var candidates = loader.Filtered
-            .Where(item => !_archivedAssetIds.Contains(GetStableAssetId(item)))
-            .ToArray();
+        var candidates = GetVisibleSource();
 
         var favorites = candidates.Where(item => item.IsFavorite).ToArray();
         if (favorites.Length > 0)
@@ -694,6 +692,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             loader.SearchFilter = string.Empty;
 
         ActiveFilter = "All";
+        AdvancedFilter = "Any";
         SortMode = "Season";
         DescendingSort = false;
         _visibleLimit = PageSize;
