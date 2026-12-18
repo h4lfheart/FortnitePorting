@@ -8,14 +8,14 @@ The simulator reads the cosmetic catalog available in the user's own local Fortn
 
 - Native Locker page with category navigation, catalog search, and local outfit/back-bling/pickaxe/glider/emote selections.
 - Named JSON loadout presets stored in the application's local data folder.
-- First-run local UI resource compiler: scans the selected local Fortnite installation and prepares a bounded set of UI-related textures in the local app-data folder. It does not upload or commit extracted assets.
+- Local UI resource compiler: decodes up to 384 relevant UI textures, builds a metadata catalogue of up to 96 matching Widget Blueprints, records widget-tree information where CUE4Parse can deserialize it, and writes a versioned manifest into the private app-data folder. It never uploads or commits extracted game assets.
 - Interactive 3D preview using FortnitePorting's existing skeletal-mesh renderer. Outfit previews resolve the first HeroDefinition specialization's CharacterParts and overlay their skeletal meshes; an available lobby idle montage is applied.
 
 ## Important implementation boundary
 
-Fortnite UI is stored as Unreal UMG/Widget Blueprint assets. Those widgets depend on Unreal Engine runtime classes, bindings, and game-specific behavior; they cannot simply be compiled into a standalone Avalonia window. The first-run compiler prepares local texture resources only. The Locker layout and interaction behavior are implemented in the simulator itself.
+Fortnite UI is stored as Unreal UMG/Widget Blueprint assets. Those widgets depend on Unreal Engine runtime classes, bindings, and game-specific behavior; they cannot simply be compiled into a standalone Avalonia window. The compiler prepares local texture resources and indexes Widget Blueprint metadata. It does not execute Unreal UMG graphs or game-specific bindings. The Locker layout and interaction behavior are implemented natively in Avalonia, with locally compiled visual resources used by the app.
 
-The first 3D preview milestone supports assembled outfit skeletal meshes and emote montage playback when the required local assets are available. Cosmetic-specific socket attachment, all variant channels, and exact in-game lighting/camera matching remain follow-up work.
+The 3D preview supports assembled outfit skeletal meshes and emote montage playback when the required local assets are available. Cosmetic-specific socket attachment, all variant channels, and exact in-game lighting/camera matching remain follow-up work.
 
 > This is an independent fan project and is not affiliated with or endorsed by Epic Games. Do not distribute extracted Fortnite game assets with source code or releases.
 
@@ -46,6 +46,16 @@ Blender and Unreal Engine are only required when exporting directly to those app
 
 > [!NOTE]
 > Community-maintained forks are available for other platforms: [FortnitePortingMac](https://github.com/skythumbnails/FortnitePortingMac) and [FortnitePorting-linux](https://github.com/fclivaz42/FortnitePorting-linux). These are not officially supported by this repository.
+
+
+## Automated preview builds
+
+Every pull request targeting `main` runs a Windows x64 restore/build/publish validation. Every successful push to `main` (and a manual run on `main`) produces a self-contained Windows x64 ZIP, a SHA-256 checksum, and a GitHub **Prerelease**.
+
+- [Latest preview prerelease](../../releases)
+- [Build history](../../actions/workflows/build-commit.yml)
+
+The release contains the application only. Fortnite content is read from the user's configured local installation at runtime and is never bundled into CI artifacts or releases.
 
 ## Installation
 
