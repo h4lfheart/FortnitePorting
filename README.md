@@ -4,7 +4,18 @@ An offline locker and cosmetic loadout playground built on top of the FortnitePo
 
 The simulator reads the cosmetic catalog available in the user's own local Fortnite installation. Every cosmetic discovered by the local catalog is selectable inside the simulator; there is no Epic account or ownership check, and selections are never written back into Fortnite.
 
-The first development milestone adds a native Locker page, category navigation, catalog search, local outfit/back-bling/pickaxe/glider/emote selections, and JSON loadout presets. Full skeletal character preview and attachment sockets are planned as later milestones.
+## Current development milestones
+
+- Native Locker page with category navigation, catalog search, and local outfit/back-bling/pickaxe/glider/emote selections.
+- Named JSON loadout presets stored in the application's local data folder.
+- First-run local UI resource compiler: scans the selected local Fortnite installation and prepares a bounded set of UI-related textures in the local app-data folder. It does not upload or commit extracted assets.
+- Interactive 3D preview using FortnitePorting's existing skeletal-mesh renderer. Outfit previews resolve the first HeroDefinition specialization's CharacterParts and overlay their skeletal meshes; an available lobby idle montage is applied.
+
+## Important implementation boundary
+
+Fortnite UI is stored as Unreal UMG/Widget Blueprint assets. Those widgets depend on Unreal Engine runtime classes, bindings, and game-specific behavior; they cannot simply be compiled into a standalone Avalonia window. The first-run compiler prepares local texture resources only. The Locker layout and interaction behavior are implemented in the simulator itself.
+
+The first 3D preview milestone supports assembled outfit skeletal meshes and emote montage playback when the required local assets are available. Cosmetic-specific socket attachment, all variant channels, and exact in-game lighting/camera matching remain follow-up work.
 
 > This is an independent fan project and is not affiliated with or endorsed by Epic Games. Do not distribute extracted Fortnite game assets with source code or releases.
 
