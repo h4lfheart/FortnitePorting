@@ -25,7 +25,7 @@
                     </Grid>
 
                     <TextBlock Text="COSMETICS" FontSize="10" FontWeight="Bold"
-                               Foreground="#7294BB" CharacterSpacing="1.8" />
+                               Foreground="#7294BB" />
                     <ItemsControl ItemsSource="{Binding Categories}" IsEnabled="{Binding !IsLoading}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerCategoryOption">
@@ -33,7 +33,7 @@
                                         HorizontalContentAlignment="Left"
                                         Margin="0,2"
                                         Padding="13,10"
-                                        Background="{Binding IsSelected, Converter={x:Static BooleanToBrushConverter.Instance}}"
+                                        Background="#203956" BorderBrush="#2C4E74" BorderThickness="1"
                                         Content="{Binding Label}"
                                         IsEnabled="{Binding !IsSelected}"
                                         Click="OnCategoryPressed" />
@@ -43,7 +43,7 @@
 
                     <Border Height="1" Background="#2A3A51" Margin="0,6" />
                     <TextBlock Text="SAVED LOADOUTS" FontSize="10" FontWeight="Bold"
-                               Foreground="#7294BB" CharacterSpacing="1.8" />
+                               Foreground="#7294BB" />
                     <TextBox Text="{Binding PresetName}" Watermark="Preset name" />
                     <Button Content="Save current loadout" HorizontalAlignment="Stretch"
                             Command="{Binding SavePresetCommand}" />
@@ -60,7 +60,7 @@
 
                     <Border Height="1" Background="#2A3A51" Margin="0,6" />
                     <TextBlock Text="LOCAL RESOURCE BUILD" FontSize="10" FontWeight="Bold"
-                               Foreground="#7294BB" CharacterSpacing="1.4" />
+                               Foreground="#7294BB" />
                     <TextBlock Text="{Binding UiCompiler.ResourceSummary}" FontSize="11"
                                Foreground="#AFC3DC" TextWrapping="Wrap" />
                     <Button Content="Rebuild UI resources" HorizontalAlignment="Stretch"
@@ -80,7 +80,7 @@
                     <Border Grid.ColumnSpan="2" Background="#B30C1B32" />
                     <StackPanel VerticalAlignment="Center" Margin="20,12" Spacing="4">
                         <TextBlock Text="FORTNITE  /  LOCKER" FontSize="10"
-                                   Foreground="#B4D7FF" FontWeight="Bold" CharacterSpacing="1.7" />
+                                   Foreground="#B4D7FF" FontWeight="Bold" />
                         <TextBlock Text="{Binding SelectedCategoryLabel}" FontSize="31"
                                    FontWeight="Black" Foreground="#FFFFFF" />
                         <TextBlock Text="{Binding UiCompiler.ResourceSummary}" FontSize="11"
@@ -152,7 +152,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="11">
                     <TextBlock Text="SELECTED COSMETIC" FontSize="11" FontWeight="Bold"
-                               Foreground="#8DA9C9" CharacterSpacing="1.4" />
+                               Foreground="#8DA9C9" />
                     <Border Height="220" Background="#0B1422" BorderBrush="#2D4360"
                             BorderThickness="1" CornerRadius="10" Padding="8">
                         <Image Source="{Binding SelectedAsset.IconDisplayImage}" Stretch="Uniform" />
@@ -165,7 +165,7 @@
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <TextBlock Text="EQUIPPED SLOTS" FontSize="10" FontWeight="Bold"
-                               Foreground="#8DA9C9" CharacterSpacing="1.4" />
+                               Foreground="#8DA9C9" />
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
                           RowSpacing="10" ColumnSpacing="10">
                         <TextBlock Text="Outfit" Foreground="#9DB2CB" />
@@ -194,7 +194,7 @@
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <TextBlock Text="UI RESOURCE COMPILER" FontSize="10" FontWeight="Bold"
-                               Foreground="#8DA9C9" CharacterSpacing="1.2" />
+                               Foreground="#8DA9C9" />
                     <TextBlock Text="{Binding UiCompiler.StatusMessage}" FontSize="10"
                                Foreground="#B2C4DA" TextWrapping="Wrap" />
                     <ProgressBar Height="7" Minimum="0" Maximum="{Binding UiCompiler.TotalAssets}"
@@ -213,7 +213,7 @@
                         MaxWidth="720" Spacing="16">
                 <TextBlock Text="LOCKER FIRST-RUN COMPILER" FontSize="12"
                            Foreground="#A7C9EE" HorizontalAlignment="Center"
-                           FontWeight="Bold" CharacterSpacing="1.8" />
+                           FontWeight="Bold" />
                 <TextBlock Text="Build your local Locker interface"
                            FontSize="30" FontWeight="Black" TextAlignment="Center"
                            Foreground="#FFFFFF" TextWrapping="Wrap" />
