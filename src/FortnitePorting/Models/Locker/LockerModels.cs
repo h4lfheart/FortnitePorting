@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FortnitePorting.Models.Locker;
@@ -17,10 +18,35 @@ public sealed partial class LockerCategoryOption : ObservableObject
     }
 }
 
+public sealed class LockerEquippedSlot(EExportType type, string label, string name)
+{
+    public EExportType Type { get; } = type;
+    public string Label { get; } = label;
+    public string Name { get; } = name;
+}
+
+public sealed class LockerPresetItem
+{
+    public string Name { get; set; } = "None";
+    public string Path { get; set; } = string.Empty;
+}
+
+public sealed class LockerEmoteWheelEntry
+{
+    public string Name { get; set; } = string.Empty;
+    public string Path { get; set; } = string.Empty;
+}
+
 public sealed class LockerPreset
 {
     public string Name { get; set; } = "My Locker";
+    public string Group { get; set; } = "Full";
 
+    // New format: only slots belonging to Group are stored in Items.
+    public Dictionary<string, LockerPresetItem> Items { get; set; } = [];
+    public List<LockerPresetItem> EmoteWheel { get; set; } = [];
+
+    // Legacy properties remain so presets created by older simulator builds still load.
     public string OutfitName { get; set; } = "None";
     public string OutfitPath { get; set; } = string.Empty;
 
