@@ -9,7 +9,7 @@ The simulator reads the cosmetic catalog available in the user's own local Fortn
 - Native Locker page with category navigation, catalog search, and local outfit/back-bling/pickaxe/glider/emote selections.
 - Grouped local presets for full loadouts, character, emotes, lobby, instruments, and cars, with backward-compatible loading of earlier preset files.
 - Favorite and archive filters, cosmetic metadata filters, A–Z/season/rarity/series sorting, and random selection.
-- A six-entry emote wheel and additional local car and Festival instrument categories.
+- A six-entry emote wheel, per-category unequip action, and additional local car and Festival instrument categories.
 - Local UI resource compiler: decodes up to 384 relevant UI textures, builds a metadata catalogue of up to 96 matching Widget Blueprints, records widget-tree information where CUE4Parse can deserialize it, and writes a versioned manifest into the private app-data folder. It never uploads or commits extracted game assets.
 - Interactive 3D preview using FortnitePorting's existing skeletal-mesh renderer. Outfit previews resolve the first HeroDefinition specialization's CharacterParts and overlay their skeletal meshes; an available lobby idle montage is applied.
 
