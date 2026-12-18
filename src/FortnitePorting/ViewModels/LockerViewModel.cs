@@ -740,11 +740,12 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
     private void AttachToLoader(AssetLoader loader)
     {
-        if (_observedLoader is not null)
-            _observedLoader.Filtered.CollectionChanged -= OnFilteredItemsChanged;
+        if (_observedLoader?.Filtered is INotifyCollectionChanged observedFiltered)
+            observedFiltered.CollectionChanged -= OnFilteredItemsChanged;
 
         _observedLoader = loader;
-        _observedLoader.Filtered.CollectionChanged += OnFilteredItemsChanged;
+        if (loader.Filtered is INotifyCollectionChanged filtered)
+            filtered.CollectionChanged += OnFilteredItemsChanged;
     }
 
     private void OnFilteredItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -1035,7 +1036,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
     public override void OnApplicationExit()
     {
-        if (_observedLoader is not null)
-            _observedLoader.Filtered.CollectionChanged -= OnFilteredItemsChanged;
+        if (_observedLoader?.Filtered is INotifyCollectionChanged observedFiltered)
+            observedFiltered.CollectionChanged -= OnFilteredItemsChanged;
     }
 }
