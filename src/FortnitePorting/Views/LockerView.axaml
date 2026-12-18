@@ -213,6 +213,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <Button Content="Unequip selected category"
+                            Command="{Binding UnequipSelectedSlotCommand}" />
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <Button Content="Open animated 3D preview" HorizontalAlignment="Stretch"
