@@ -286,6 +286,21 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
     }
 
     [RelayCommand]
+    private void UnequipSelectedSlot()
+    {
+        var type = SelectedAsset?.CreationData.ExportType ?? AssetLoader.ActiveLoader?.Type;
+        if (type is null)
+        {
+            StatusMessage = "Choose a cosmetic category before clearing a slot.";
+            return;
+        }
+
+        SetEquippedSlot(type.Value, "None", string.Empty);
+        var label = Categories.FirstOrDefault(category => category.Type == type.Value)?.Label ?? type.Value.ToString();
+        StatusMessage = $"Cleared the {label} slot. This change is local to the simulator.";
+    }
+
+    [RelayCommand]
     private async Task PreviewSelectedAsset()
     {
         if (SelectedAsset is not AssetItem selectedAsset)
