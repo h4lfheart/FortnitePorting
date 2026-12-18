@@ -5,20 +5,35 @@
              xmlns:assets="clr-namespace:FortnitePorting.Models.Assets.Base"
              x:Class="FortnitePorting.Views.LockerView"
              x:DataType="viewModels:LockerViewModel">
-    <Grid ColumnDefinitions="220,*,320" Background="#111318">
-        <Border Grid.Column="0" IsEnabled="{Binding UiCompiler.IsCompiled}" Background="#181C24" BorderBrush="#2B303B" BorderThickness="0,0,1,0" Padding="16">
+    <Grid ColumnDefinitions="232,*,340" Background="#0B101A">
+        <Border Grid.Column="0" Background="#111A2A" BorderBrush="#26354D"
+                BorderThickness="0,0,1,0" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="LOCKER" FontSize="23" FontWeight="Bold" />
-                    <TextBlock Text="COSMETICS" FontSize="11" Foreground="#8E9AAA" />
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="48,*" Margin="0,4,0,12">
+                        <Border Width="40" Height="40" CornerRadius="10"
+                                Background="#1677C8" VerticalAlignment="Center">
+                            <TextBlock Text="FN" FontSize="18" FontWeight="Black"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                            <TextBlock Text="LOCKER" FontSize="21" FontWeight="Black"
+                                       Foreground="#F6FAFF" />
+                            <TextBlock Text="LOCAL LOADOUT STUDIO" FontSize="9"
+                                       Foreground="#7F9CBF" />
+                        </StackPanel>
+                    </Grid>
 
+                    <TextBlock Text="COSMETICS" FontSize="10" FontWeight="Bold"
+                               Foreground="#7294BB" CharacterSpacing="1.8" />
                     <ItemsControl ItemsSource="{Binding Categories}" IsEnabled="{Binding !IsLoading}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerCategoryOption">
                                 <Button HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Left"
                                         Margin="0,2"
-                                        Padding="12,9"
+                                        Padding="13,10"
+                                        Background="{Binding IsSelected, Converter={x:Static BooleanToBrushConverter.Instance}}"
                                         Content="{Binding Label}"
                                         IsEnabled="{Binding !IsSelected}"
                                         Click="OnCategoryPressed" />
@@ -26,16 +41,14 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Border Height="1" Background="#303744" Margin="0,8" />
-
-                    <TextBlock Text="SAVED LOADOUTS" FontSize="11" Foreground="#8E9AAA" />
+                    <Border Height="1" Background="#2A3A51" Margin="0,6" />
+                    <TextBlock Text="SAVED LOADOUTS" FontSize="10" FontWeight="Bold"
+                               Foreground="#7294BB" CharacterSpacing="1.8" />
                     <TextBox Text="{Binding PresetName}" Watermark="Preset name" />
                     <Button Content="Save current loadout" HorizontalAlignment="Stretch"
                             Command="{Binding SavePresetCommand}" />
-
                     <ListBox ItemsSource="{Binding Presets}"
-                             SelectedItem="{Binding SelectedPreset}"
-                             Height="150">
+                             SelectedItem="{Binding SelectedPreset}" Height="150">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerPreset">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -44,24 +57,44 @@
                     </ListBox>
                     <Button Content="Load selected loadout" HorizontalAlignment="Stretch"
                             Command="{Binding LoadSelectedPresetCommand}" />
+
+                    <Border Height="1" Background="#2A3A51" Margin="0,6" />
+                    <TextBlock Text="LOCAL RESOURCE BUILD" FontSize="10" FontWeight="Bold"
+                               Foreground="#7294BB" CharacterSpacing="1.4" />
+                    <TextBlock Text="{Binding UiCompiler.ResourceSummary}" FontSize="11"
+                               Foreground="#AFC3DC" TextWrapping="Wrap" />
+                    <Button Content="Rebuild UI resources" HorizontalAlignment="Stretch"
+                            Command="{Binding CompileUiAssetsCommand}"
+                            IsEnabled="{Binding !UiCompiler.IsCompiling}" />
                 </StackPanel>
             </ScrollViewer>
         </Border>
 
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="20" IsVisible="{Binding UiCompiler.IsCompiled}">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
-                <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding SelectedCategoryLabel}" FontSize="27" FontWeight="Bold" />
-                    <TextBlock Text="Local cosmetic catalog · no account ownership checks"
-                               Foreground="#9AA6B5" FontSize="12" />
-                </StackPanel>
-                <TextBox Grid.Column="1" Width="270" VerticalAlignment="Center"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         Watermark="Search cosmetics..." />
-            </Grid>
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="18,18,12,18"
+              IsVisible="{Binding UiCompiler.IsCompiled}">
+            <Border Grid.Row="0" Height="122" Margin="0,0,0,14" CornerRadius="13"
+                    Background="#18335A" ClipToBounds="True">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Image Grid.ColumnSpan="2" Source="{Binding UiCompiler.FeaturedTexture}"
+                           Stretch="UniformToFill" Opacity="0.3" />
+                    <Border Grid.ColumnSpan="2" Background="#B30C1B32" />
+                    <StackPanel VerticalAlignment="Center" Margin="20,12" Spacing="4">
+                        <TextBlock Text="FORTNITE  /  LOCKER" FontSize="10"
+                                   Foreground="#B4D7FF" FontWeight="Bold" CharacterSpacing="1.7" />
+                        <TextBlock Text="{Binding SelectedCategoryLabel}" FontSize="31"
+                                   FontWeight="Black" Foreground="#FFFFFF" />
+                        <TextBlock Text="{Binding UiCompiler.ResourceSummary}" FontSize="11"
+                                   Foreground="#C5D7EC" />
+                    </StackPanel>
+                    <TextBox Grid.Column="1" Width="245" Margin="0,0,18,0"
+                             VerticalAlignment="Center"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Watermark="Search cosmetics..." />
+                </Grid>
+            </Border>
 
-            <Border Grid.Row="1" Background="#171B22" BorderBrush="#2B303B"
-                    BorderThickness="1" CornerRadius="12" Padding="12">
+            <Border Grid.Row="1" Background="#111A29" BorderBrush="#283A52"
+                    BorderThickness="1" CornerRadius="13" Padding="12">
                 <Grid RowDefinitions="*,Auto">
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
@@ -74,20 +107,21 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="assets:BaseAssetItem">
-                                        <Button Width="142" Height="196" Margin="5" Padding="0"
+                                        <Button Width="146" Height="204" Margin="5" Padding="0"
                                                 Background="Transparent" BorderThickness="0"
                                                 Click="OnAssetPressed">
-                                            <Border Background="#222833" BorderBrush="#343D4B"
+                                            <Border Background="#1B2A40" BorderBrush="#344D6C"
                                                     BorderThickness="1" CornerRadius="9" Padding="8">
                                                 <Grid RowDefinitions="*,Auto">
-                                                    <Border Background="#171C25" CornerRadius="6" Padding="4">
+                                                    <Border Background="#0D1726" CornerRadius="6" Padding="4">
                                                         <Image Source="{Binding IconDisplayImage}"
                                                                Stretch="Uniform" />
                                                     </Border>
                                                     <TextBlock Grid.Row="1" Margin="2,8,2,2"
                                                                Text="{Binding CreationData.DisplayName}"
                                                                TextWrapping="Wrap" MaxLines="2"
-                                                               FontSize="12" />
+                                                               FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="#F0F6FF" />
                                                 </Grid>
                                             </Border>
                                         </Button>
@@ -97,14 +131,14 @@
 
                             <TextBlock Text="No matching cosmetics were found in this local installation."
                                        IsVisible="{Binding HasNoItems}"
-                                       Foreground="#9AA6B5" HorizontalAlignment="Center"
+                                       Foreground="#9AAEC5" HorizontalAlignment="Center"
                                        Margin="12,24" />
                         </StackPanel>
                     </ScrollViewer>
 
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="4,12,4,0">
                         <TextBlock Text="{Binding ItemsSummary}" VerticalAlignment="Center"
-                                   Foreground="#9AA6B5" FontSize="12" />
+                                   Foreground="#91A9C5" FontSize="12" />
                         <Button Grid.Column="1" Content="Load more" IsVisible="{Binding CanLoadMore}"
                                 Command="{Binding LoadMoreCommand}" />
                     </Grid>
@@ -112,86 +146,103 @@
             </Border>
         </Grid>
 
-        <Border Grid.Column="2" Margin="0,20,20,20" IsVisible="{Binding UiCompiler.IsCompiled}" Background="#181C24"
-                BorderBrush="#2B303B" BorderThickness="1" CornerRadius="12" Padding="16">
+        <Border Grid.Column="2" Margin="6,18,18,18" IsVisible="{Binding UiCompiler.IsCompiled}"
+                Background="#111A29" BorderBrush="#283A52" BorderThickness="1"
+                CornerRadius="13" Padding="15">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="CURRENT LOADOUT" FontSize="13" FontWeight="Bold" />
-                    <Border Height="210" Background="#11151C" CornerRadius="9" Padding="8">
+                <StackPanel Spacing="11">
+                    <TextBlock Text="SELECTED COSMETIC" FontSize="11" FontWeight="Bold"
+                               Foreground="#8DA9C9" CharacterSpacing="1.4" />
+                    <Border Height="220" Background="#0B1422" BorderBrush="#2D4360"
+                            BorderThickness="1" CornerRadius="10" Padding="8">
                         <Image Source="{Binding SelectedAsset.IconDisplayImage}" Stretch="Uniform" />
                     </Border>
                     <TextBlock Text="{Binding SelectedAsset.CreationData.DisplayName, FallbackValue='Choose a cosmetic'}"
-                               FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding StatusMessage}" Foreground="#9AA6B5"
+                               FontSize="17" FontWeight="Bold" Foreground="#F5F8FC"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="#A5B8CF"
                                FontSize="11" TextWrapping="Wrap" />
 
-                    <Border Height="1" Background="#303744" Margin="0,8" />
-                    <TextBlock Text="EQUIPPED SLOTS" FontSize="11" Foreground="#8E9AAA" />
+                    <Border Height="1" Background="#2A3A51" Margin="0,5" />
+                    <TextBlock Text="EQUIPPED SLOTS" FontSize="10" FontWeight="Bold"
+                               Foreground="#8DA9C9" CharacterSpacing="1.4" />
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                          RowSpacing="9" ColumnSpacing="10">
-                        <TextBlock Text="Outfit" Foreground="#9AA6B5" />
-                        <TextBlock Grid.Column="1" Text="{Binding EquippedOutfit}" TextWrapping="Wrap" />
-
-                        <TextBlock Grid.Row="1" Text="Back Bling" Foreground="#9AA6B5" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EquippedBackBling}" TextWrapping="Wrap" />
-
-                        <TextBlock Grid.Row="2" Text="Pickaxe" Foreground="#9AA6B5" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EquippedPickaxe}" TextWrapping="Wrap" />
-
-                        <TextBlock Grid.Row="3" Text="Glider" Foreground="#9AA6B5" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EquippedGlider}" TextWrapping="Wrap" />
-
-                        <TextBlock Grid.Row="4" Text="Emote" Foreground="#9AA6B5" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EquippedEmote}" TextWrapping="Wrap" />
+                          RowSpacing="10" ColumnSpacing="10">
+                        <TextBlock Text="Outfit" Foreground="#9DB2CB" />
+                        <TextBlock Grid.Column="1" Text="{Binding EquippedOutfit}"
+                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="1" Text="Back Bling" Foreground="#9DB2CB" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EquippedBackBling}"
+                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="2" Text="Pickaxe" Foreground="#9DB2CB" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EquippedPickaxe}"
+                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="3" Text="Glider" Foreground="#9DB2CB" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EquippedGlider}"
+                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="4" Text="Emote" Foreground="#9DB2CB" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EquippedEmote}"
+                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
                     </Grid>
 
-                    <Border Height="1" Background="#303744" Margin="0,8" />
-                    <Button Content="Open 3D preview" HorizontalAlignment="Stretch"
-                             Command="{Binding PreviewSelectedAssetCommand}"
-                             IsEnabled="{Binding CanPreviewSelectedAsset}" />
-                    <TextBlock Text="Outfits open as an assembled skeletal preview with a lobby idle animation. Other cosmetic types open when a compatible mesh is available."
-                               FontSize="11" Foreground="#9AA6B5" TextWrapping="Wrap" />
+                    <Border Height="1" Background="#2A3A51" Margin="0,5" />
+                    <Button Content="Open animated 3D preview" HorizontalAlignment="Stretch"
+                            Command="{Binding PreviewSelectedAssetCommand}"
+                            IsEnabled="{Binding CanPreviewSelectedAsset}" />
+                    <TextBlock Text="Outfits are assembled from their character parts. Emotes use a compatible local montage when one is available."
+                               FontSize="10" Foreground="#91A9C5" TextWrapping="Wrap" />
+
+                    <Border Height="1" Background="#2A3A51" Margin="0,5" />
+                    <TextBlock Text="UI RESOURCE COMPILER" FontSize="10" FontWeight="Bold"
+                               Foreground="#8DA9C9" CharacterSpacing="1.2" />
                     <TextBlock Text="{Binding UiCompiler.StatusMessage}" FontSize="10"
-                               Foreground="#8190A2" TextWrapping="Wrap" />
+                               Foreground="#B2C4DA" TextWrapping="Wrap" />
+                    <ProgressBar Height="7" Minimum="0" Maximum="{Binding UiCompiler.TotalAssets}"
+                                 Value="{Binding UiCompiler.ProcessedAssets}"
+                                 IsVisible="{Binding UiCompiler.IsCompiling}" />
+                    <TextBlock Text="{Binding UiCompiler.GameVersion}" FontSize="10"
+                               Foreground="#7189A5" TextWrapping="Wrap" />
                 </StackPanel>
             </ScrollViewer>
         </Border>
 
         <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="20" Padding="32"
-                Background="#1B2029" BorderBrush="#394352" BorderThickness="1" CornerRadius="14"
-                IsVisible="{Binding !UiCompiler.IsCompiled}">
+                Background="#15233A" BorderBrush="#385477" BorderThickness="1"
+                CornerRadius="14" IsVisible="{Binding !UiCompiler.IsCompiled}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                         MaxWidth="720" Spacing="16">
-                <TextBlock Text="LOCKER FIRST-RUN COMPILER" FontSize="13"
-                           Foreground="#A7B7C9" HorizontalAlignment="Center" />
-                <TextBlock Text="Prepare your local Fortnite UI resources"
-                           FontSize="30" FontWeight="Bold" TextAlignment="Center"
-                           TextWrapping="Wrap" />
-                <TextBlock Text="The compiler scans the configured local Fortnite installation and copies a bounded set of UI-related textures into this app's private data folder. Nothing is uploaded or placed in the repository."
-                           Foreground="#B6C1CF" TextWrapping="Wrap" TextAlignment="Center" />
-                <TextBlock Text="Unreal UMG widgets and Blueprints are not standalone Avalonia layouts. Their structure and behavior still have to be recreated in the simulator; this step prepares the local visual resources only."
-                           Foreground="#8999AB" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" />
-                <ProgressBar Width="360" Height="8" Minimum="0"
+                <TextBlock Text="LOCKER FIRST-RUN COMPILER" FontSize="12"
+                           Foreground="#A7C9EE" HorizontalAlignment="Center"
+                           FontWeight="Bold" CharacterSpacing="1.8" />
+                <TextBlock Text="Build your local Locker interface"
+                           FontSize="30" FontWeight="Black" TextAlignment="Center"
+                           Foreground="#FFFFFF" TextWrapping="Wrap" />
+                <TextBlock Text="The compiler scans your configured local Fortnite installation, decodes relevant UI textures and creates a catalog of matching Unreal Widget Blueprints. The generated resources stay in this app's private data folder."
+                           Foreground="#C1D2E5" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="The simulator uses its own native Locker layout and feeds it the extracted local resources. Unreal UMG bindings and game logic are not copied as executable UI code."
+                           Foreground="#91A9C5" FontSize="12" TextWrapping="Wrap"
+                           TextAlignment="Center" />
+                <ProgressBar Width="380" Height="8" Minimum="0"
                              Maximum="{Binding UiCompiler.TotalAssets}"
                              Value="{Binding UiCompiler.ProcessedAssets}"
                              IsVisible="{Binding UiCompiler.IsCompiling}" />
-                <TextBlock Text="{Binding UiCompiler.StatusMessage}" Foreground="#A7B7C9"
+                <TextBlock Text="{Binding UiCompiler.StatusMessage}" Foreground="#C1D2E5"
                            TextWrapping="Wrap" TextAlignment="Center" />
-                <Button Content="Compile local UI resources" MinWidth="250"
-                        HorizontalAlignment="Center"
-                        Command="{Binding CompileUiAssetsCommand}"
+                <Button Content="Compile local Locker resources" MinWidth="270"
+                        HorizontalAlignment="Center" Command="{Binding CompileUiAssetsCommand}"
                         IsEnabled="{Binding !UiCompiler.IsCompiling}" />
-                <TextBlock Text="After the first successful compilation, the Locker catalog becomes available. You can run the compiler again after changing the Fortnite installation."
-                           Foreground="#738295" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="When the build finishes, the local cosmetic catalog becomes available. Rebuild the resources after changing the Fortnite installation."
+                           Foreground="#829AB5" FontSize="11" TextWrapping="Wrap"
+                           TextAlignment="Center" />
             </StackPanel>
         </Border>
 
-        <Border Grid.Column="1" Grid.ColumnSpan="2" Background="#CC111318"
+        <Border Grid.Column="1" Grid.ColumnSpan="2" Background="#D90A101A"
                 IsVisible="{Binding IsLoading}" CornerRadius="12" Margin="20">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
                 <TextBlock Text="Loading local cosmetics..." FontSize="18" FontWeight="Bold"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding StatusMessage}" Foreground="#B4BECA"
+                           HorizontalAlignment="Center" Foreground="#FFFFFF" />
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#B4C7DD"
                            TextWrapping="Wrap" HorizontalAlignment="Center" />
             </StackPanel>
         </Border>
