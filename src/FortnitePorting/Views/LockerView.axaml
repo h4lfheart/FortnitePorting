@@ -100,16 +100,18 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                   Margin="0,0,0,12" ColumnSpacing="8">
-                <ComboBox Width="118" ItemsSource="{Binding FilterModes}"
+                <ComboBox Width="112" ItemsSource="{Binding FilterModes}"
                           SelectedItem="{Binding ActiveFilter}" />
-                <ComboBox Grid.Column="1" Width="118" ItemsSource="{Binding SortModes}"
+                <ComboBox Grid.Column="1" Width="112" ItemsSource="{Binding AdvancedFilterModes}"
+                          SelectedItem="{Binding AdvancedFilter}" />
+                <ComboBox Grid.Column="2" Width="112" ItemsSource="{Binding SortModes}"
                           SelectedItem="{Binding SortMode}" />
-                <CheckBox Grid.Column="2" Content="Descending" IsChecked="{Binding DescendingSort}"
+                <CheckBox Grid.Column="3" Content="Descending" IsChecked="{Binding DescendingSort}"
                           VerticalAlignment="Center" />
-                <Button Grid.Column="3" Content="Randomize" Command="{Binding RandomizeCommand}" />
-                <Button Grid.Column="4" Content="Reset filters" Command="{Binding ResetFiltersCommand}" />
+                <Button Grid.Column="4" Content="Randomize" Command="{Binding RandomizeCommand}" />
+                <Button Grid.Column="5" Content="Reset filters" Command="{Binding ResetFiltersCommand}" />
             </Grid>
 
             <Border Grid.Row="2" Background="#111A29" BorderBrush="#283A52"
@@ -187,6 +189,8 @@
                     <TextBlock Text="{Binding SelectedAsset.CreationData.DisplayName, FallbackValue='Choose a cosmetic'}"
                                FontSize="17" FontWeight="Bold" Foreground="#F5F8FC"
                                TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedMetadata}" FontSize="10"
+                               Foreground="#829AB5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding StatusMessage}" Foreground="#A5B8CF"
                                FontSize="11" TextWrapping="Wrap" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
@@ -226,7 +230,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerEmoteWheelEntry">
                                 <Grid ColumnDefinitions="24,*" Margin="0,2">
-                                    <TextBlock Text="•" Foreground="#7F9CBF" />
+                                    <TextBlock Text="{Binding SlotNumber}" Foreground="#7F9CBF" />
                                     <TextBlock Grid.Column="1" Text="{Binding Name}"
                                                Foreground="#D7E6F7" TextWrapping="Wrap" />
                                 </Grid>
