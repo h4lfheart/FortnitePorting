@@ -24,10 +24,10 @@ public partial class ModelPreviewWindow : PreviewWindowBase<ModelPreviewWindow, 
         ScrubSlider.AddHandler(PointerCaptureLostEvent, OnScrubPointerCaptureLost, RoutingStrategies.Tunnel);
     }
 
-    public static void Preview(IEnumerable<UObject> objects, UAnimationAsset? animation = null)
+    public static void Preview(IEnumerable<UObject> objects, UAnimationAsset? animation = null, bool overlaySkeletalMeshes = false)
     {
         var window = WindowManager.GetOrShowPreview(() => new ModelPreviewWindow());
-        window.WindowModel.LoadScene(objects, animation);
+        window.WindowModel.LoadScene(objects, animation, overlaySkeletalMeshes);
     }
 
     public static bool TryApplyAnimation(UAnimationAsset animation)

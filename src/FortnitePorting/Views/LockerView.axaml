@@ -6,7 +6,7 @@
              x:Class="FortnitePorting.Views.LockerView"
              x:DataType="viewModels:LockerViewModel">
     <Grid ColumnDefinitions="220,*,320" Background="#111318">
-        <Border Grid.Column="0" Background="#181C24" BorderBrush="#2B303B" BorderThickness="0,0,1,0" Padding="16">
+        <Border Grid.Column="0" IsEnabled="{Binding UiCompiler.IsCompiled}" Background="#181C24" BorderBrush="#2B303B" BorderThickness="0,0,1,0" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="10">
                     <TextBlock Text="LOCKER" FontSize="23" FontWeight="Bold" />
@@ -48,7 +48,7 @@
             </ScrollViewer>
         </Border>
 
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="20">
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="20" IsVisible="{Binding UiCompiler.IsCompiled}">
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
                 <StackPanel Spacing="4">
                     <TextBlock Text="{Binding SelectedCategoryLabel}" FontSize="27" FontWeight="Bold" />
@@ -112,7 +112,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Column="2" Margin="0,20,20,20" Background="#181C24"
+        <Border Grid.Column="2" Margin="0,20,20,20" IsVisible="{Binding UiCompiler.IsCompiled}" Background="#181C24"
                 BorderBrush="#2B303B" BorderThickness="1" CornerRadius="12" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="10">
@@ -146,10 +146,44 @@
                     </Grid>
 
                     <Border Height="1" Background="#303744" Margin="0,8" />
-                    <TextBlock Text="The full 3D character and attachment preview is the next development step."
+                    <Button Content="Open 3D preview" HorizontalAlignment="Stretch"
+                             Command="{Binding PreviewSelectedAssetCommand}"
+                             IsEnabled="{Binding CanPreviewSelectedAsset}" />
+                    <TextBlock Text="Outfits open as an assembled skeletal preview with a lobby idle animation. Other cosmetic types open when a compatible mesh is available."
                                FontSize="11" Foreground="#9AA6B5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding UiCompiler.StatusMessage}" FontSize="10"
+                               Foreground="#8190A2" TextWrapping="Wrap" />
                 </StackPanel>
             </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="1" Grid.ColumnSpan="2" Margin="20" Padding="32"
+                Background="#1B2029" BorderBrush="#394352" BorderThickness="1" CornerRadius="14"
+                IsVisible="{Binding !UiCompiler.IsCompiled}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                        MaxWidth="720" Spacing="16">
+                <TextBlock Text="LOCKER FIRST-RUN COMPILER" FontSize="13"
+                           Foreground="#A7B7C9" HorizontalAlignment="Center" />
+                <TextBlock Text="Prepare your local Fortnite UI resources"
+                           FontSize="30" FontWeight="Bold" TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="The compiler scans the configured local Fortnite installation and copies a bounded set of UI-related textures into this app's private data folder. Nothing is uploaded or placed in the repository."
+                           Foreground="#B6C1CF" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="Unreal UMG widgets and Blueprints are not standalone Avalonia layouts. Their structure and behavior still have to be recreated in the simulator; this step prepares the local visual resources only."
+                           Foreground="#8999AB" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" />
+                <ProgressBar Width="360" Height="8" Minimum="0"
+                             Maximum="{Binding UiCompiler.TotalAssets}"
+                             Value="{Binding UiCompiler.ProcessedAssets}"
+                             IsVisible="{Binding UiCompiler.IsCompiling}" />
+                <TextBlock Text="{Binding UiCompiler.StatusMessage}" Foreground="#A7B7C9"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+                <Button Content="Compile local UI resources" MinWidth="250"
+                        HorizontalAlignment="Center"
+                        Command="{Binding CompileUiAssetsCommand}"
+                        IsEnabled="{Binding !UiCompiler.IsCompiling}" />
+                <TextBlock Text="After the first successful compilation, the Locker catalog becomes available. You can run the compiler again after changing the Fortnite installation."
+                           Foreground="#738295" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
         </Border>
 
         <Border Grid.Column="1" Grid.ColumnSpan="2" Background="#CC111318"

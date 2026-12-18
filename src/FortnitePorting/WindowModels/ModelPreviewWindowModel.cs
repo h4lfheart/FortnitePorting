@@ -130,7 +130,7 @@ public partial class ModelPreviewWindowModel(SettingsService settings, CUE4Parse
         await base.OnViewExited();
     }
 
-    public void LoadScene(IEnumerable<UObject> objects, UAnimationAsset? animation = null)
+    public void LoadScene(IEnumerable<UObject> objects, UAnimationAsset? animation = null, bool overlaySkeletalMeshes = false)
     {
         Context?.EnqueueCommand(() =>
         {
@@ -161,10 +161,12 @@ public partial class ModelPreviewWindowModel(SettingsService settings, CUE4Parse
                     {
                         firstPreviewObject ??= skeletalMesh;
                         primarySkeletalObject ??= skeletalMesh;
-                        var actor = new MeshActor(skeletalMesh, new Transform { Position = placementOffset },
+                        var actorPosition = overlaySkeletalMeshes ? Vector3.Zero : placementOffset;
+                        var actor = new MeshActor(skeletalMesh, new Transform { Position = actorPosition },
                             animation);
                         var boundingBoxSize = actor.MeshComponent.Renderer.BoundingBox.GetSize();
-                        placementOffset.X += boundingBoxSize.X * 0.01f + 1;
+                        if (!overlaySkeletalMeshes)
+                            placementOffset.X += boundingBoxSize.X * 0.01f + 1;
                         PreviewRoot.Children.Add(actor);
                         _primarySkeletalActor ??= actor;
                         break;

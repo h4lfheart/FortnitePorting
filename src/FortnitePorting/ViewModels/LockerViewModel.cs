@@ -10,6 +10,11 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CUE4Parse.Utils;
+using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
+using CUE4Parse.UE4.Assets.Exports.StaticMesh;
+using FortnitePorting.Windows;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Assets.Asset;
 using FortnitePorting.Models.Assets.Base;
@@ -20,12 +25,17 @@ using Newtonsoft.Json;
 
 namespace FortnitePorting.ViewModels;
 
-public partial class LockerViewModel(AssetLoaderService assetLoader) : ViewModelBase
+public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCompilerService uiCompiler, CUE4ParseService ueParse) : ViewModelBase
 {
     private const int PageSize = 72;
 
     [ObservableProperty]
     private AssetLoaderService _assetLoader = assetLoader;
+
+    [ObservableProperty]
+    private LockerUiCompilerService _uiCompiler = uiCompiler;
+
+    private readonly CUE4ParseService _ueParse = ueParse;
 
     [ObservableProperty]
     private ObservableCollection<LockerCategoryOption> _categories =
@@ -106,9 +116,39 @@ public partial class LockerViewModel(AssetLoaderService assetLoader) : ViewModel
     public override async Task Initialize()
     {
         await LoadPresetsAsync();
+        await UiCompiler.LoadStatusAsync();
+
+        if (!UiCompiler.IsCompiled)
+        {
+            StatusMessage = "First start: compile the local UI resources to finish setting up the Locker.";
+            return;
+        }
 
         if (Categories.Count > 0)
             await SelectCategoryAsync(Categories[0]);
+    }
+
+    [RelayCommand]
+    private async Task CompileUiAssets()
+    {
+        try
+        {
+            await UiCompiler.CompileAsync();
+
+            if (UiCompiler.IsCompiled && Categories.Count > 0)
+                await SelectCategoryAsync(Categories[0]);
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = $"UI resource compilation failed: {exception.Message}";
+        }
+    }
+
+    public bool CanPreviewSelectedAsset => SelectedAsset is AssetItem;
+
+    partial void OnSelectedAssetChanged(BaseAssetItem? value)
+    {
+        OnPropertyChanged(nameof(CanPreviewSelectedAsset));
     }
 
     public async Task SelectCategoryAsync(LockerCategoryOption category)
@@ -185,6 +225,137 @@ public partial class LockerViewModel(AssetLoaderService assetLoader) : ViewModel
         }
 
         StatusMessage = $"{displayName} selected. Selection is local to this simulator.";
+    }
+
+    [RelayCommand]
+    private async Task PreviewSelectedAsset()
+    {
+        if (SelectedAsset is not AssetItem selectedAsset)
+        {
+            StatusMessage = "Select a cosmetic asset before opening the 3D preview.";
+            return;
+        }
+
+        try
+        {
+            var definition = selectedAsset.CreationData.Object;
+            var previewObjects = new List<UObject>();
+            UAnimationAsset? animation = null;
+            var overlaySkeletalMeshes = false;
+
+            if (selectedAsset.CreationData.ExportType == EExportType.Outfit)
+            {
+                previewObjects.AddRange(ResolveOutfitMeshes(selectedAsset));
+                animation = _ueParse.MaleLobbyMontages.FirstOrDefault();
+                overlaySkeletalMeshes = true;
+            }
+            else if (selectedAsset.CreationData.ExportType == EExportType.Emote)
+            {
+                animation = definition.GetOrDefault<UAnimMontage?>("Animation")
+                    ?? definition.GetOrDefault<UAnimMontage?>("FrontEndAnimation")
+                    ?? definition.GetOrDefault<UAnimMontage?>("AnimationFemaleOverride");
+
+                var equippedOutfit = AssetLoader.Get(EExportType.Outfit).Source.Items
+                    .OfType<AssetItem>()
+                    .FirstOrDefault(item =>
+                        string.Equals(item.CreationData.Object.GetPathName(), _outfitPath, StringComparison.OrdinalIgnoreCase));
+
+                if (equippedOutfit is not null)
+                    previewObjects.AddRange(ResolveOutfitMeshes(equippedOutfit));
+
+                if (previewObjects.Count == 0 && _ueParse.Provider is not null)
+                {
+                    var baseMesh = await _ueParse.Provider.SafeLoadPackageObjectAsync<USkeletalMesh>(
+                        "/FortniteGame/Content/Characters/Player/Male/Medium/Base/SK_M_MALE_Base_Skeleton");
+                    if (baseMesh is not null)
+                        previewObjects.Add(baseMesh);
+                }
+
+                overlaySkeletalMeshes = true;
+            }
+            else
+            {
+                AddDirectPreviewMeshes(definition, previewObjects);
+
+                var nestedDefinition = definition.GetOrDefault<UObject?>("WeaponDefinition")
+                    ?? definition.GetOrDefault<UObject?>("Template");
+
+                if (nestedDefinition is not null)
+                    AddDirectPreviewMeshes(nestedDefinition, previewObjects);
+            }
+
+            if (previewObjects.Count == 0)
+            {
+                StatusMessage = "No compatible 3D mesh was found for this item in the current Fortnite installation.";
+                return;
+            }
+
+            ModelPreviewWindow.Preview(previewObjects, animation, overlaySkeletalMeshes);
+            StatusMessage = $"Opened 3D preview for {selectedAsset.CreationData.DisplayName}.";
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = $"Could not open the 3D preview: {exception.Message}";
+        }
+    }
+
+    private static List<USkeletalMesh> ResolveOutfitMeshes(AssetItem outfit)
+    {
+        var meshes = new List<USkeletalMesh>();
+        var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void AddMesh(USkeletalMesh? mesh)
+        {
+            if (mesh is null)
+                return;
+
+            var path = mesh.GetPathName();
+            if (seenPaths.Add(path))
+                meshes.Add(mesh);
+        }
+
+        var heroDefinition = outfit.CreationData.Object.GetOrDefault<UObject?>("HeroDefinition");
+        if (heroDefinition is null)
+            return meshes;
+
+        var specializations = heroDefinition.GetOrDefault<UObject[]>("Specializations", []);
+        foreach (var specialization in specializations.Take(1))
+        {
+            var characterParts = specialization.GetOrDefault<UObject[]>("CharacterParts", []);
+            foreach (var part in characterParts)
+                AddMesh(part.GetOrDefault<USkeletalMesh?>("SkeletalMesh"));
+        }
+
+        if (meshes.Count == 0)
+        {
+            var directParts = heroDefinition.GetOrDefault<UObject[]>("CharacterParts", []);
+            foreach (var part in directParts)
+                AddMesh(part.GetOrDefault<USkeletalMesh?>("SkeletalMesh"));
+        }
+
+        if (meshes.Count == 0)
+            AddMesh(outfit.CreationData.Object.GetOrDefault<USkeletalMesh?>("SkeletalMesh"));
+
+        return meshes;
+    }
+
+    private static void AddDirectPreviewMeshes(UObject definition, ICollection<UObject> output)
+    {
+        var skeletalMesh =
+            definition.GetOrDefault<USkeletalMesh?>("SkeletalMesh")
+            ?? definition.GetOrDefault<USkeletalMesh?>("WeaponMeshOverride")
+            ?? definition.GetOrDefault<USkeletalMesh?>("PickupSkeletalMesh")
+            ?? definition.GetOrDefault<USkeletalMesh?>("WeaponMeshOffhandOverride");
+
+        var staticMesh =
+            definition.GetOrDefault<UStaticMesh?>("StaticMesh")
+            ?? definition.GetOrDefault<UStaticMesh?>("PickupStaticMesh");
+
+        if (skeletalMesh is not null && !output.Contains(skeletalMesh))
+            output.Add(skeletalMesh);
+
+        if (staticMesh is not null && !output.Contains(staticMesh))
+            output.Add(staticMesh);
     }
 
     [RelayCommand]
