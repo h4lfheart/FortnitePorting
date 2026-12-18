@@ -42,21 +42,28 @@
                     </ItemsControl>
 
                     <Border Height="1" Background="#2A3A51" Margin="0,6" />
-                    <TextBlock Text="SAVED LOADOUTS" FontSize="10" FontWeight="Bold"
+                    <TextBlock Text="SAVED PRESETS" FontSize="10" FontWeight="Bold"
                                Foreground="#7294BB" />
+                    <ComboBox ItemsSource="{Binding PresetGroups}" SelectedItem="{Binding PresetGroup}"
+                              HorizontalAlignment="Stretch" />
                     <TextBox Text="{Binding PresetName}" Watermark="Preset name" />
-                    <Button Content="Save current loadout" HorizontalAlignment="Stretch"
+                    <Button Content="Save selected preset group" HorizontalAlignment="Stretch"
                             Command="{Binding SavePresetCommand}" />
                     <ListBox ItemsSource="{Binding Presets}"
-                             SelectedItem="{Binding SelectedPreset}" Height="150">
+                             SelectedItem="{Binding SelectedPreset}" Height="160">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerPreset">
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Group}" FontSize="9" Foreground="#829AB5" />
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Button Content="Load selected loadout" HorizontalAlignment="Stretch"
+                    <Button Content="Load selected preset" HorizontalAlignment="Stretch"
                             Command="{Binding LoadSelectedPresetCommand}" />
+                    <Button Content="Delete selected preset" HorizontalAlignment="Stretch"
+                            Command="{Binding DeleteSelectedPresetCommand}" />
 
                     <Border Height="1" Background="#2A3A51" Margin="0,6" />
                     <TextBlock Text="LOCAL RESOURCE BUILD" FontSize="10" FontWeight="Bold"
@@ -70,7 +77,7 @@
             </ScrollViewer>
         </Border>
 
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="18,18,12,18"
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="18,18,12,18"
               IsVisible="{Binding UiCompiler.IsCompiled}">
             <Border Grid.Row="0" Height="122" Margin="0,0,0,14" CornerRadius="13"
                     Background="#18335A" ClipToBounds="True">
@@ -93,7 +100,21 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Background="#111A29" BorderBrush="#283A52"
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                  Margin="0,0,0,12" ColumnSpacing="8">
+                <ComboBox Width="112" ItemsSource="{Binding FilterModes}"
+                          SelectedItem="{Binding ActiveFilter}" />
+                <ComboBox Grid.Column="1" Width="112" ItemsSource="{Binding AdvancedFilterModes}"
+                          SelectedItem="{Binding AdvancedFilter}" />
+                <ComboBox Grid.Column="2" Width="112" ItemsSource="{Binding SortModes}"
+                          SelectedItem="{Binding SortMode}" />
+                <CheckBox Grid.Column="3" Content="Descending" IsChecked="{Binding DescendingSort}"
+                          VerticalAlignment="Center" />
+                <Button Grid.Column="4" Content="Randomize" Command="{Binding RandomizeCommand}" />
+                <Button Grid.Column="5" Content="Reset filters" Command="{Binding ResetFiltersCommand}" />
+            </Grid>
+
+            <Border Grid.Row="2" Background="#111A29" BorderBrush="#283A52"
                     BorderThickness="1" CornerRadius="13" Padding="12">
                 <Grid RowDefinitions="*,Auto">
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
@@ -114,8 +135,16 @@
                                                     BorderThickness="1" CornerRadius="9" Padding="8">
                                                 <Grid RowDefinitions="*,Auto">
                                                     <Border Background="#0D1726" CornerRadius="6" Padding="4">
-                                                        <Image Source="{Binding IconDisplayImage}"
-                                                               Stretch="Uniform" />
+                                                        <Grid>
+                                                            <Image Source="{Binding IconDisplayImage}"
+                                                                   Stretch="Uniform" />
+                                                            <TextBlock Text="♥" IsVisible="{Binding IsFavorite}"
+                                                                       HorizontalAlignment="Right"
+                                                                       VerticalAlignment="Top"
+                                                                       Foreground="#FFD36A"
+                                                                       FontSize="17" FontWeight="Bold"
+                                                                       Margin="3" />
+                                                        </Grid>
                                                     </Border>
                                                     <TextBlock Grid.Row="1" Margin="2,8,2,2"
                                                                Text="{Binding CreationData.DisplayName}"
@@ -160,30 +189,32 @@
                     <TextBlock Text="{Binding SelectedAsset.CreationData.DisplayName, FallbackValue='Choose a cosmetic'}"
                                FontSize="17" FontWeight="Bold" Foreground="#F5F8FC"
                                TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedMetadata}" FontSize="10"
+                               Foreground="#829AB5" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding StatusMessage}" Foreground="#A5B8CF"
                                FontSize="11" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Content="{Binding FavoriteActionLabel}" Command="{Binding ToggleFavoriteCommand}" />
+                        <Button Grid.Column="1" Content="{Binding ArchiveActionLabel}"
+                                Command="{Binding ToggleArchiveSelectedAssetCommand}" />
+                    </Grid>
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <TextBlock Text="EQUIPPED SLOTS" FontSize="10" FontWeight="Bold"
                                Foreground="#8DA9C9" />
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                          RowSpacing="10" ColumnSpacing="10">
-                        <TextBlock Text="Outfit" Foreground="#9DB2CB" />
-                        <TextBlock Grid.Column="1" Text="{Binding EquippedOutfit}"
-                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="1" Text="Back Bling" Foreground="#9DB2CB" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EquippedBackBling}"
-                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="2" Text="Pickaxe" Foreground="#9DB2CB" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EquippedPickaxe}"
-                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="3" Text="Glider" Foreground="#9DB2CB" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EquippedGlider}"
-                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
-                        <TextBlock Grid.Row="4" Text="Emote" Foreground="#9DB2CB" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EquippedEmote}"
-                                   Foreground="#F0F6FF" TextWrapping="Wrap" />
-                    </Grid>
+                    <ItemsControl ItemsSource="{Binding EquippedSlots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="locker:LockerEquippedSlot">
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,3" ColumnSpacing="10">
+                                    <TextBlock Text="{Binding Label}" Foreground="#9DB2CB" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                               Foreground="#F0F6FF" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Unequip selected category"
+                            Command="{Binding UnequipSelectedSlotCommand}" />
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <Button Content="Open animated 3D preview" HorizontalAlignment="Stretch"
@@ -191,6 +222,29 @@
                             IsEnabled="{Binding CanPreviewSelectedAsset}" />
                     <TextBlock Text="Outfits are assembled from their character parts. Emotes use a compatible local montage when one is available."
                                FontSize="10" Foreground="#91A9C5" TextWrapping="Wrap" />
+
+                    <Border Height="1" Background="#2A3A51" Margin="0,5" />
+                    <TextBlock Text="EMOTE WHEEL" FontSize="10" FontWeight="Bold"
+                               Foreground="#8DA9C9" />
+                    <Button Content="Add selected emote to wheel"
+                            Command="{Binding AddSelectedEmoteToWheelCommand}" />
+                    <ItemsControl ItemsSource="{Binding EmoteWheelItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="locker:LockerEmoteWheelEntry">
+                                <Grid ColumnDefinitions="24,*" Margin="0,2">
+                                    <TextBlock Text="{Binding SlotNumber}" Foreground="#7F9CBF" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                               Foreground="#D7E6F7" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Slots used:" FontSize="10" Foreground="#829AB5" />
+                        <TextBlock Text="{Binding EmoteWheelItems.Count}" FontSize="10" Foreground="#829AB5" />
+                        <TextBlock Text="/6" FontSize="10" Foreground="#829AB5" />
+                    </StackPanel>
+                    <Button Content="Remove last emote" Command="{Binding RemoveLastEmoteFromWheelCommand}" />
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
                     <TextBlock Text="UI RESOURCE COMPILER" FontSize="10" FontWeight="Bold"

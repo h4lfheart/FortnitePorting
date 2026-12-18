@@ -52,7 +52,13 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         new(EExportType.Pet, "Pets"),
         new(EExportType.Toy, "Toys"),
         new(EExportType.SideKick, "Sidekicks"),
-        new(EExportType.Kicks, "Kicks")
+        new(EExportType.Kicks, "Kicks"),
+        new(EExportType.Vehicle, "Cars"),
+        new(EExportType.FestivalGuitar, "Festival Guitar"),
+        new(EExportType.FestivalBass, "Festival Bass"),
+        new(EExportType.FestivalKeytar, "Festival Keytar"),
+        new(EExportType.FestivalDrum, "Festival Drums"),
+        new(EExportType.FestivalMic, "Festival Microphone")
     ];
 
     [ObservableProperty]
@@ -62,10 +68,46 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
     private ObservableCollection<LockerPreset> _presets = [];
 
     [ObservableProperty]
+    private ObservableCollection<LockerEquippedSlot> _equippedSlots = [];
+
+    [ObservableProperty]
+    private ObservableCollection<LockerEmoteWheelEntry> _emoteWheelItems = [];
+
+    [ObservableProperty]
+    private ObservableCollection<string> _sortModes = ["A-Z", "Season", "Rarity", "Series"];
+
+    [ObservableProperty]
+    private ObservableCollection<string> _filterModes = ["All", "Favorites", "Archived"];
+
+    [ObservableProperty]
+    private ObservableCollection<string> _advancedFilterModes = ["Any", "Has Set", "Has Series"];
+
+    [ObservableProperty]
+    private string _advancedFilter = "Any";
+
+    [ObservableProperty]
+    private ObservableCollection<string> _presetGroups = ["Full", "Character", "Emotes", "Lobby", "Instruments", "Cars"];
+
+    [ObservableProperty]
+    private string _sortMode = "Season";
+
+    [ObservableProperty]
+    private string _activeFilter = "All";
+
+    [ObservableProperty]
+    private string _presetGroup = "Full";
+
+    [ObservableProperty]
+    private bool _descendingSort;
+
+    [ObservableProperty]
     private LockerPreset? _selectedPreset;
 
     [ObservableProperty]
     private BaseAssetItem? _selectedAsset;
+
+    [ObservableProperty]
+    private string _selectedMetadata = string.Empty;
 
     [ObservableProperty]
     private string _selectedCategoryLabel = "Outfits";
@@ -104,17 +146,22 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
     private string _emotePath = string.Empty;
 
     private AssetLoader? _observedLoader;
+    private readonly HashSet<string> _archivedAssetIds = new(StringComparer.OrdinalIgnoreCase);
     private bool _suppressSearchChange;
     private int _visibleLimit = PageSize;
     private int _searchRevision;
 
-    public int FilteredCount => AssetLoader.ActiveLoader?.Filtered.Count ?? 0;
+    public int FilteredCount => GetVisibleSource().Length;
     public bool CanLoadMore => VisibleItems.Count < FilteredCount;
     public bool HasNoItems => !IsLoading && FilteredCount == 0;
-    public string ItemsSummary => $"Showing {VisibleItems.Count:N0} of {FilteredCount:N0} local items";
+    public string ItemsSummary => $"Showing {VisibleItems.Count:N0} of {FilteredCount:N0} {ActiveFilter.ToLowerInvariant()} items";
+    public bool IsSelectedArchived => SelectedAsset is not null && _archivedAssetIds.Contains(GetStableAssetId(SelectedAsset));
+    public string FavoriteActionLabel => SelectedAsset?.IsFavorite == true ? "Remove favorite" : "Add favorite";
+    public string ArchiveActionLabel => IsSelectedArchived ? "Restore item" : "Archive item";
 
     public override async Task Initialize()
     {
+        await LoadArchiveAsync();
         await LoadPresetsAsync();
         await UiCompiler.LoadStatusAsync();
 
@@ -149,6 +196,38 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
     partial void OnSelectedAssetChanged(BaseAssetItem? value)
     {
         OnPropertyChanged(nameof(CanPreviewSelectedAsset));
+        OnPropertyChanged(nameof(IsSelectedArchived));
+        OnPropertyChanged(nameof(FavoriteActionLabel));
+        OnPropertyChanged(nameof(ArchiveActionLabel));
+        SelectedMetadata = value is AssetItem asset
+            ? BuildSelectedMetadata(asset)
+            : value?.CreationData.Description ?? string.Empty;
+    }
+
+    partial void OnAdvancedFilterChanged(string value)
+    {
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
+    }
+
+    partial void OnActiveFilterChanged(string value)
+    {
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
+    }
+
+    partial void OnSortModeChanged(string value)
+    {
+        UpdateActiveLoaderSort();
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
+    }
+
+    partial void OnDescendingSortChanged(bool value)
+    {
+        UpdateActiveLoaderSort();
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
     }
 
     public async Task SelectCategoryAsync(LockerCategoryOption category)
@@ -173,6 +252,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         var loader = AssetLoader.Get(category.Type);
         AssetLoader.Set(category.Type);
         loader.SearchFilter = string.Empty;
+        ApplySortOptions(loader);
         AttachToLoader(loader);
 
         await loader.Load();
@@ -200,31 +280,24 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             ? selectedAsset.CreationData.Object.GetPathName()
             : item.CreationData.ID;
 
-        switch (item.CreationData.ExportType)
-        {
-            case EExportType.Outfit:
-                EquippedOutfit = displayName;
-                _outfitPath = path;
-                break;
-            case EExportType.Backpack:
-                EquippedBackBling = displayName;
-                _backBlingPath = path;
-                break;
-            case EExportType.Pickaxe:
-                EquippedPickaxe = displayName;
-                _pickaxePath = path;
-                break;
-            case EExportType.Glider:
-                EquippedGlider = displayName;
-                _gliderPath = path;
-                break;
-            case EExportType.Emote:
-                EquippedEmote = displayName;
-                _emotePath = path;
-                break;
-        }
+        SetEquippedSlot(item.CreationData.ExportType, displayName, path);
 
         StatusMessage = $"{displayName} selected. Selection is local to this simulator.";
+    }
+
+    [RelayCommand]
+    private void UnequipSelectedSlot()
+    {
+        var type = SelectedAsset?.CreationData.ExportType ?? AssetLoader.ActiveLoader?.Type;
+        if (type is null)
+        {
+            StatusMessage = "Choose a cosmetic category before clearing a slot.";
+            return;
+        }
+
+        SetEquippedSlot(type.Value, "None", string.Empty);
+        var label = Categories.FirstOrDefault(category => category.Type == type.Value)?.Label ?? type.Value.ToString();
+        StatusMessage = $"Cleared the {label} slot. This change is local to the simulator.";
     }
 
     [RelayCommand]
@@ -388,9 +461,22 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             return;
         }
 
+        var presetItems = EquippedSlots
+            .Where(slot => IsSlotInPresetGroup(slot.Type, PresetGroup))
+            .ToDictionary(
+                slot => slot.Type.ToString(),
+                slot => new LockerPresetItem { Name = slot.Name, Path = slot.Path },
+                StringComparer.OrdinalIgnoreCase);
+
         var preset = new LockerPreset
         {
+            SchemaVersion = 2,
             Name = name,
+            Group = PresetGroup,
+            Items = presetItems,
+            EmoteWheel = PresetGroup is "Full" or "Emotes"
+                ? EmoteWheelItems.Select(item => new LockerPresetItem { Name = item.Name, Path = item.Path }).ToList()
+                : [],
             OutfitName = EquippedOutfit,
             OutfitPath = _outfitPath,
             BackBlingName = EquippedBackBling,
@@ -405,15 +491,16 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
         var directory = GetPresetDirectory();
         Directory.CreateDirectory(directory);
-        var filePath = Path.Combine(directory, $"{safeName}.json");
+        var filePath = Path.Combine(directory, GetPresetFileName(safeName, PresetGroup));
 
         await File.WriteAllTextAsync(filePath, JsonConvert.SerializeObject(preset, Formatting.Indented));
         await LoadPresetsAsync();
 
         SelectedPreset = Presets.FirstOrDefault(item =>
-            string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+            string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(item.Group, PresetGroup, StringComparison.OrdinalIgnoreCase));
 
-        StatusMessage = $"Preset '{name}' saved on this computer.";
+        StatusMessage = $"'{name}' ({PresetGroup}) saved on this computer.";
     }
 
     [RelayCommand]
@@ -425,18 +512,206 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             return;
         }
 
-        EquippedOutfit = preset.OutfitName;
-        _outfitPath = preset.OutfitPath;
-        EquippedBackBling = preset.BackBlingName;
-        _backBlingPath = preset.BackBlingPath;
-        EquippedPickaxe = preset.PickaxeName;
-        _pickaxePath = preset.PickaxePath;
-        EquippedGlider = preset.GliderName;
-        _gliderPath = preset.GliderPath;
-        EquippedEmote = preset.EmoteName;
-        _emotePath = preset.EmotePath;
+        var group = string.IsNullOrWhiteSpace(preset.Group) ? "Full" : preset.Group;
+        ClearEquippedGroup(group);
 
-        StatusMessage = $"Loaded '{preset.Name}'. These selections are ready for the 3D preview stage.";
+        if (preset.SchemaVersion >= 2)
+        {
+            foreach (var (typeName, entry) in preset.Items)
+            {
+                if (entry is null || !Enum.TryParse<EExportType>(typeName, true, out var type))
+                    continue;
+
+                if (!IsSlotInPresetGroup(type, group))
+                    continue;
+
+                SetEquippedSlot(type, entry.Name, entry.Path);
+            }
+        }
+        else
+        {
+            // Read presets created by early simulator versions.
+            if (group is "Full" or "Character")
+            {
+                SetEquippedSlot(EExportType.Outfit, preset.OutfitName, preset.OutfitPath);
+                SetEquippedSlot(EExportType.Backpack, preset.BackBlingName, preset.BackBlingPath);
+                SetEquippedSlot(EExportType.Pickaxe, preset.PickaxeName, preset.PickaxePath);
+                SetEquippedSlot(EExportType.Glider, preset.GliderName, preset.GliderPath);
+            }
+
+            if (group is "Full" or "Emotes")
+                SetEquippedSlot(EExportType.Emote, preset.EmoteName, preset.EmotePath);
+        }
+
+        if (group is "Full" or "Emotes")
+        {
+            EmoteWheelItems.Clear();
+            foreach (var item in (preset.EmoteWheel ?? []).Take(6))
+            {
+                EmoteWheelItems.Add(new LockerEmoteWheelEntry
+                {
+                    SlotNumber = EmoteWheelItems.Count + 1,
+                    Name = item.Name,
+                    Path = item.Path
+                });
+            }
+        }
+
+        StatusMessage = $"Loaded '{preset.Name}' ({group}). The selections are local to this simulator.";
+    }
+
+    [RelayCommand]
+    private async Task DeleteSelectedPreset()
+    {
+        if (SelectedPreset is not { } preset)
+        {
+            StatusMessage = "Select a saved preset first.";
+            return;
+        }
+
+        var fileName = GetPresetFileName(preset.Name, string.IsNullOrWhiteSpace(preset.Group) ? "Full" : preset.Group);
+        var filePath = Path.Combine(GetPresetDirectory(), fileName);
+        if (File.Exists(filePath))
+            File.Delete(filePath);
+
+        var deletedName = preset.Name;
+        await LoadPresetsAsync();
+        StatusMessage = $"Deleted local preset '{deletedName}'.";
+    }
+
+    [RelayCommand]
+    private async Task ToggleFavorite()
+    {
+        if (SelectedAsset is not { } item)
+        {
+            StatusMessage = "Select a cosmetic before changing favorites.";
+            return;
+        }
+
+        item.Favorite();
+        OnPropertyChanged(nameof(FavoriteActionLabel));
+        await RefreshVisibleItemsAsync();
+        StatusMessage = item.IsFavorite
+            ? $"'{item.CreationData.DisplayName}' added to favorites."
+            : $"'{item.CreationData.DisplayName}' removed from favorites.";
+    }
+
+    [RelayCommand]
+    private async Task ToggleArchiveSelectedAsset()
+    {
+        if (SelectedAsset is not { } item)
+        {
+            StatusMessage = "Select a cosmetic before archiving it.";
+            return;
+        }
+
+        var id = GetStableAssetId(item);
+        if (_archivedAssetIds.Add(id))
+        {
+            StatusMessage = $"'{item.CreationData.DisplayName}' moved to the local archive.";
+        }
+        else
+        {
+            _archivedAssetIds.Remove(id);
+            StatusMessage = $"'{item.CreationData.DisplayName}' restored from the local archive.";
+        }
+
+        await SaveArchiveAsync();
+        OnPropertyChanged(nameof(IsSelectedArchived));
+        OnPropertyChanged(nameof(ArchiveActionLabel));
+        OnPropertyChanged(nameof(FavoriteActionLabel));
+        await RefreshVisibleItemsAsync();
+    }
+
+    [RelayCommand]
+    private async Task Randomize()
+    {
+        var loader = AssetLoader.ActiveLoader;
+        if (loader is null)
+        {
+            StatusMessage = "Choose a cosmetic category first.";
+            return;
+        }
+
+        var candidates = GetVisibleSource();
+
+        var favorites = candidates.Where(item => item.IsFavorite).ToArray();
+        if (favorites.Length > 0)
+            candidates = favorites;
+
+        if (candidates.Length == 0)
+        {
+            StatusMessage = "There are no available items to randomize in this category.";
+            return;
+        }
+
+        var choice = candidates[Random.Shared.Next(candidates.Length)];
+        await SelectAssetAsync(choice);
+        StatusMessage = $"Randomized {SelectedCategoryLabel}: {choice.CreationData.DisplayName}.";
+    }
+
+    [RelayCommand]
+    private async Task AddSelectedEmoteToWheel()
+    {
+        if (SelectedAsset is not AssetItem item || item.CreationData.ExportType != EExportType.Emote)
+        {
+            StatusMessage = "Select an emote before adding it to the emote wheel.";
+            return;
+        }
+
+        var path = GetStableAssetId(item);
+        if (EmoteWheelItems.Any(entry => string.Equals(entry.Path, path, StringComparison.OrdinalIgnoreCase)))
+        {
+            StatusMessage = "That emote is already assigned to the wheel.";
+            return;
+        }
+
+        if (EmoteWheelItems.Count >= 6)
+        {
+            StatusMessage = "The first emote wheel holds up to six emotes.";
+            return;
+        }
+
+        EmoteWheelItems.Add(new LockerEmoteWheelEntry
+        {
+            SlotNumber = EmoteWheelItems.Count + 1,
+            Name = item.CreationData.DisplayName,
+            Path = path
+        });
+        StatusMessage = $"Added '{item.CreationData.DisplayName}' to emote wheel slot {EmoteWheelItems.Count}.";
+        await Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    private void RemoveLastEmoteFromWheel()
+    {
+        if (EmoteWheelItems.Count == 0)
+        {
+            StatusMessage = "The emote wheel is already empty.";
+            return;
+        }
+
+        var removed = EmoteWheelItems[^1];
+        EmoteWheelItems.RemoveAt(EmoteWheelItems.Count - 1);
+        StatusMessage = $"Removed '{removed.Name}' from the emote wheel.";
+    }
+
+    [RelayCommand]
+    private void ResetFilters()
+    {
+        _suppressSearchChange = true;
+        SearchText = string.Empty;
+        _suppressSearchChange = false;
+
+        if (AssetLoader.ActiveLoader is { } loader)
+            loader.SearchFilter = string.Empty;
+
+        ActiveFilter = "All";
+        AdvancedFilter = "Any";
+        SortMode = "Season";
+        DescendingSort = false;
+        _visibleLimit = PageSize;
+        TaskService.Run(async () => await RefreshVisibleItemsAsync());
     }
 
     partial void OnSearchTextChanged(string value)
@@ -479,15 +754,14 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
     private async Task RefreshVisibleItemsAsync()
     {
-        var loader = AssetLoader.ActiveLoader;
-        if (loader is null)
+        if (AssetLoader.ActiveLoader is null)
             return;
 
         BaseAssetItem[] page = [];
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            page = loader.Filtered.Take(_visibleLimit).ToArray();
+            page = GetVisibleSource().Take(_visibleLimit).ToArray();
             VisibleItems.Clear();
 
             foreach (var item in page)
@@ -526,7 +800,10 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
             }
         }
 
-        loadedPresets.Sort((left, right) => StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name));
+        loadedPresets = loadedPresets
+            .OrderBy(preset => preset.Group, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(preset => preset.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -540,6 +817,221 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
     private static string GetPresetDirectory()
         => Path.Combine(App.DataFolder.FullName, "LockerPresets");
+
+    private static string GetArchiveFilePath()
+        => Path.Combine(App.DataFolder.FullName, "LockerArchivedAssets.json");
+
+    private async Task LoadArchiveAsync()
+    {
+        var archivePath = GetArchiveFilePath();
+        if (!File.Exists(archivePath))
+            return;
+
+        try
+        {
+            var json = await File.ReadAllTextAsync(archivePath);
+            var ids = JsonConvert.DeserializeObject<string[]>(json) ?? [];
+            _archivedAssetIds.Clear();
+            foreach (var id in ids.Where(id => !string.IsNullOrWhiteSpace(id)))
+                _archivedAssetIds.Add(id);
+        }
+        catch (Exception exception)
+        {
+            _archivedAssetIds.Clear();
+            StatusMessage = $"The local archive could not be read: {exception.Message}";
+        }
+    }
+
+    private async Task SaveArchiveAsync()
+    {
+        var archivePath = GetArchiveFilePath();
+        Directory.CreateDirectory(Path.GetDirectoryName(archivePath)!);
+        var temporaryPath = archivePath + ".tmp";
+        var json = JsonConvert.SerializeObject(_archivedAssetIds.OrderBy(id => id).ToArray(), Formatting.Indented);
+        await File.WriteAllTextAsync(temporaryPath, json);
+        File.Move(temporaryPath, archivePath, overwrite: true);
+    }
+
+    private BaseAssetItem[] GetVisibleSource()
+    {
+        if (AssetLoader.ActiveLoader is not { } loader)
+            return [];
+
+        return loader.Filtered.Where(item =>
+        {
+            var isArchived = _archivedAssetIds.Contains(GetStableAssetId(item));
+            var matchesPrimaryFilter = ActiveFilter switch
+            {
+                "Favorites" => item.IsFavorite && !isArchived,
+                "Archived" => isArchived,
+                _ => !isArchived
+            };
+
+            var matchesAdvancedFilter = AdvancedFilter switch
+            {
+                "Has Set" => item is AssetItem { SetName: { Length: > 0 } },
+                "Has Series" => item is AssetItem { Series: not null },
+                _ => true
+            };
+
+            return matchesPrimaryFilter && matchesAdvancedFilter;
+        }).ToArray();
+    }
+
+    private static string BuildSelectedMetadata(AssetItem item)
+    {
+        var season = item.Season == AssetItem.INVALID_SEASON
+            ? "Season unknown"
+            : $"Season {item.Season}";
+        var series = item.SeriesName;
+        var setName = item.SetName;
+
+        var details = new List<string> { item.Rarity.ToString(), season };
+        if (!string.IsNullOrWhiteSpace(series))
+            details.Add(series);
+        if (!string.IsNullOrWhiteSpace(setName))
+            details.Add(setName);
+
+        return string.Join(" · ", details);
+    }
+
+    private static string GetStableAssetId(BaseAssetItem item)
+        => item is AssetItem assetItem
+            ? assetItem.CreationData.Object.GetPathName()
+            : $"{item.CreationData.ExportType}:{item.CreationData.ID}";
+
+    private void ApplySortOptions(AssetLoader loader)
+    {
+        loader.SortType = SortMode switch
+        {
+            "A-Z" => EAssetSortType.AZ,
+            "Rarity" => EAssetSortType.Rarity,
+            "Series" => EAssetSortType.Series,
+            _ => EAssetSortType.Season
+        };
+        loader.DescendingSort = DescendingSort;
+    }
+
+    private void UpdateActiveLoaderSort()
+    {
+        if (AssetLoader.ActiveLoader is { } loader)
+            ApplySortOptions(loader);
+    }
+
+    private void SetEquippedSlot(EExportType type, string? name, string? path)
+    {
+        var displayName = string.IsNullOrWhiteSpace(name) ? "None" : name;
+        var slotLabel = Categories.FirstOrDefault(category => category.Type == type)?.Label ?? type.ToString();
+
+        var existing = EquippedSlots.FirstOrDefault(slot => slot.Type == type);
+        if (existing is not null)
+            EquippedSlots.Remove(existing);
+
+        if (!string.Equals(displayName, "None", StringComparison.OrdinalIgnoreCase))
+            EquippedSlots.Add(new LockerEquippedSlot(type, slotLabel, displayName, path ?? string.Empty));
+
+        switch (type)
+        {
+            case EExportType.Outfit:
+                EquippedOutfit = displayName;
+                _outfitPath = path ?? string.Empty;
+                break;
+            case EExportType.Backpack:
+                EquippedBackBling = displayName;
+                _backBlingPath = path ?? string.Empty;
+                break;
+            case EExportType.Pickaxe:
+                EquippedPickaxe = displayName;
+                _pickaxePath = path ?? string.Empty;
+                break;
+            case EExportType.Glider:
+                EquippedGlider = displayName;
+                _gliderPath = path ?? string.Empty;
+                break;
+            case EExportType.Emote:
+                EquippedEmote = displayName;
+                _emotePath = path ?? string.Empty;
+                break;
+        }
+    }
+
+    private void ClearEquippedGroup(string group)
+    {
+        foreach (var slot in EquippedSlots
+                     .Where(slot => IsSlotInPresetGroup(slot.Type, group))
+                     .ToArray())
+        {
+            EquippedSlots.Remove(slot);
+            SetLegacySlotToNone(slot.Type);
+        }
+
+        if (group is "Full" or "Emotes")
+        {
+            EmoteWheelItems.Clear();
+            EquippedEmote = "None";
+            _emotePath = string.Empty;
+        }
+    }
+
+    private void SetLegacySlotToNone(EExportType type)
+    {
+        switch (type)
+        {
+            case EExportType.Outfit:
+                EquippedOutfit = "None";
+                _outfitPath = string.Empty;
+                break;
+            case EExportType.Backpack:
+                EquippedBackBling = "None";
+                _backBlingPath = string.Empty;
+                break;
+            case EExportType.Pickaxe:
+                EquippedPickaxe = "None";
+                _pickaxePath = string.Empty;
+                break;
+            case EExportType.Glider:
+                EquippedGlider = "None";
+                _gliderPath = string.Empty;
+                break;
+            case EExportType.Emote:
+                EquippedEmote = "None";
+                _emotePath = string.Empty;
+                break;
+        }
+    }
+
+    private static bool IsSlotInPresetGroup(EExportType type, string group)
+    {
+        if (string.Equals(group, "Full", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var typeGroup = type switch
+        {
+            EExportType.Outfit or EExportType.Backpack or EExportType.Pickaxe or EExportType.Glider
+                or EExportType.Pet or EExportType.Toy or EExportType.SideKick or EExportType.Kicks => "Character",
+            EExportType.Emote or EExportType.Emoticon or EExportType.Spray => "Emotes",
+            EExportType.Banner or EExportType.LoadingScreen => "Lobby",
+            EExportType.FestivalGuitar or EExportType.FestivalBass or EExportType.FestivalKeytar
+                or EExportType.FestivalDrum or EExportType.FestivalMic => "Instruments",
+            EExportType.Vehicle => "Cars",
+            _ => "Other"
+        };
+
+        return string.Equals(typeGroup, group, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetPresetFileName(string name, string group)
+    {
+        var safeName = new string(name
+            .Where(character => !Path.GetInvalidFileNameChars().Contains(character))
+            .ToArray());
+        if (string.IsNullOrWhiteSpace(safeName))
+            safeName = "Preset";
+
+        return string.Equals(group, "Full", StringComparison.OrdinalIgnoreCase)
+            ? $"{safeName}.json"
+            : $"{safeName}-{group}.json";
+    }
 
     public override void OnApplicationExit()
     {
