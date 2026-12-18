@@ -226,16 +226,18 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerEmoteWheelEntry">
                                 <Grid ColumnDefinitions="24,*" Margin="0,2">
-                                    <TextBlock Text="{Binding $parent[ItemsControl].DataContext.EmoteWheelItems.Count}"
-                                               Foreground="#7F9CBF" />
+                                    <TextBlock Text="•" Foreground="#7F9CBF" />
                                     <TextBlock Grid.Column="1" Text="{Binding Name}"
                                                Foreground="#D7E6F7" TextWrapping="Wrap" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding EmoteWheelItems.Count, StringFormat='{}{0}/6 slots used'}"
-                               FontSize="10" Foreground="#829AB5" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Slots used:" FontSize="10" Foreground="#829AB5" />
+                        <TextBlock Text="{Binding EmoteWheelItems.Count}" FontSize="10" Foreground="#829AB5" />
+                        <TextBlock Text="/6" FontSize="10" Foreground="#829AB5" />
+                    </StackPanel>
                     <Button Content="Remove last emote" Command="{Binding RemoveLastEmoteFromWheelCommand}" />
 
                     <Border Height="1" Background="#2A3A51" Margin="0,5" />
