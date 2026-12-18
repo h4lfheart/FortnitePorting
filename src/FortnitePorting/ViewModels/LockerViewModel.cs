@@ -139,7 +139,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader) : ViewModel
         await RefreshVisibleItemsAsync();
 
         IsLoading = false;
-        StatusMessage = $"{FilteredCount:N0} {category.Label.ToLowerInvariant()} found in the local catalog. No account ownership check is used.";
+        StatusMessage = $"{category.Label} catalog ready. Every item listed here is selectable within this simulator.";
         OnPropertyChanged(nameof(HasNoItems));
         OnPropertyChanged(nameof(CanLoadMore));
         OnPropertyChanged(nameof(ItemsSummary));

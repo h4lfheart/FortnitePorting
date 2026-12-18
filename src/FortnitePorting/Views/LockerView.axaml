@@ -12,7 +12,7 @@
                     <TextBlock Text="LOCKER" FontSize="23" FontWeight="Bold" />
                     <TextBlock Text="COSMETICS" FontSize="11" Foreground="#8E9AAA" />
 
-                    <ItemsControl ItemsSource="{Binding Categories}">
+                    <ItemsControl ItemsSource="{Binding Categories}" IsEnabled="{Binding !IsLoading}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="locker:LockerCategoryOption">
                                 <Button HorizontalAlignment="Stretch"
