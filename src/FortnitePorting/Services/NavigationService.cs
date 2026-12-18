@@ -182,6 +182,7 @@ public class NavigationService : IService
     {
         RegisterAppPage<HomeView>();
         RegisterAppPage<AssetsView>(Assets);
+        RegisterAppPage<LockerView>();
         RegisterAppPage<FilesView>();
         RegisterAppPage<MapView>();
         RegisterAppPage<MusicView>();

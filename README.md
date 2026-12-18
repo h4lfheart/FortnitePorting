@@ -1,3 +1,15 @@
+# Fortnite Locker Simulator
+
+An offline locker and cosmetic loadout playground built on top of the FortnitePorting codebase.
+
+The simulator reads the cosmetic catalog available in the user's own local Fortnite installation. Every cosmetic discovered by the local catalog is selectable inside the simulator; there is no Epic account or ownership check, and selections are never written back into Fortnite.
+
+The first development milestone adds a native Locker page, category navigation, catalog search, local outfit/back-bling/pickaxe/glider/emote selections, and JSON loadout presets. Full skeletal character preview and attachment sockets are planned as later milestones.
+
+> This is an independent fan project and is not affiliated with or endorsed by Epic Games. Do not distribute extracted Fortnite game assets with source code or releases.
+
+---
+
 <div align="center">
 
 # Fortnite Porting
