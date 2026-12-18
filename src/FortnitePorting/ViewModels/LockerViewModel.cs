@@ -264,30 +264,6 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
         SetEquippedSlot(item.CreationData.ExportType, displayName, path);
 
-        switch (item.CreationData.ExportType)
-        {
-            case EExportType.Outfit:
-                EquippedOutfit = displayName;
-                _outfitPath = path;
-                break;
-            case EExportType.Backpack:
-                EquippedBackBling = displayName;
-                _backBlingPath = path;
-                break;
-            case EExportType.Pickaxe:
-                EquippedPickaxe = displayName;
-                _pickaxePath = path;
-                break;
-            case EExportType.Glider:
-                EquippedGlider = displayName;
-                _gliderPath = path;
-                break;
-            case EExportType.Emote:
-                EquippedEmote = displayName;
-                _emotePath = path;
-                break;
-        }
-
         StatusMessage = $"{displayName} selected. Selection is local to this simulator.";
     }
 
@@ -599,9 +575,6 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         var id = GetStableAssetId(item);
         if (_archivedAssetIds.Add(id))
         {
-            if (item.IsFavorite)
-                item.Favorite();
-
             StatusMessage = $"'{item.CreationData.DisplayName}' moved to the local archive.";
         }
         else
