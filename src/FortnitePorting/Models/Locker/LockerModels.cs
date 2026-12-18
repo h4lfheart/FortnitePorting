@@ -34,12 +34,14 @@ public sealed class LockerPresetItem
 
 public sealed class LockerEmoteWheelEntry
 {
+    public int SlotNumber { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Path { get; set; } = string.Empty;
 }
 
 public sealed class LockerPreset
 {
+    public int SchemaVersion { get; set; } = 1;
     public string Name { get; set; } = "My Locker";
     public string Group { get; set; } = "Full";
 
