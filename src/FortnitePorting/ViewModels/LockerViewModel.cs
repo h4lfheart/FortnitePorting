@@ -461,6 +461,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
         var preset = new LockerPreset
         {
+            SchemaVersion = 2,
             Name = name,
             Group = PresetGroup,
             Items = presetItems,
@@ -505,7 +506,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         var group = string.IsNullOrWhiteSpace(preset.Group) ? "Full" : preset.Group;
         ClearEquippedGroup(group);
 
-        if (preset.Items is { Count: > 0 })
+        if (preset.SchemaVersion >= 2)
         {
             foreach (var (typeName, entry) in preset.Items)
             {
@@ -536,8 +537,15 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
         if (group is "Full" or "Emotes")
         {
             EmoteWheelItems.Clear();
-            foreach (var item in preset.EmoteWheel.Take(6))
-                EmoteWheelItems.Add(new LockerEmoteWheelEntry { Name = item.Name, Path = item.Path });
+            foreach (var item in (preset.EmoteWheel ?? []).Take(6))
+            {
+                EmoteWheelItems.Add(new LockerEmoteWheelEntry
+                {
+                    SlotNumber = EmoteWheelItems.Count + 1,
+                    Name = item.Name,
+                    Path = item.Path
+                });
+            }
         }
 
         StatusMessage = $"Loaded '{preset.Name}' ({group}). The selections are local to this simulator.";
@@ -662,6 +670,7 @@ public partial class LockerViewModel(AssetLoaderService assetLoader, LockerUiCom
 
         EmoteWheelItems.Add(new LockerEmoteWheelEntry
         {
+            SlotNumber = EmoteWheelItems.Count + 1,
             Name = item.CreationData.DisplayName,
             Path = path
         });
