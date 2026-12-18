@@ -6,7 +6,7 @@
              x:Class="FortnitePorting.Views.LockerView"
              x:DataType="viewModels:LockerViewModel">
     <Grid ColumnDefinitions="220,*,320" Background="#111318">
-        <Border Grid.Column="0" Background="#181C24" BorderBrush="#2B303B" BorderThickness="0,0,1,0" Padding="16">
+        <Border Grid.Column="0" IsEnabled="{Binding UiCompiler.IsCompiled}" Background="#181C24" BorderBrush="#2B303B" BorderThickness="0,0,1,0" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="10">
                     <TextBlock Text="LOCKER" FontSize="23" FontWeight="Bold" />
