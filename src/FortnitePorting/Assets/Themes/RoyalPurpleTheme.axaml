@@ -7,6 +7,7 @@
 
         <Brush x:Key="FPButtonBackground">#1B1A2A</Brush>
         <Brush x:Key="FPButtonBackgroundPointerOver">#27234C</Brush>
+        <Brush x:Key="FPButtonBackgroundPointerOverSubtle">#8027234C</Brush>
         <Brush x:Key="FPButtonBackgroundPressed">#2F2A55</Brush>
         <Brush x:Key="FPButtonBorderBrush">#2C2850</Brush>
 

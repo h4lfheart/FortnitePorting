@@ -151,10 +151,10 @@
         </Style>
 
         <Style Selector="controls|ContentCard.Selected">
-            <Setter Property="Background" Value="{DynamicResource FPButtonBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource FPButtonBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+            <Setter Property="BoxShadow" Value="none" />
             <Setter Property="Opacity" Value="1" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -165,8 +165,8 @@
         </Style>
 
         <Style Selector="controls|ContentCard.Selected:pointerover">
-            <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOver}" />
-            <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+            <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
+            <Setter Property="BoxShadow" Value="none" />
             <Setter Property="Opacity" Value="1" />
         </Style>
 
@@ -540,13 +540,22 @@
                 <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
                 <Setter Property="ClipToBounds" Value="False" />
                 <Setter Property="BackgroundSizing" Value="CenterBorder" />
-                <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+                <Setter Property="BoxShadow" Value="none" />
+            </Style>
+
+            <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
+                <Setter Property="BoxShadow" Value="none" />
             </Style>
 
             <Style Selector="^:not(:selected)">
                 <Setter Property="Background" Value="Transparent" />
             </Style>
 
+            <Style Selector="^:not(:selected):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOverSubtle}" />
+                <Setter Property="BoxShadow" Value="none" />
+            </Style>
 
             <Style Selector="^ /template/ Rectangle#SelectionIndicator">
                 <Setter Property="Opacity" Value="0" />
@@ -744,11 +753,16 @@
                 <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
                 <Setter Property="ClipToBounds" Value="False" />
                 <Setter Property="BackgroundSizing" Value="CenterBorder" />
-                <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+                <Setter Property="BoxShadow" Value="none" />
 
                 <Style Selector="^:pointerover">
                     <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
                 </Style>
+            </Style>
+
+            <Style Selector="^:not(:selected):pointerover /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOverSubtle}" />
+                <Setter Property="BoxShadow" Value="none" />
             </Style>
 
             <Style Selector="^ /template/ Rectangle#SelectionIndicator">
@@ -765,11 +779,16 @@
                 <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
                 <Setter Property="ClipToBounds" Value="False" />
                 <Setter Property="BackgroundSizing" Value="CenterBorder" />
-                <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+                <Setter Property="BoxShadow" Value="none" />
 
                 <Style Selector="^:pointerover">
                     <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
                 </Style>
+            </Style>
+
+            <Style Selector="^:not(:selected):pointerover /template/ Border#LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOverSubtle}" />
+                <Setter Property="BoxShadow" Value="none" />
             </Style>
 
             <Style Selector="^ /template/ Rectangle#Pill">

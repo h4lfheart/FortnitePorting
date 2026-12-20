@@ -193,7 +193,7 @@
                                             <Setter Property="CornerRadius" Value="12" />
                                             <Setter Property="ClipToBounds" Value="False" />
                                             <Setter Property="BackgroundSizing" Value="CenterBorder" />
-                                            <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+                                            <Setter Property="BoxShadow" Value="none" />
                                         </Style>
                                         
                                         <Style Selector="^:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
