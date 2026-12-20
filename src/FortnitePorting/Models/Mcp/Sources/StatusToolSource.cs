@@ -1,22 +1,40 @@
 using System.Collections.Generic;
+using FortnitePorting.Services;
 using ModelContextProtocol.Server;
-using Newtonsoft.Json;
 
 namespace FortnitePorting.Models.Mcp.Sources;
 
-public class StatusToolSource : IMcpToolSource
+public class StatusToolSource(
+    CUE4ParseService ueParse,
+    FilesService files,
+    SettingsService settings) : McpToolSourceBase
 {
-    public IEnumerable<McpServerTool> GetTools()
+    public override IEnumerable<McpServerTool> GetTools()
     {
         yield return McpServerTool.Create(
-            static () => JsonConvert.SerializeObject(new
+            () => JsonResult(new
             {
-                version = Globals.VersionString
-            }, Formatting.Indented),
+                version = Globals.VersionString,
+                cue4parse = new
+                {
+                    isLoading = ueParse.IsLoading,
+                    progress = ueParse.Progress,
+                    status = ueParse.Status,
+                    mountedFiles = ueParse.Provider?.Files.Count ?? 0,
+                    assetRegistryCount = ueParse.AssetRegistry.Count
+                },
+                files = new
+                {
+                    isLoading = files.IsLoading,
+                    loadedFiles = files.LoadedFiles,
+                    totalFiles = files.TotalFiles,
+                    percentage = files.LoadingPercentageText
+                }
+            }),
             new McpServerToolCreateOptions
             {
                 Name = "status",
-                Description = "The current status of Fortnite Porting."
+                Description = "Current status of Fortnite Porting."
             }
         );
     }
