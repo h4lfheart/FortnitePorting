@@ -362,7 +362,7 @@
                             </Grid>
                         </controls:DynamicFadeScrollViewer>
 
-                        <controls:DynamicFadeScrollViewer HorizontalScrollBarVisibility="Auto"
+                        <controls:DynamicFadeScrollViewer HorizontalScrollBarVisibility="Disabled"
                                                           VerticalScrollBarVisibility="Auto"
                                                           IsVisible="{Binding UseFlatView}">
                             <Grid>
@@ -417,17 +417,14 @@
                                                                   Command="{Binding SendToChatCommand}" />
                                                     </ContextMenu>
                                                 </ContentControl.ContextMenu>
-                                                <Panel>
-                                                    <TextBlock Text="{Binding Path}"
-                                                               IsVisible="{Binding $parent[controls1:FileBrowser].Context.ShowFlatPathPlain}" />
-                                                    <controls:HighlightableTextBlock
-                                                        IsVisible="{Binding $parent[controls1:FileBrowser].Context.HasFlatSearchFilter}"
-                                                        HighlightBackground="#A9953BF8"
-                                                        HighlightForeground="White"
-                                                        TextToHighlight="{Binding Path}"
-                                                        HighlightText="{Binding $parent[controls1:FileBrowser].Context.FlatSearchFilter}"
-                                                        UseRegex="{Binding $parent[controls1:FileBrowser].Context.UseRegex}" />
-                                                </Panel>
+                                                <controls:HighlightableTextBlock
+                                                    TextToHighlight="{Binding Path}"
+                                                    TruncateMiddlePath="True"
+                                                    TextWrapping="NoWrap"
+                                                    HighlightBackground="#A9953BF8"
+                                                    HighlightForeground="White"
+                                                    HighlightText="{Binding $parent[controls1:FileBrowser].Context.FlatSearchFilter}"
+                                                    UseRegex="{Binding $parent[controls1:FileBrowser].Context.UseRegex}" />
                                             </ContentControl>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>

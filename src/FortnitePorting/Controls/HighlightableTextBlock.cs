@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
@@ -33,6 +34,13 @@ public class HighlightableTextBlock : TextBlock
         AvaloniaProperty.Register<HighlightableTextBlock, CornerRadius>(
             nameof(HighlightCornerRadius),
             new CornerRadius(4));
+
+    public static readonly StyledProperty<bool> TruncateMiddlePathProperty =
+        AvaloniaProperty.Register<HighlightableTextBlock, bool>(nameof(TruncateMiddlePath), false);
+
+    private double _lastMeasuredWidth = double.NaN;
+    private string _lastMeasuredText = string.Empty;
+    private string _displayedText = string.Empty;
 
     public string TextToHighlight
     {
@@ -70,9 +78,16 @@ public class HighlightableTextBlock : TextBlock
         set => SetValue(HighlightCornerRadiusProperty, value);
     }
 
+    public bool TruncateMiddlePath
+    {
+        get => GetValue(TruncateMiddlePathProperty);
+        set => SetValue(TruncateMiddlePathProperty, value);
+    }
+
     static HighlightableTextBlock()
     {
-        TextToHighlightProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.UpdateInlines());
+        TextToHighlightProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.OnSourceChanged());
+        TruncateMiddlePathProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.OnSourceChanged());
         HighlightTextProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.UpdateInlines());
         UseRegexProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.UpdateInlines());
         HighlightBackgroundProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.UpdateInlines());
@@ -80,11 +95,96 @@ public class HighlightableTextBlock : TextBlock
         HighlightCornerRadiusProperty.Changed.AddClassHandler<HighlightableTextBlock>((tb, _) => tb.UpdateInlines());
     }
 
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        UpdateDisplayedText(availableSize.Width);
+        return base.MeasureOverride(availableSize);
+    }
+
+    private void OnSourceChanged()
+    {
+        _lastMeasuredText = string.Empty;
+        _lastMeasuredWidth = double.NaN;
+        _displayedText = TextToHighlight;
+        UpdateInlines();
+        InvalidateMeasure();
+    }
+
+    private void UpdateDisplayedText(double availableWidth)
+    {
+        var text = TextToHighlight;
+        if (!TruncateMiddlePath || string.IsNullOrEmpty(text) || double.IsInfinity(availableWidth) || double.IsNaN(availableWidth))
+        {
+            SetDisplayedText(text);
+            return;
+        }
+
+        var widthChanged = double.IsNaN(_lastMeasuredWidth) || Math.Abs(availableWidth - _lastMeasuredWidth) >= 0.5;
+        var textChanged = !string.Equals(text, _lastMeasuredText, StringComparison.Ordinal);
+        if (!widthChanged && !textChanged)
+            return;
+
+        _lastMeasuredWidth = availableWidth;
+        _lastMeasuredText = text;
+        SetDisplayedText(TruncatePathToFolders(text, availableWidth));
+    }
+
+    private void SetDisplayedText(string text)
+    {
+        if (string.Equals(_displayedText, text, StringComparison.Ordinal))
+            return;
+
+        _displayedText = text;
+        UpdateInlines();
+    }
+
+    private string TruncatePathToFolders(string path, double maxWidth)
+    {
+        if (maxWidth <= 0)
+            return path;
+
+        var effectiveMaxWidth = string.IsNullOrWhiteSpace(HighlightText)
+            ? maxWidth
+            : Math.Max(0, maxWidth - 8);
+
+        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
+        if (MeasureText(path, typeface) <= effectiveMaxWidth)
+            return path;
+
+        var parts = path.Split('/');
+        if (parts.Length <= 2)
+            return path;
+
+        var fileName = parts[^1];
+        for (var prefixCount = parts.Length - 2; prefixCount >= 1; prefixCount--)
+        {
+            var candidate = $"{string.Join('/', parts, 0, prefixCount)}/.../{fileName}";
+            if (MeasureText(candidate, typeface) <= effectiveMaxWidth)
+                return candidate;
+        }
+
+        var minimal = $".../{fileName}";
+        return MeasureText(minimal, typeface) <= effectiveMaxWidth ? minimal : fileName;
+    }
+
+    private double MeasureText(string text, Typeface typeface)
+    {
+        var formatted = new FormattedText(
+            text,
+            CultureInfo.CurrentCulture,
+            FlowDirection,
+            typeface,
+            FontSize,
+            Brushes.Transparent);
+
+        return formatted.WidthIncludingTrailingWhitespace;
+    }
+
     private void UpdateInlines()
     {
         Inlines?.Clear();
 
-        var text = TextToHighlight;
+        var text = TruncateMiddlePath ? _displayedText : TextToHighlight;
         var searchTerm = HighlightText;
 
         if (string.IsNullOrEmpty(text))
