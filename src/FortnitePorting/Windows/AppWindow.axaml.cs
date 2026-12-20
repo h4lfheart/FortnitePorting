@@ -23,7 +23,7 @@ public partial class AppWindow : WindowBase<AppWindowModel>
         InitializeComponent();
         DataContext = WindowModel;
         
-        Navigation.App.Initialize(Sidebar, ContentFrame);
+        Navigation.App.Initialize(Sidebar, ContentHost);
         
         KeyDownEvent.AddClassHandler<TopLevel>((sender, args) => BlackHole.HandleKey(args.Key), handledEventsToo: true);
         AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);

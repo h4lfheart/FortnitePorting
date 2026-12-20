@@ -33,6 +33,6 @@
             </Border.Background>
         </Border>
         
-        <ui:Frame Grid.Row="1" x:Name="ContentFrame" Margin="{ext:Space 1}"/>
+        <Grid Grid.Row="1" x:Name="ContentHost" Margin="{ext:Space 1}"/>
     </Grid>
 </UserControl>

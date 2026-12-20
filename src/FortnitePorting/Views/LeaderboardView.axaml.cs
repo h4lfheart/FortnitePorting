@@ -11,7 +11,7 @@ public partial class LeaderboardView : ViewBase<LeaderboardViewModel>
     {
         InitializeComponent();
 
-        Navigation.Leaderboard.Initialize(Sidebar, ContentFrame);
+        Navigation.Leaderboard.Initialize(Sidebar, ContentHost);
         Navigation.Leaderboard.OpenInitial<LeaderboardPersonalView>();
     }
 

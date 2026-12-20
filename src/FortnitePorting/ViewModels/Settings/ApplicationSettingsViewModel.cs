@@ -61,7 +61,6 @@ public partial class ApplicationSettingsViewModel : SettingsViewModelBase
     [ObservableProperty] private FPVersion _lastOnlineVersion = Globals.Version;
 
     [ObservableProperty] private ObservableCollection<MapInfo> _localMapInfos = [];
-    [ObservableProperty] private bool _useTabTransitions = true;
     [ObservableProperty] private bool _showVideoPreviews = true;
     [ObservableProperty] private float _assetScale = 1.0f;
     

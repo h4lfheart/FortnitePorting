@@ -66,12 +66,6 @@
                 </controls:SettingsItem.Footer>
             </controls:SettingsItem>
             
-            <controls:SettingsItem Title="Tab Transitions" Description="Toggles the transition that plays when switching between tabs.">
-                <controls:SettingsItem.Footer>
-                    <ToggleSwitch IsChecked="{Binding UseTabTransitions}"/>
-                </controls:SettingsItem.Footer>
-            </controls:SettingsItem>
-
             <controls:SettingsItem Title="Video Previews"
                                    Description="Shows Fortnite.gg video previews in asset tooltips when available.">
                 <controls:SettingsItem.Footer>

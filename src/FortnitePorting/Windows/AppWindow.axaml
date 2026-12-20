@@ -178,7 +178,9 @@
             <Border x:Name="ContentBorder" Grid.Column="1" Background="{DynamicResource ContentBorderBackgroundBrush}"
                     BorderThickness="2 2 0 0" CornerRadius="16 0 0 0"
                     BorderBrush="{DynamicResource ContentBorderBorderBrush}" Margin="0 35 0 0" ClipToBounds="True">
-                <ui:Frame x:Name="ContentFrame" IsNavigationStackEnabled="False" />
+                <Border CornerRadius="14 0 0 0" ClipToBounds="True">
+                    <Grid x:Name="ContentHost" />
+                </Border>
             </Border>
         </Grid>
 

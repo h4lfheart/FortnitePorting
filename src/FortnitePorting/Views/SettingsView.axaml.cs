@@ -11,7 +11,7 @@ public partial class SettingsView : ViewBase<SettingsViewModel>
     {
         InitializeComponent();
 
-        Navigation.Settings.Initialize(Sidebar, ContentFrame);
+        Navigation.Settings.Initialize(Sidebar, ContentHost);
         Navigation.Settings.OpenInitial<ApplicationSettingsView>();
     }
 

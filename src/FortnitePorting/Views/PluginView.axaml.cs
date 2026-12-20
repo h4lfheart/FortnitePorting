@@ -11,7 +11,7 @@ public partial class PluginView : ViewBase<PluginViewModel>
     {
         InitializeComponent();
 
-        Navigation.Plugin.Initialize(Sidebar, ContentFrame);
+        Navigation.Plugin.Initialize(Sidebar, ContentHost);
         Navigation.Plugin.AddTypeResolver<EExportLocation>(location =>
         {
             var name = location.ToString();

@@ -70,9 +70,9 @@
                 BorderBrush="{DynamicResource ContentBorderBorderBrush}"
                 Margin="0 35 0 0"
                 ClipToBounds="True">
-            <ui:Frame x:Name="ContentFrame"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch" />
+            <Grid x:Name="ContentHost"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch" />
         </Border>
     </Grid>
 </UserControl>

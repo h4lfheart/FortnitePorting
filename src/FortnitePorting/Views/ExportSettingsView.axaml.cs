@@ -12,7 +12,7 @@ public partial class ExportSettingsView : ViewBase<ExportSettingsViewModel>
     {
         InitializeComponent();
 
-        Navigation.ExportSettings.Initialize(Sidebar, ContentFrame);
+        Navigation.ExportSettings.Initialize(Sidebar, ContentHost);
         Navigation.ExportSettings.AddTypeResolver<EExportLocation>(location =>
         {
             var name = location.IsFolder ? "Folder" : location.ToString();

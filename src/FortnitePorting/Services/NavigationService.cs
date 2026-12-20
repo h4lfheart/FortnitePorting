@@ -4,8 +4,6 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CUE4Parse.Utils;
-using FluentAvalonia.UI.Controls;
-using FluentAvalonia.UI.Media.Animation;
 using FortnitePorting.Application;
 using FortnitePorting.Controls.Navigation.Sidebar;
 using FortnitePorting.Framework;
@@ -125,9 +123,9 @@ public class NavigationService : IService
         }
     }
 
-    private NavigatorContext RegisterContext(string name, NavigationTransitionInfo? transitionInfo = null)
+    private NavigatorContext RegisterContext(string name)
     {
-        var context = new NavigatorContext(this, name, transitionInfo);
+        var context = new NavigatorContext(this, name);
         _contexts.Add(context);
         return context;
     }
@@ -256,33 +254,43 @@ public sealed class NavigationBuilder
 public class NavigatorContext
 {
     public string Name;
-    public NavigationTransitionInfo? TransitionInfo;
     public Func<bool>? IsHostActive;
 
     private readonly NavigationService _navigation;
     private Sidebar? _sidebar;
-    private Frame? _contentFrame;
-    private bool _frameOnly;
+    private Panel? _contentHost;
+    private Control? _activeView;
+    private bool _hostOnly;
     private bool _hostReady;
     private bool _applyingHostReady;
     private object? _pendingTarget;
 
+    private readonly Dictionary<Type, Control> _cachedViews = new();
     private readonly Dictionary<Type, Func<object, Type?>> _typeResolvers = new();
     private readonly Dictionary<Type, Action<object>> _behaviorResolvers = new();
 
-    public NavigatorContext(NavigationService navigation, string name, NavigationTransitionInfo? transitionInfo = null)
+    public NavigatorContext(NavigationService navigation, string name)
     {
         _navigation = navigation;
         Name = name;
-        TransitionInfo = transitionInfo;
     }
 
-    public void Initialize(Sidebar sidebar, Frame? contentFrame = null)
+    public void Initialize(Sidebar sidebar, Panel? contentHost = null)
     {
-        TransitionInfo ??= new EntranceNavigationTransitionInfo();
         _sidebar = sidebar;
-        _contentFrame = contentFrame;
+        _contentHost = contentHost;
 
+        RegisterRouteResolver(sidebar);
+    }
+
+    public void Initialize(Panel contentHost)
+    {
+        _contentHost = contentHost;
+        _hostOnly = true;
+    }
+
+    private void RegisterRouteResolver(Sidebar sidebar)
+    {
         AddTypeResolver<string>(route =>
         {
             var targetMenuItem = sidebar.GetAllButtons()
@@ -298,13 +306,6 @@ public class NavigatorContext
                 _ => _typeResolvers.GetValueOrDefault(tag.GetType())?.Invoke(tag)
             };
         });
-    }
-
-    public void Initialize(Frame contentFrame)
-    {
-        TransitionInfo ??= new EntranceNavigationTransitionInfo();
-        _contentFrame = contentFrame;
-        _frameOnly = true;
     }
 
     public void AddTypeResolver<T>(Func<T, Type?> resolver)
@@ -375,7 +376,7 @@ public class NavigatorContext
 
     public bool IsTabOpen(object? obj)
     {
-        if (obj is null || _contentFrame is null)
+        if (obj is null || _contentHost is null)
             return false;
 
         var viewType = ResolveViewType(obj);
@@ -392,13 +393,7 @@ public class NavigatorContext
 
     public bool IsShowing(Type viewType)
     {
-        if (_contentFrame is null)
-            return false;
-
-        if (_contentFrame.Content?.GetType() == viewType)
-            return true;
-
-        return _contentFrame.CurrentSourcePageType == viewType;
+        return _contentHost is not null && _activeView?.GetType() == viewType;
     }
 
     private void Queue(object obj)
@@ -415,10 +410,10 @@ public class NavigatorContext
         if (ResolveViewType(obj) is null)
             return false;
 
-        if (_contentFrame is null)
+        if (_contentHost is null)
             return false;
 
-        if (_sidebar is null && !_frameOnly)
+        if (_sidebar is null && !_hostOnly)
             return false;
 
         return true;
@@ -436,7 +431,7 @@ public class NavigatorContext
         }
 
         var viewType = ResolveViewType(obj);
-        if (viewType is null || _contentFrame is null)
+        if (viewType is null || _contentHost is null)
             return;
 
         if (IsShowing(viewType))
@@ -445,14 +440,36 @@ public class NavigatorContext
             return;
         }
 
-        _contentFrame.Navigate(viewType, null, AppSettings.Application.UseTabTransitions
-            ? TransitionInfo
-            : new SuppressNavigationTransitionInfo());
+        NavigateHosted(viewType);
+    }
+
+    private void NavigateHosted(Type viewType)
+    {
+        if (_contentHost is null) return;
+
+        if (!_cachedViews.TryGetValue(viewType, out var nextView))
+        {
+            if (Activator.CreateInstance(viewType) is not Control created) return;
+            nextView = created;
+            _cachedViews[viewType] = nextView;
+            _contentHost.Children.Add(nextView);
+        }
+
+        var previousView = _activeView;
+        _activeView = nextView;
+
+        if (previousView is not null && previousView != nextView)
+            previousView.IsVisible = false;
+
+        nextView.IsVisible = true;
+        nextView.Opacity = 1;
+
+        NotifyInitializedContent(viewType);
     }
 
     private void NotifyInitializedContent(Type viewType)
     {
-        if (_contentFrame?.Content is not Control content || content.GetType() != viewType)
+        if (_activeView is not Control content || content.GetType() != viewType)
             return;
 
         if (content.DataContext is ViewModelBase { IsInitialized: true })

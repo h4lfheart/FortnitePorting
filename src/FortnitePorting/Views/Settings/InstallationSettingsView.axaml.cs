@@ -26,12 +26,6 @@ public partial class InstallationSettingsView : ViewBase<InstallationSettingsVie
     private void OnItemSelected(object? sender, SidebarItemSelectedArgs e)
     {
         if (e.Tag is not InstallationProfile) return;
-        if (!AppSettings.Application.UseTabTransitions) return;
-
-        _cts.Cancel();
-        _cts = new CancellationTokenSource();
-
-        TaskService.RunDispatcher(async () => await _transition.Start(null, ProfileContent, true, _cts.Token));
     }
 
     private async void OnAddProfilePressed(object? sender, EventArgs e)

@@ -23,6 +23,6 @@
                 <sidebar:SidebarItemButton Text="Folder" Icon="Folder" Tag="{x:Static fpExport:EExportLocation.AssetsFolder}"/>
             </sidebar:Sidebar.Items>
         </sidebar:Sidebar>
-        <ui:Frame Grid.Column="1" x:Name="ContentFrame"/>
+        <Grid Grid.Column="1" x:Name="ContentHost"/>
     </Grid>
 </UserControl>

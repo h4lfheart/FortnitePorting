@@ -11,7 +11,7 @@ public partial class SetupView : ViewBase<SetupViewModel>
         InitializeComponent();
         DataContext = ViewModel;
 
-        Navigation.Setup.Initialize(ContentFrame);
+        Navigation.Setup.Initialize(ContentHost);
         Navigation.Setup.OpenInitial<WelcomeSetupView>();
     }
 }
