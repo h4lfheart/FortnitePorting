@@ -5,34 +5,13 @@
              xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:scrollingCards="clr-namespace:FortnitePorting.Controls.ScrollingCards"
              d:DesignHeight="770" d:DesignWidth="1160"
              x:Class="FortnitePorting.Views.SetupView"
              x:DataType="viewModels:SetupViewModel">
     <Grid RowDefinitions="35, *" >
-        <Border Grid.Row="0" Grid.RowSpan="2" IsHitTestVisible="False" CornerRadius="0" Background="#000000" Opacity="0.5"/>
-        
-        <Grid Grid.Row="0" Grid.RowSpan="2" IsHitTestVisible="False"
-              Opacity="0.25" 
-              Effect="blur(3)"
-              ClipToBounds="False">
-            <controls:ScrollingCardGrid 
-                ImagePaths="{Binding ImagePaths}" 
-                CardGap="16"
-                Margin="-50"/>
-        </Grid>
-         
-        <Border Grid.Row="0" Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.75">
-            <Border.Background>
-                <RadialGradientBrush Center="50%, 50%">
-                    <GradientStops>
-                        <GradientStop Offset="0" Color="#00000000"/>
-                        <GradientStop Offset="0.5" Color="#00000000"/>
-                        <GradientStop Offset="1" Color="#FF000000"/>
-                    </GradientStops>
-                </RadialGradientBrush>
-            </Border.Background>
-        </Border>
-        
+        <scrollingCards:ScrollingBackground Grid.Row="0" Grid.RowSpan="2" Items="{Binding Items}" IsInteractive="False" />
+
         <Grid Grid.Row="1" x:Name="ContentHost" Margin="{ext:Space 1}"/>
     </Grid>
 </UserControl>

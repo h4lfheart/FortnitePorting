@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:scrollingCards="clr-namespace:FortnitePorting.Controls.ScrollingCards"
+             x:Class="FortnitePorting.Controls.ScrollingCards.ScrollingBackground"
+             x:DataType="scrollingCards:ScrollingBackground">
+    <Grid>
+        <Border Background="#171126" />
+
+        <Grid ClipToBounds="False">
+            <scrollingCards:ScrollingCardGrid Items="{Binding Items, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingBackground}}"
+                                        CardCommand="{Binding CardCommand, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingBackground}}"
+                                        IsInteractive="{Binding IsInteractive, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingBackground}}"
+                                        CardGap="{Binding CardGap, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingBackground}}"
+                                        ImageOpacity="{Binding ImageOpacity, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingBackground}}"
+                                        Margin="{ext:Space -12}" />
+        </Grid>
+
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <RadialGradientBrush Center="50%, 50%">
+                    <GradientStop Offset="0" Color="#00000000" />
+                    <GradientStop Offset="0.35" Color="#1F060507" />
+                    <GradientStop Offset="0.6" Color="#59060507" />
+                    <GradientStop Offset="0.8" Color="#8C060507" />
+                    <GradientStop Offset="1" Color="#BF060507" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+    </Grid>
+</UserControl>

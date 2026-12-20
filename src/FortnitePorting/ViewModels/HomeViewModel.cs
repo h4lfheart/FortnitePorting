@@ -3,13 +3,11 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using FluentAvalonia.UI.Controls;
+using FortnitePorting.Controls;
+using FortnitePorting.Controls.ScrollingCards;
 using FortnitePorting.Framework;
-using FortnitePorting.Models.API.Responses;
 using FortnitePorting.Models.Information;
 using FortnitePorting.Services;
-using FortnitePorting.Shared.Extensions;
-using FortnitePorting.Windows;
 
 namespace FortnitePorting.ViewModels;
 
@@ -27,20 +25,24 @@ public partial class HomeViewModel(
     private readonly InfoService _info = info;
     private readonly AppService _app = app;
 
-    [ObservableProperty] private ObservableCollection<NewsEntry> _news = [];
-    [ObservableProperty] private ObservableCollection<FeaturedArtEntry> _featuredArt = [];
+    [ObservableProperty] private ObservableCollection<ScrollingCardItem> _items = [];
 
     public override async Task Initialize()
     {
         TaskService.Run(async () =>
         {
-            var newsResponse = await _api.FortnitePorting.News();
-            News = [..newsResponse.Entries.OrderByDescending(entry => entry.Date)];
-
             var featuredArtResponse = await _api.FortnitePorting.FeaturedArt();
-            var featured = featuredArtResponse.Entries.ToList();
-            featured.Shuffle();
-            FeaturedArt = [..featured];
+
+            Items =
+            [
+                ..featuredArtResponse.Entries
+                    .Where(entry => !string.IsNullOrWhiteSpace(entry.Image))
+                    .Select(entry => new ScrollingCardItem(
+                        entry.Image,
+                        entry.Title,
+                        entry.Artist,
+                        entry.Social))
+            ];
 
             await _UEParse.LoadCoreSessionAsync();
         });
@@ -63,7 +65,7 @@ public partial class HomeViewModel(
                     Text = "Don't Ask Again",
                     Action = () => _settings.Application.DontAskAboutKofi = true
                 },
-                
+
                 new DialogButton
                 {
                     Text = "Remind Me Later"
@@ -72,14 +74,9 @@ public partial class HomeViewModel(
         }
     }
 
-    public void OpenNews(NewsEntry news)
+    public void OpenFeaturedArt(ScrollingCardItem item)
     {
-        ChangelogWindow.Preview(news.Description);
-    }
-
-    public void OpenFeaturedArt(FeaturedArtEntry featured)
-    {
-        _app.Launch(featured.Social);
+        if (!string.IsNullOrWhiteSpace(item.SocialUrl)) _app.Launch(item.SocialUrl);
     }
 
     public void LaunchDiscord() => _app.Launch(Globals.DISCORD_URL);

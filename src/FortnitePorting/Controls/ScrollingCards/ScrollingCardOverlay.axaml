@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:scrollingCards="clr-namespace:FortnitePorting.Controls.ScrollingCards"
+             x:Class="FortnitePorting.Controls.ScrollingCards.ScrollingCardOverlay"
+             x:DataType="scrollingCards:ScrollingCardOverlay">
+    <Border CornerRadius="12" ClipToBounds="True">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0%, 0%" EndPoint="0%, 100%">
+                <GradientStop Offset="0" Color="#00000000" />
+                <GradientStop Offset="0.55" Color="#00000000" />
+                <GradientStop Offset="1" Color="#E6080410" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <StackPanel VerticalAlignment="Bottom" Spacing="4" Margin="{ext:Space 2, 2, 2, 1}">
+            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingCardOverlay}}"
+                       Classes="BodyStrongTextBlockStyle"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Artist, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingCardOverlay}}"
+                       Classes="BodyTextBlockStyle TextFillColorSecondaryBrush"
+                       TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding Artist, RelativeSource={RelativeSource AncestorType=scrollingCards:ScrollingCardOverlay}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Border>
+</UserControl>
