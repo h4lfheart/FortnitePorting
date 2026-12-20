@@ -401,17 +401,11 @@ public partial class FileBrowserContext : ObservableObject
         LoadFileItems(parentFolder);
 
         var fileItem = FileViewCollection.FirstOrDefault(x => x.Name == fileName);
-        SelectedFileViewItems.Clear();
-        if (fileItem is null) return;
-
-        SelectedFileViewItems.Add(fileItem);
         TaskService.RunDispatcher(() =>
         {
-            if (SelectedFileViewItems.Count == 1 && SelectedFileViewItems[0] == fileItem)
-                return;
-
             SelectedFileViewItems.Clear();
-            SelectedFileViewItems.Add(fileItem);
+            if (fileItem is not null)
+                SelectedFileViewItems.Add(fileItem);
         }, DispatcherPriority.Loaded);
     }
 
