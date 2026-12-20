@@ -567,6 +567,12 @@ public partial class AssetLoaderService : ObservableObject, IService, IResettabl
         return Categories.SelectMany(cat => cat.Loaders).FirstOrDefault(loader => loader.Type == type) 
                ?? throw new ArgumentOutOfRangeException(nameof(type), $"Asset type {type.Description} does not have an implemented loader.");
     }
+
+    public bool TryGet(EExportType type, out AssetLoader? loader)
+    {
+        loader = Categories.SelectMany(cat => cat.Loaders).FirstOrDefault(x => x.Type == type);
+        return loader is not null;
+    }
     
     public void Set(EExportType type)
     {
