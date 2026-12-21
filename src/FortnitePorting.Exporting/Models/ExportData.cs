@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
 using FortnitePorting.Exporting.Models;
 using FortnitePorting.Exporting.Providers;
@@ -27,6 +28,7 @@ public class ExportDataMeta : IDisposable
     private readonly CancellationTokenSource _cancellationSource = new();
 
     [JsonIgnore] public CancellationToken CancellationToken => _cancellationSource.Token;
+    [JsonIgnore] public ConcurrentDictionary<string, byte> ExportedFiles { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public event ExportProgressUpdate UpdateProgress;
 
