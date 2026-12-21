@@ -169,7 +169,8 @@ public class ExportToolSource(
                     type = x.Asset.CreationData.ExportType.ToString()
                 }),
                 location = location.ToString(),
-                assetsRoot = metaData.AssetsRoot
+                assetsRoot = metaData.AssetsRoot,
+                exportedFiles = metaData.ExportedFiles.Keys.OrderBy(x => x)
             });
         }
         catch (Exception e)
@@ -232,7 +233,8 @@ public class ExportToolSource(
                     name = x.Asset.Name
                 }),
                 location = location.ToString(),
-                assetsRoot = metaData.AssetsRoot
+                assetsRoot = metaData.AssetsRoot,
+                exportedFiles = metaData.ExportedFiles.Keys.OrderBy(x => x)
             });
         }
         catch (Exception e)

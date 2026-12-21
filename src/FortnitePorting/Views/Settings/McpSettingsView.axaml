@@ -14,7 +14,7 @@
         <StackPanel VerticalAlignment="Top" Margin="{ext:Space 1}" Spacing="{ext:Space 0, 0, 0, 1}">
 
             <controls:SettingsItem Title="Enable"
-                                   Description="Creates a localhost server that exposes Fortnite Porting tools to MCP clients.">
+                                   Description="Expose Fortnite Porting tools to MCP clients.">
                 <controls:SettingsItem.Footer>
                     <ToggleSwitch IsChecked="{Binding IsEnabled}"/>
                 </controls:SettingsItem.Footer>
@@ -34,10 +34,18 @@
                                    Description="Connect MCP clients to this URL while the server is running.">
                 <controls:SettingsItem.Footer>
                     <TextBlock Text="{Binding EndpointText}"
-                               Classes="TextFillColorSecondaryBrush"
                                VerticalAlignment="Center"
                                Cursor="Hand"
-                               PointerPressed="OnEndpointTextPressed"/>
+                               PointerPressed="OnEndpointTextPressed">
+                        <TextBlock.Styles>
+                            <Style Selector="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </Style>
+                            <Style Selector="TextBlock:pointerover">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            </Style>
+                        </TextBlock.Styles>
+                    </TextBlock>
                 </controls:SettingsItem.Footer>
             </controls:SettingsItem>
         </StackPanel>

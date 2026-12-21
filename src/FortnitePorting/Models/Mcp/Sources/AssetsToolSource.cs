@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using CUE4Parse_Conversion.Textures;
+using CUE4Parse.UE4.Assets.Exports.Texture;
 using FortnitePorting.Models.Assets.Asset;
-using FortnitePorting.Models.Assets.Loading;
 using FortnitePorting.Services;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using Newtonsoft.Json;
+using SkiaSharp;
 
 namespace FortnitePorting.Models.Mcp.Sources;
 
@@ -68,6 +71,15 @@ public class AssetsToolSource(
             {
                 Name = "get_asset_styles",
                 Description = "Get available styles for an asset."
+            }
+        );
+
+        yield return McpServerTool.Create(
+            GetAssetIconAsync,
+            new McpServerToolCreateOptions
+            {
+                Name = "get_asset_icon",
+                Description = "Get an asset's icon as PNG."
             }
         );
     }
@@ -262,4 +274,62 @@ public class AssetsToolSource(
         });
     }
 
+    private async Task<CallToolResult> GetAssetIconAsync(EExportType type, string id)
+    {
+        if (ueParse.Provider is null)
+            return ErrorResult("CUE4Parse provider is not initialized yet. Check status and try again.");
+
+        if (!assetLoader.TryGet(type, out var loader))
+            return ErrorResult($"Asset type '{type}' does not have an implemented loader.");
+
+        if (!loader!.FinishedLoading)
+            return ErrorResult($"Asset category '{loader.Type}' is not loaded yet. Call load_asset_category first.");
+
+        var item = loader.Source.Items
+            .OfType<AssetItem>()
+            .FirstOrDefault(x => x.CreationData.ID.Equals(id, StringComparison.OrdinalIgnoreCase));
+
+        if (item is null)
+            return ErrorResult($"Asset '{id}' not found in '{loader.Type}'.");
+
+        var iconPath = item.CreationData.HighResIconPath
+                       ?? item.CreationData.LowResIconPath
+                       ?? item.CreationData.IconAssetPath;
+
+        if (string.IsNullOrWhiteSpace(iconPath))
+            return ErrorResult($"Asset '{id}' has no icon path.");
+
+        var asset = await ueParse.Provider.SafeLoadPackageObjectAsync(iconPath);
+        if (asset is not UTexture texture)
+            return ErrorResult($"Failed to load icon texture at '{iconPath}'.");
+
+        using var decoded = texture.Decode()?.ToSkBitmap();
+        if (decoded is null)
+            return ErrorResult($"Failed to decode icon texture '{texture.Name}'.");
+
+        using var image = SKImage.FromBitmap(decoded);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        if (data is null)
+            return ErrorResult($"Failed to encode icon texture '{texture.Name}' as PNG.");
+
+        var metadata = JsonConvert.SerializeObject(new
+        {
+            id = item.CreationData.ID,
+            displayName = item.CreationData.DisplayName,
+            type = item.CreationData.ExportType.ToString(),
+            iconPath,
+            width = decoded.Width,
+            height = decoded.Height,
+            format = texture.Format.ToString()
+        }, Formatting.Indented);
+
+        return new CallToolResult
+        {
+            Content =
+            [
+                new TextContentBlock { Text = metadata },
+                ImageContentBlock.FromBytes(data.ToArray(), "image/png")
+            ]
+        };
+    }
 }

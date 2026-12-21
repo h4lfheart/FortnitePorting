@@ -107,7 +107,11 @@ public partial class ExportContext
             _ => !File.Exists(path)
         };
 
-        if (!shouldExport) return returnValue;
+        if (!shouldExport)
+        {
+            Meta.ExportedFiles.TryAdd(path, 0);
+            return returnValue;
+        }
 
         var exportTask = new Task(() =>
         {
@@ -115,6 +119,7 @@ public partial class ExportContext
             {
                 Log.Information("Exporting {ExportType}: {Path}", asset.ExportType, path);
                 Export(asset, path);
+                Meta.ExportedFiles.TryAdd(path, 0);
             }
             catch (IOException e)
             {
@@ -300,7 +305,7 @@ public partial class ExportContext
         _ => "ueanim"
     };
 
-    private static void WriteExportFiles(string basePath, IReadOnlyList<ExportFile> files)
+    private void WriteExportFiles(string basePath, IReadOnlyList<ExportFile> files)
     {
         foreach (var file in files)
         {
@@ -309,6 +314,7 @@ public partial class ExportContext
             if (!string.IsNullOrEmpty(destDir))
                 Directory.CreateDirectory(destDir);
             File.WriteAllBytes(dest, file.Data);
+            Meta.ExportedFiles.TryAdd(dest, 0);
         }
     }
 
@@ -345,6 +351,12 @@ public partial class ExportContext
 
             ExportTasks.Add(exportTask);
             exportTask.Start();
+        }
+        else
+        {
+            Meta.ExportedFiles.TryAdd(path, 0);
+            if (nanitePath is not null)
+                Meta.ExportedFiles.TryAdd(nanitePath, 0);
         }
 
         return PluginObjectPath(asset, embeddedAsset, hasNaniteFile);
