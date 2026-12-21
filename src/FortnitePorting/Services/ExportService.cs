@@ -71,7 +71,7 @@ public class ExportService(
 
     public async Task<bool> Export(Func<ExportSession, IEnumerable<BaseExport>> exportFunction, ExportDataMeta metaData)
     {
-        if (metaData.ExportLocation is EExportLocation.CustomFolder && await app.BrowseFolderDialog() is { } path)
+        if (metaData.ExportLocation is EExportLocation.CustomFolder && string.IsNullOrEmpty(metaData.CustomPath) && await app.BrowseFolderDialog() is { } path)
         {
             metaData.CustomPath = path;
         }

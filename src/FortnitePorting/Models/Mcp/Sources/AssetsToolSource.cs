@@ -36,6 +36,24 @@ public class AssetsToolSource(
         );
 
         yield return McpServerTool.Create(
+            PauseAssetCategory,
+            new McpServerToolCreateOptions
+            {
+                Name = "pause_asset_category",
+                Description = "Pause loading an asset category."
+            }
+        );
+
+        yield return McpServerTool.Create(
+            UnpauseAssetCategory,
+            new McpServerToolCreateOptions
+            {
+                Name = "unpause_asset_category",
+                Description = "Unpause loading an asset category."
+            }
+        );
+
+        yield return McpServerTool.Create(
             SearchAssets,
             new McpServerToolCreateOptions
             {
@@ -81,7 +99,8 @@ public class AssetsToolSource(
         if (!assetLoader.TryGet(type, out var loader))
             return ErrorResult($"Asset type '{type}' does not have an implemented loader.");
 
-        await loader!.Load();
+        loader!.Unpause();
+        await loader.Load();
 
         return JsonResult(new
         {
@@ -89,7 +108,38 @@ public class AssetsToolSource(
             finishedLoading = loader.FinishedLoading,
             loadedAssets = loader.LoadedAssets,
             totalAssets = loader.TotalAssets,
+            isPaused = loader.IsPaused,
             count = loader.Source.Count
+        });
+    }
+
+    private CallToolResult PauseAssetCategory(EExportType type)
+    {
+        if (!assetLoader.TryGet(type, out var loader))
+            return ErrorResult($"Asset type '{type}' does not have an implemented loader.");
+
+        loader!.Pause();
+        return JsonResult(new
+        {
+            type = loader.Type.ToString(),
+            isPaused = loader.IsPaused,
+            loadedAssets = loader.LoadedAssets,
+            totalAssets = loader.TotalAssets
+        });
+    }
+
+    private CallToolResult UnpauseAssetCategory(EExportType type)
+    {
+        if (!assetLoader.TryGet(type, out var loader))
+            return ErrorResult($"Asset type '{type}' does not have an implemented loader.");
+
+        loader!.Unpause();
+        return JsonResult(new
+        {
+            type = loader.Type.ToString(),
+            isPaused = loader.IsPaused,
+            loadedAssets = loader.LoadedAssets,
+            totalAssets = loader.TotalAssets
         });
     }
 
