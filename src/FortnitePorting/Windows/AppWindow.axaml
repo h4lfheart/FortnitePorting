@@ -41,37 +41,42 @@
                         <controls:AppHeader />
                     </sidebar:Sidebar.Header>
                     <sidebar:Sidebar.Items>
-                        <sidebar:SidebarItemText Text="General" />
-                        <sidebar:SidebarItemButton Text="Home" Icon="Home" Tag="{x:Type views:HomeView}" />
-                        <sidebar:SidebarItemButton Text="Help" Icon="Help" IsSelectable="False"
-                                                   ItemPressed="OnHelpPressed" />
+                        <sidebar:SidebarItemGroup Title="General" IsCollapsible="False">
+                            <sidebar:SidebarItemGroup.Items>
+                                <sidebar:SidebarItemButton Text="Home" Icon="Home" Tag="{x:Type views:HomeView}" />
+                                <sidebar:SidebarItemButton Text="Help" Icon="Help" IsSelectable="False"
+                                                           ItemPressed="OnHelpPressed" />
+                            </sidebar:SidebarItemGroup.Items>
+                        </sidebar:SidebarItemGroup>
 
                         <sidebar:SidebarItemSeparator />
 
-                        <sidebar:SidebarItemContent>
-                            <Grid ColumnDefinitions="* 8 Auto">
-                                
-                                <sidebar:SidebarItemText Grid.Column="0" Text="Library" />
-                                
-                                <loading:ButtonPulseLoading Grid.Column="2" Width="64" Margin="{ext:Space -2, 0}" Opacity="0.5"
+                        <sidebar:SidebarItemGroup Title="Library" IsCollapsible="False">
+                            <sidebar:SidebarItemGroup.HeaderContent>
+                                <loading:ButtonPulseLoading Width="64" Margin="{ext:Space -2, 0}" Opacity="0.5"
                                                             IsVisible="{Binding !UEParse.FinishedLoading}"/>
-                            </Grid>
-                        </sidebar:SidebarItemContent>
-                        <sidebar:SidebarItemButton Text="Assets" Icon="File" Tag="{x:Type views:AssetsView}"
-                                                   IsEnabled="{Binding UEParse.FinishedLoading}" />
-                        <sidebar:SidebarItemButton Text="Files" Icon="Folder" Tag="{x:Type views:FilesView}"
-                                                   IsEnabled="{Binding UEParse.FinishedLoading}" />
-                        <sidebar:SidebarItemButton Text="Maps" Icon="Map" Tag="{x:Type views:MapView}"
-                                                   IsEnabled="{Binding UEParse.FinishedLoading}" />
-                        <sidebar:SidebarItemButton Text="Music" Icon="Music" Tag="{x:Type views:MusicView}"
-                                                   IsEnabled="{Binding UEParse.FinishedLoading}" />
+                            </sidebar:SidebarItemGroup.HeaderContent>
+                            <sidebar:SidebarItemGroup.Items>
+                                <sidebar:SidebarItemButton Text="Assets" Icon="File" Tag="{x:Type views:AssetsView}"
+                                                           IsEnabled="{Binding UEParse.FinishedLoading}" />
+                                <sidebar:SidebarItemButton Text="Files" Icon="Folder" Tag="{x:Type views:FilesView}"
+                                                           IsEnabled="{Binding UEParse.FinishedLoading}" />
+                                <sidebar:SidebarItemButton Text="Maps" Icon="Map" Tag="{x:Type views:MapView}"
+                                                           IsEnabled="{Binding UEParse.FinishedLoading}" />
+                                <sidebar:SidebarItemButton Text="Music" Icon="Music" Tag="{x:Type views:MusicView}"
+                                                           IsEnabled="{Binding UEParse.FinishedLoading}" />
+                            </sidebar:SidebarItemGroup.Items>
+                        </sidebar:SidebarItemGroup>
 
                         <sidebar:SidebarItemSeparator />
 
-                        <sidebar:SidebarItemText Text="Export" />
-                        <sidebar:SidebarItemButton Text="Plugins" Icon="Plug" Tag="{x:Type views:PluginView}" />
-                        <sidebar:SidebarItemButton Text="Config" Icon="FileCog"
-                                                   Tag="{x:Type views:ExportSettingsView}" />
+                        <sidebar:SidebarItemGroup Title="Export" IsCollapsible="False">
+                            <sidebar:SidebarItemGroup.Items>
+                                <sidebar:SidebarItemButton Text="Plugins" Icon="Plug" Tag="{x:Type views:PluginView}" />
+                                <sidebar:SidebarItemButton Text="Config" Icon="FileCog"
+                                                           Tag="{x:Type views:ExportSettingsView}" />
+                            </sidebar:SidebarItemGroup.Items>
+                        </sidebar:SidebarItemGroup>
 
                         <sidebar:SidebarItemSeparator IsVisible="{ext:FeatureFlag 'online_enable', Default=True}" />
 

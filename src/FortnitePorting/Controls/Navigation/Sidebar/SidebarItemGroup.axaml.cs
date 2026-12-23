@@ -12,6 +12,7 @@ public partial class SidebarItemGroup : UserControl, ISidebarItem
     [AvaDirectProperty] private string _title = string.Empty;
     [AvaDirectProperty] private bool _isExpanded = true;
     [AvaDirectProperty] private bool _isCollapsible = true;
+    [AvaDirectProperty] private Control? _headerContent;
     [AvaDirectProperty] private MaterialIconKind _chevronIcon = MaterialIconKind.ChevronDown;
 
     public ObservableCollection<ISidebarItem> Items { get; } = [];
