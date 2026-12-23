@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:wrapped="clr-namespace:FortnitePorting.Models.Wrapped"
+             xmlns:wrappedViewModels="clr-namespace:FortnitePorting.ViewModels.Wrapped"
+             x:Class="FortnitePorting.Controls.Wrapped.WrappedActivitySlide"
+             x:DataType="wrappedViewModels:WrappedActivityViewModel">
+    <StackPanel HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                Spacing="{ext:Space 3}">
+        <StackPanel HorizontalAlignment="Center" Spacing="{ext:Space 0.75}">
+            <TextBlock HorizontalAlignment="Center"
+                       Text="Activity"
+                       FontFamily="{StaticResource SFDisplaySemibold}"
+                       Classes="TitleLargeTextBlockStyle" />
+            <StackPanel Orientation="Horizontal"
+                        Spacing="{ext:Space 3}"
+                        HorizontalAlignment="Center">
+                <TextBlock Classes="BodyTextBlockStyle TextFillColorSecondaryBrush">
+                    <Run Text="Busiest Month:" />
+                    <Run Text="{Binding BusiestMonthName}" Foreground="{DynamicResource TextFillPrimaryBrush}" />
+                </TextBlock>
+                <TextBlock Classes="BodyTextBlockStyle TextFillColorSecondaryBrush">
+                    <Run Text="Peak Hour:" />
+                    <Run Text="{Binding PeakHourText}" Foreground="{DynamicResource TextFillPrimaryBrush}" />
+                </TextBlock>
+                <TextBlock Classes="BodyTextBlockStyle TextFillColorSecondaryBrush">
+                    <Run Text="Favorite Day:" />
+                    <Run Text="{Binding Wrapped.Response.Time.PeakDayOfWeek, FallbackValue='-'}" Foreground="{DynamicResource TextFillPrimaryBrush}" />
+                </TextBlock>
+            </StackPanel>
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding MonthlyBars}" Height="196">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="12" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="wrapped:WrappedMonthBar">
+                    <Grid RowDefinitions="*,Auto"
+                          Margin="{ext:Space 0.5, 0}"
+                          ToolTip.Tip="{Binding AssetsExported, StringFormat='{}{0:N0} Assets Exported'}">
+                        <Border Grid.Row="0"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch"
+                                Height="{Binding BarHeight}"
+                                CornerRadius="8 8 4 4"
+                                Classes.Busiest="{Binding IsBusiest}">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Height" Duration="0:0:0.35" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <Border.Styles>
+                                <Style Selector="Border">
+                                    <Setter Property="Background" Value="{DynamicResource FPLayer2}" />
+                                </Style>
+                                <Style Selector="Border.Busiest">
+                                    <Setter Property="Background" Value="#953bf8" />
+                                </Style>
+                            </Border.Styles>
+                        </Border>
+
+                        <TextBlock Grid.Row="1"
+                                   Margin="{ext:Space 0, 1, 0, 0}"
+                                   HorizontalAlignment="Center"
+                                   Text="{Binding Label}"
+                                   Classes="CaptionTextBlockStyle TextFillColorTertiaryBrush" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

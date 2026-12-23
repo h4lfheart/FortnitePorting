@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:wrapped="clr-namespace:FortnitePorting.Models.Wrapped"
+             xmlns:wrappedViewModels="clr-namespace:FortnitePorting.ViewModels.Wrapped"
+             x:Class="FortnitePorting.Controls.Wrapped.WrappedTopExportsSlide"
+             x:DataType="wrappedViewModels:WrappedTopExportsViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="TopAssetRowTemplate" DataType="wrapped:WrappedTopAssetItem">
+            <controls:ContentCard Padding="{ext:Space 1.5, 1}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Width="38"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Text="{Binding Rank}"
+                               Tag="{Binding Rank}"
+                               FontFamily="{StaticResource SFDisplayBold}"
+                               FontSize="26">
+                        <TextBlock.Styles>
+                            <Style Selector="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </Style>
+                            <Style Selector="TextBlock[Tag=1]">
+                                <Setter Property="Foreground" Value="#FFD700" />
+                                <Setter Property="Effect">
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.4" Color="#FFD700" OffsetX="0" OffsetY="0" />
+                                </Setter>
+                            </Style>
+                            <Style Selector="TextBlock[Tag=2]">
+                                <Setter Property="Foreground" Value="#C0C0C0" />
+                                <Setter Property="Effect">
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.35" Color="#C0C0C0" OffsetX="0" OffsetY="0" />
+                                </Setter>
+                            </Style>
+                            <Style Selector="TextBlock[Tag=3]">
+                                <Setter Property="Foreground" Value="#CD7F32" />
+                                <Setter Property="Effect">
+                                    <DropShadowEffect BlurRadius="12" Opacity="0.35" Color="#CD7F32" OffsetX="0" OffsetY="0" />
+                                </Setter>
+                            </Style>
+                        </TextBlock.Styles>
+                    </TextBlock>
+                    <Border Grid.Column="1" Width="40" Height="40" Margin="{ext:Space 1.5, 0, 0, 0}" CornerRadius="8" ClipToBounds="True">
+                        <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    </Border>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="{ext:Space 1.5, 0, 0, 0}">
+                        <TextBlock Text="{Binding DisplayName}" Classes="BodyStrongTextBlockStyle" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Id}" Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding ExportCount, StringFormat='{}{0:N0}×'}"
+                               Classes="BodyStrongTextBlockStyle TextFillColorSecondaryBrush" />
+                </Grid>
+            </controls:ContentCard>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                Spacing="{ext:Space 2.5}">
+        <TextBlock HorizontalAlignment="Center"
+                   Text="Top Exports"
+                   FontFamily="{StaticResource SFDisplaySemibold}"
+                   Classes="TitleLargeTextBlockStyle" />
+
+        <Grid ColumnDefinitions="*,*">
+            <ItemsControl Grid.Column="0"
+                          ItemsSource="{Binding TopAssetsLeft}"
+                          ItemTemplate="{StaticResource TopAssetRowTemplate}"
+                          Margin="{ext:Space 0, 0, 0.5, 0}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{ext:Space 1}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <ItemsControl Grid.Column="1"
+                          ItemsSource="{Binding TopAssetsRight}"
+                          ItemTemplate="{StaticResource TopAssetRowTemplate}"
+                          Margin="{ext:Space 0.5, 0, 0, 0}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{ext:Space 1}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Grid>
+    </StackPanel>
+</UserControl>

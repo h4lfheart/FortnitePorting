@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:wrappedViewModels="clr-namespace:FortnitePorting.ViewModels.Wrapped"
+             x:Class="FortnitePorting.Controls.Wrapped.WrappedIntroSlide"
+             x:DataType="wrappedViewModels:WrappedIntroViewModel">
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="{ext:Space 2.5}">
+        <StackPanel Spacing="{ext:Space 0.5}" HorizontalAlignment="Center">
+            <TextBlock HorizontalAlignment="Center"
+                       FontFamily="{StaticResource SFDisplaySemibold}"
+                       Classes="TitleLargeTextBlockStyle">
+                <Run Text="Fortnite" Foreground="{DynamicResource FPTitleTextBrush}" />
+                <Run Text="Porting" Foreground="#953bf8" />
+            </TextBlock>
+            <TextBlock HorizontalAlignment="Center"
+                       Text="{Binding Wrapped.Response.Year, StringFormat='{}Wrapped {0}'}"
+                       FontFamily="{StaticResource SFDisplaySemibold}"
+                       FontSize="24"
+                       Classes="TextFillColorSecondaryBrush" />
+        </StackPanel>
+
+        <StackPanel Spacing="{ext:Space 1}" HorizontalAlignment="Center">
+            <Border Width="96" Height="96"
+                    CornerRadius="48"
+                    ClipToBounds="True"
+                    HorizontalAlignment="Center">
+                <Image RenderOptions.BitmapInterpolationMode="HighQuality"
+                       asyncImageLoader:ImageLoader.Source="{Binding SupaBase.UserInfo.AvatarUrl, FallbackValue='https://cdn.fortniteporting.app/images/avatar/default.png'}" />
+            </Border>
+
+            <StackPanel Spacing="{ext:Space 0.25}" HorizontalAlignment="Center">
+                <TextBlock HorizontalAlignment="Center"
+                           Text="{Binding SupaBase.UserInfo.DisplayName, FallbackValue='Anonymous'}"
+                           Classes="BodyStrongTextBlockStyle" />
+                <TextBlock HorizontalAlignment="Center"
+                           Text="{Binding SupaBase.UserInfo.UserName, StringFormat='@{0}', FallbackValue='@anonymous'}"
+                           Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush" />
+            </StackPanel>
+        </StackPanel>
+
+        <Button HorizontalAlignment="Center"
+                Padding="{ext:Space 3, 1}"
+                Content="{controls:IconText 'See Your Year', ArrowRight}"
+                Command="{Binding NextSlideCommand}" />
+    </StackPanel>
+</UserControl>

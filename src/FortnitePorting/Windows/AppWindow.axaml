@@ -82,6 +82,15 @@
                         <sidebar:SidebarItemButton Text="Leaderboard" Icon="Trophy"
                                                    Tag="{x:Type views:LeaderboardView}"
                                                    IsEnabled="{Binding SupaBase.IsLoggedIn}"/>
+                        <sidebar:SidebarItemButton Text="Wrapped" Icon="Sparkles"
+                                                   Tag="{x:Type views:WrappedView}">
+                            <sidebar:SidebarItemButton.IsEnabled>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="SupaBase.IsLoggedIn" />
+                                    <Binding Path="UEParse.FinishedLoading" />
+                                </MultiBinding>
+                            </sidebar:SidebarItemButton.IsEnabled>
+                        </sidebar:SidebarItemButton>
 
                     </sidebar:Sidebar.Items>
 

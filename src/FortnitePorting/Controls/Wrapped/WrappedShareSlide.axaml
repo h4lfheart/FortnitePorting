@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:wrappedViewModels="clr-namespace:FortnitePorting.ViewModels.Wrapped"
+             x:Class="FortnitePorting.Controls.Wrapped.WrappedShareSlide"
+             x:DataType="wrappedViewModels:WrappedShareViewModel">
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="{ext:Space 2}">
+        <TextBlock HorizontalAlignment="Center"
+                   Text="Share Your Recap"
+                   FontFamily="{StaticResource SFDisplaySemibold}"
+                   Classes="TitleTextBlockStyle" />
+
+        <Border CornerRadius="20"
+                ClipToBounds="True"
+                BoxShadow="{DynamicResource FPCardShadow}"
+                MaxHeight="560"
+                HorizontalAlignment="Center">
+            <Panel>
+                <Image Source="{Binding RecapCardBitmap}"
+                       Stretch="Uniform"
+                       MaxHeight="560"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <ui:ProgressRing Width="32" Height="32"
+                                 IsIndeterminate="True"
+                                 IsVisible="{Binding IsRenderingCard}" />
+            </Panel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="{ext:Space 1.5}" HorizontalAlignment="Center">
+            <Button Content="{controls:IconText 'Copy Image', ContentCopy}"
+                    Command="{Binding CopyRecapCardCommand}" />
+            <Button Content="{controls:IconText 'Save Image', Download}"
+                    Command="{Binding SaveRecapCardCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

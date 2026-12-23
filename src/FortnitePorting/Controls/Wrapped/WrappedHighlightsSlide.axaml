@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:material="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:wrapped="clr-namespace:FortnitePorting.Models.Wrapped"
+             xmlns:wrappedViewModels="clr-namespace:FortnitePorting.ViewModels.Wrapped"
+             x:Class="FortnitePorting.Controls.Wrapped.WrappedHighlightsSlide"
+             x:DataType="wrappedViewModels:WrappedHighlightsViewModel">
+    <StackPanel HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                Spacing="{ext:Space 4}">
+        <StackPanel HorizontalAlignment="Center" Spacing="{ext:Space 0.5}">
+            <TextBlock HorizontalAlignment="Center"
+                       Text="Highlights"
+                       FontFamily="{StaticResource SFDisplaySemibold}"
+                       Classes="TitleLargeTextBlockStyle" />
+            <TextBlock HorizontalAlignment="Center"
+                       Classes="BodyTextBlockStyle TextFillColorSecondaryBrush">
+                <Run Text="{Binding FirstExportText}" />
+                <Run Text="-" />
+                <Run Text="{Binding LastExportText}" />
+            </TextBlock>
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Stats}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="wrapped:WrappedHighlightItem">
+                    <StackPanel HorizontalAlignment="Center" Spacing="{ext:Space 0.5}" Margin="{ext:Space 0, 0, 0, 3}">
+                        <material:MaterialIcon Kind="{Binding Icon}" Width="28" Height="28" HorizontalAlignment="Center">
+                            <material:MaterialIcon.Foreground>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="{Binding GradientStart}" Offset="0" />
+                                    <GradientStop Color="{Binding GradientEnd}" Offset="1" />
+                                </LinearGradientBrush>
+                            </material:MaterialIcon.Foreground>
+                        </material:MaterialIcon>
+                        <TextBlock HorizontalAlignment="Center"
+                                   Text="{Binding Value, StringFormat={}{0:N0}}"
+                                   FontFamily="{StaticResource SFDisplayBold}"
+                                   Classes="TitleLargeTextBlockStyle" />
+                        <TextBlock HorizontalAlignment="Center"
+                                   Text="{Binding Label}"
+                                   Classes="BodyTextBlockStyle TextFillColorSecondaryBrush" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

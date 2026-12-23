@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
+             xmlns:material="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:wrappedControls="clr-namespace:FortnitePorting.Controls.Wrapped"
+             xmlns:viewModels="clr-namespace:FortnitePorting.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+             Focusable="True"
+             KeyDown="OnKeyDown"
+             x:Class="FortnitePorting.Views.WrappedView"
+             x:DataType="viewModels:WrappedViewModel">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="{ext:Space 4, 2}" IsVisible="{Binding IsReady}">
+            <Button Grid.Column="0"
+                    Classes="GhostButton"
+                    VerticalAlignment="Center"
+                    Width="44" Height="44"
+                    CornerRadius="22"
+                    IsEnabled="{Binding CanGoBack}"
+                    Content="{material:MaterialIconExt ChevronLeft, Size=28}"
+                    Command="{Binding PreviousSlideCommand}" />
+
+            <Carousel Grid.Column="1"
+                      SelectedIndex="{Binding CurrentSlide}"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      MaxWidth="860"
+                      Margin="{ext:Space 3, 0}">
+                <Carousel.PageTransition>
+                    <CrossFade Duration="0:0:0.24" />
+                </Carousel.PageTransition>
+
+                <wrappedControls:WrappedIntroSlide />
+                <wrappedControls:WrappedHighlightsSlide />
+                <wrappedControls:WrappedActivitySlide />
+                <wrappedControls:WrappedTopExportsSlide />
+                <wrappedControls:WrappedShareSlide />
+            </Carousel>
+
+            <Button Grid.Column="2"
+                    Classes="GhostButton"
+                    VerticalAlignment="Center"
+                    Width="44" Height="44"
+                    CornerRadius="22"
+                    IsEnabled="{Binding CanGoNext}"
+                    Content="{material:MaterialIconExt ChevronRight, Size=28}"
+                    Command="{Binding NextSlideCommand}" />
+        </Grid>
+
+        <Grid Grid.Row="1"
+              Margin="{ext:Space 4, 0, 4, 2.5}"
+              IsVisible="{Binding IsReady}">
+            <TextBlock HorizontalAlignment="Center"
+                       Text="{Binding SlideCounterText}"
+                       Classes="CaptionTextBlockStyle TextFillColorTertiaryBrush" />
+        </Grid>
+
+        <StackPanel Grid.Row="0" Grid.RowSpan="2"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="{ext:Space 1}"
+                    IsVisible="{Binding IsNoData}">
+            <material:MaterialIcon Kind="Sparkles" Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillTertiaryBrush}" />
+            <TextBlock Text="No data found, please check back next year!" HorizontalAlignment="Center" Classes="BodyTextBlockStyle TextFillColorSecondaryBrush" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="0" Grid.RowSpan="2"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="{ext:Space 1}"
+                    IsVisible="{Binding IsLoading}">
+            <ui:ProgressRing Width="32" Height="32" IsIndeterminate="True" />
+            <TextBlock Text="Loading Wrapped..." Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush" />
+        </StackPanel>
+    </Grid>
+</UserControl>
