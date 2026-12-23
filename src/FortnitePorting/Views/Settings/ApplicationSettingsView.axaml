@@ -45,6 +45,12 @@
                     </StackPanel>
                 </controls:SettingsItem.Footer>
             </controls:SettingsItem>
+
+            <controls:SettingsItem Title="Auto-Update" Description="Automatically check for and install updates on startup.">
+                <controls:SettingsItem.Footer>
+                    <ToggleSwitch IsChecked="{Binding AutoUpdate}"/>
+                </controls:SettingsItem.Footer>
+            </controls:SettingsItem>
             
             <TextBlock Text="Display"
                        Classes="SettingsSectionHeaderStyle TextFillColorTertiaryBrush"

@@ -67,7 +67,7 @@ public class AppService(UpdateService updates) : IService
 
     private async Task StartAsync()
     {
-        var hasUpdate = !Globals.IsDevBuild && await TryCheckForUpdateAsync();
+        var hasUpdate = !Globals.IsDevBuild && AppSettings.Application.AutoUpdate && await TryCheckForUpdateAsync();
         await TaskService.RunDispatcherAsync(() =>
         {
             if (hasUpdate)

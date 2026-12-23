@@ -41,6 +41,8 @@ public partial class ApplicationSettingsViewModel : SettingsViewModelBase
     
     [ObservableProperty] private bool _useAssetsPath;
 
+    [ObservableProperty] private bool _autoUpdate = true;
+
     [ObservableProperty] private bool _showDeveloperSettings = false;
     
     [ObservableProperty] private HashSet<string> _favoriteAssets = [];
