@@ -73,10 +73,11 @@
                         <sidebar:SidebarItemButton Text="Config" Icon="FileCog"
                                                    Tag="{x:Type views:ExportSettingsView}" />
 
-                        <sidebar:SidebarItemSeparator />
+                        <sidebar:SidebarItemSeparator IsVisible="{ext:FeatureFlag 'online_enable', Default=True}" />
 
                         <sidebar:SidebarItemGroup Title="Online"
-                                                  IsCollapsible="False">
+                                                  IsCollapsible="False"
+                                                  IsVisible="{ext:FeatureFlag 'online_enable', Default=True}">
                             <sidebar:SidebarItemGroup.Items>
                                 <sidebar:SidebarItemButton Text="Chat" Icon="Message" Tag="{x:Type views:ChatView}"
                                                            IsEnabled="{Binding SupaBase.IsLoggedIn}"
@@ -85,7 +86,8 @@
                                                            Tag="{x:Type views:LeaderboardView}"
                                                            IsEnabled="{Binding SupaBase.IsLoggedIn}"/>
                                 <sidebar:SidebarItemButton Text="Wrapped" Icon="Sparkles"
-                                                           Tag="{x:Type views:WrappedView}">
+                                                           Tag="{x:Type views:WrappedView}"
+                                                           IsVisible="{ext:FeatureFlag 'wrapped_enable', Default=False}">
                                     <sidebar:SidebarItemButton.IsEnabled>
                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                                             <Binding Path="SupaBase.IsLoggedIn" />

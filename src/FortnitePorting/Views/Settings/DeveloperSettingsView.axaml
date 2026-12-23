@@ -27,6 +27,35 @@
                                   SpinButtonPlacementMode="Inline"/>
                 </controls:SettingsItem.Footer>
             </controls:SettingsItem>
+
+            <controls:SettingsItem Title="Feature Flags" Description="View and refresh active feature flags.">
+                <controls:SettingsItem.Footer>
+                    <Button Content="Refresh" Command="{Binding RefreshFeatureFlagsCommand}" />
+                </controls:SettingsItem.Footer>
+                <controls:SettingsItem.Content>
+                    <StackPanel Spacing="{ext:Space 0.5}">
+                        <TextBlock Text="No feature flags loaded."
+                                   IsVisible="{Binding !ActiveFeatureFlags.Count}"
+                                   Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush" />
+
+                        <ItemsControl ItemsSource="{Binding ActiveFeatureFlags}"
+                                      IsVisible="{Binding !!ActiveFeatureFlags.Count}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="* Auto" Margin="{ext:Space 0, 0.25}">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Key}"
+                                                   Classes="BodyTextBlockStyle" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Value}"
+                                                   Classes="BodyTextBlockStyle TextFillColorSecondaryBrush" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </controls:SettingsItem.Content>
+            </controls:SettingsItem>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

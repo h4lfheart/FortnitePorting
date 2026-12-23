@@ -193,6 +193,8 @@ public partial class SupabaseService : ObservableObject, IService
 
         await PostLogin();
 
+        await FeatureFlags.RefreshAsync();
+
         await Chat.Initialize();
     }
     
