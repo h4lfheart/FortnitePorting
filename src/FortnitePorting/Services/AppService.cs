@@ -249,6 +249,7 @@ public class AppService(UpdateService updates) : IService
 
         Mcp.Sync();
 
+        TaskService.Run(FeatureFlags.Initialize);
         TaskService.Run(AppWM.Initialize);
 
         if (AppSettings.Installation is { FinishedSetup: true, CurrentProfile: null })

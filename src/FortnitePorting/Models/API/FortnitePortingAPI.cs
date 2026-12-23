@@ -64,6 +64,8 @@ public class FortnitePortingAPI(RestClient client) : APIBase(client)
             objectPaths = objectPaths,
         }
     );
+
+    public async Task<FeatureFlagsResponse?> FeatureFlags() => await ExecuteAsync<FeatureFlagsResponse>("telemetry/flags");
     
     // Chat
     public async Task<ChatMessagesResponse?> GetMessages(DateTime? before = null, int limit = 20)

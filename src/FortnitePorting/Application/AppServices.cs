@@ -33,6 +33,7 @@ public static class AppServices
     public static DependencyService Dependencies => Services.GetRequiredService<DependencyService>();
     public static InfoService Info => Services.GetRequiredService<InfoService>();
     public static APIService Api => Services.GetRequiredService<APIService>();
+    public static FeatureFlagsService FeatureFlags => Services.GetRequiredService<FeatureFlagsService>();
     public static NavigationService Navigation => Services.GetRequiredService<NavigationService>();
     public static CUE4ParseService UEParse => Services.GetRequiredService<CUE4ParseService>();
     public static SupabaseService SupaBase => Services.GetRequiredService<SupabaseService>();
