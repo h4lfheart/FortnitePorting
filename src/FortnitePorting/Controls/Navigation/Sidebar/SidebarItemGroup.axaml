@@ -7,6 +7,7 @@
     <StackPanel Spacing="{ext:Space 1.5}" ClipToBounds="False">
         <Button Classes="EmptyButton" Padding="0"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                IsHitTestVisible="{Binding IsCollapsible, RelativeSource={RelativeSource AncestorType=sidebar:SidebarItemGroup}}"
                 Command="{Binding ToggleCommand, RelativeSource={RelativeSource AncestorType=sidebar:SidebarItemGroup}}">
             <Grid ColumnDefinitions="* Auto" Margin="{ext:Space 0, 0.5}">
                 <TextBlock Grid.Column="0"
@@ -18,6 +19,7 @@
                 
                 <material:MaterialIcon Grid.Column="1"
                                        Kind="{Binding ChevronIcon, RelativeSource={RelativeSource AncestorType=sidebar:SidebarItemGroup}}"
+                                       IsVisible="{Binding IsCollapsible, RelativeSource={RelativeSource AncestorType=sidebar:SidebarItemGroup}}"
                                        Width="16" Height="16"
                                        Foreground="{DynamicResource TextFillTertiaryBrush}" />
             </Grid>
