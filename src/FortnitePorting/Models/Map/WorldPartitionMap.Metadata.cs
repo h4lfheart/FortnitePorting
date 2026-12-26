@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Engine;
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Objects.Core.i18N;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
@@ -18,24 +20,53 @@ public partial class WorldPartitionMap
 
     private static Dictionary<string, MapUIRegistryEntry>? _registryEntries;
 
-    private async Task LoadProjectionAsync()
+    private async Task LoadMetadataAsync()
     {
         try
         {
+            UObject? mapUIData = null;
             var entries = await GetRegistryEntriesAsync();
             if (entries.TryGetValue(WorldName, out var entry))
             {
-                var mapUIData = await UEParse.Provider.SafeLoadPackageObjectAsync(entry.MapUIDataPath);
+                mapUIData = await UEParse.Provider.SafeLoadPackageObjectAsync(entry.MapUIDataPath);
                 if (mapUIData is not null)
                     _projection = await LoadProjectionFromUIDataAsync(mapUIData, entry.MapManagerPath);
             }
 
             _projection ??= await LoadProjectionFromCameraAsync();
+
+            if (mapUIData is not null && _projection is not null)
+                POIs = await LoadPOIsAsync(mapUIData, _projection);
         }
         catch (Exception e)
         {
-            Log.Warning(e, "Failed to load map projection for {WorldName}", WorldName);
+            Log.Warning(e, "Failed to load map metadata for {WorldName}", WorldName);
         }
+    }
+
+    private static async Task<IReadOnlyList<MapPOI>> LoadPOIsAsync(UObject mapUIData, MapProjection projection)
+    {
+        var markersPath = mapUIData.GetOrDefault<FSoftObjectPath>("FrontEndMapMarkers").AssetPathName.Text;
+        if (string.IsNullOrWhiteSpace(markersPath)) return [];
+
+        var markersTable = await UEParse.Provider.SafeLoadPackageObjectAsync<UDataTable>(markersPath.SubstringBeforeLast("."));
+        if (markersTable is null) return [];
+
+        var pois = new List<MapPOI>();
+        foreach (var (rowName, rowData) in markersTable.RowMap)
+        {
+            var tag = rowName.Text ?? string.Empty;
+            if (!tag.StartsWith("Athena.Location.POI.", StringComparison.OrdinalIgnoreCase)) continue;
+
+            var text = rowData.GetOrDefault<FText?>("Text")?.Text;
+            if (string.IsNullOrWhiteSpace(text)) continue;
+
+            var worldLocation = rowData.GetOrDefault<FVector>("WorldLocation");
+            var uv = projection.WorldToUV(worldLocation.X, worldLocation.Y);
+            pois.Add(new MapPOI(tag, text, uv));
+        }
+
+        return pois;
     }
 
     private static async Task<Dictionary<string, MapUIRegistryEntry>> GetRegistryEntriesAsync()

@@ -40,6 +40,8 @@ public partial class WorldPartitionMap : ObservableObject
     [ObservableProperty] private bool _isExporting;
     [ObservableProperty] private ObservableCollection<WorldPartitionGridMap> _selectedMaps = [];
     [ObservableProperty] private ObservableCollection<WorldPartitionGrid> _grids = [];
+    [ObservableProperty] private IReadOnlyList<MapPOI> _pOIs = [];
+    [ObservableProperty] private bool _showPOIs = true;
 
     public DirectoryInfo MapsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Maps"));
     private string ExportPath => Path.Combine(MapsFolder.FullName, WorldName);
@@ -63,6 +65,7 @@ public partial class WorldPartitionMap : ObservableObject
         _level = null;
         _allStreamingCells.Clear();
         _projection = null;
+        POIs = [];
         MapBitmap?.Dispose();
         MaskBitmap?.Dispose();
         MapBitmap = null;
@@ -78,11 +81,15 @@ public partial class WorldPartitionMap : ObservableObject
 
         foreach (var grid in Grids)
             grid.UpdateCanvasBounds(width, height);
+
+        foreach (var poi in POIs)
+            poi.UpdateCanvasPosition(width, height);
     }
 
     public async Task Load()
     {
         Grids = [];
+        POIs = [];
         _projection = null;
         _allStreamingCells.Clear();
 
@@ -104,7 +111,7 @@ public partial class WorldPartitionMap : ObservableObject
         _level = await _world.PersistentLevel.LoadAsync<ULevel>();
         if (_level is null) return;
 
-        await LoadProjectionAsync();
+        await LoadMetadataAsync();
 
         if (_level.GetOrDefault<UObject>("WorldSettings") is { } worldSettings
             && worldSettings.GetOrDefault<UObject>("WorldPartition") is { } worldPartition
