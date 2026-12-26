@@ -2,9 +2,11 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Actor;
+using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Exports.Component.Landscape;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
 using SixLabors.ImageSharp;
@@ -56,8 +58,34 @@ public partial class WorldPartitionMap
 
             SelectedMaps.ForEach(map => map.Status = EWorldPartitionGridMapStatus.Waiting);
 
+            var mapsToExport = SelectedMaps.ToList();
+            var selectedBounds = Grids
+                .Where(g => g.IsSelected)
+                .Select(g => g.CellBounds)
+                .ToList();
+
+            if (WorldFlagsLandscape && _allStreamingCells.Count > 0 && selectedBounds.Count > 0)
+            {
+                var existingPaths = new HashSet<string>(mapsToExport.Select(m => m.Path), StringComparer.OrdinalIgnoreCase);
+
+                foreach (var cell in _allStreamingCells)
+                {
+                    if (cell.CellBounds is not { IsValid: 1 } cellBox) continue;
+                    if (existingPaths.Contains(cell.WorldAssetPath)) continue;
+
+                    var isLandscapeCell = cell.GridName.Contains("Landscape", StringComparison.OrdinalIgnoreCase)
+                                          || cell.WorldAssetPath.Contains("Landscape", StringComparison.OrdinalIgnoreCase);
+                    if (!isLandscapeCell) continue;
+
+                    if (!selectedBounds.Any(sb => BoundsIntersect2D(sb, cellBox))) continue;
+
+                    existingPaths.Add(cell.WorldAssetPath);
+                    mapsToExport.Add(new WorldPartitionGridMap(cell.WorldAssetPath) { Status = EWorldPartitionGridMapStatus.Waiting });
+                }
+            }
+
             var exportedProperly = true;
-            foreach (var map in SelectedMaps.ToArray())
+            foreach (var map in mapsToExport)
             {
                 map.Status = EWorldPartitionGridMapStatus.Exporting;
 
@@ -73,6 +101,21 @@ public partial class WorldPartitionMap
                 }
 
                 map.Status = EWorldPartitionGridMapStatus.Finished;
+            }
+
+            if (exportedProperly && WorldFlagsLandscape && !IncludeMainLevel && _level is not null && selectedBounds.Count > 0)
+            {
+                var matchingProxies = await GetIntersectingLandscapeProxiesAsync(_level, selectedBounds);
+                foreach (var proxy in matchingProxies)
+                {
+                    exportedProperly &= await Exporter.Export(proxy, EExportType.World, _exportMeta);
+
+                    if (_exportMeta.CancellationToken.IsCancellationRequested)
+                    {
+                        exportedProperly = false;
+                        break;
+                    }
+                }
             }
 
             if (exportedProperly && SupaBase.IsLoggedIn)
@@ -99,6 +142,78 @@ public partial class WorldPartitionMap
     public void CancelExport()
     {
         _exportMeta?.Cancel();
+    }
+
+    private static bool BoundsIntersect2D(FBox a, FBox b)
+    {
+        return a.Min.X < b.Max.X && a.Max.X > b.Min.X
+               && a.Min.Y < b.Max.Y && a.Max.Y > b.Min.Y;
+    }
+
+    private static async Task<List<ALandscapeProxy>> GetIntersectingLandscapeProxiesAsync(ULevel level, List<FBox> selectedBounds)
+    {
+        var result = new List<ALandscapeProxy>();
+
+        foreach (var actorLazy in level.Actors)
+        {
+            if (actorLazy is null || actorLazy.IsNull) continue;
+
+            var className = actorLazy.ResolvedObject?.Class?.Name.Text;
+            if (className is not null && !className.Equals("LandscapeStreamingProxy", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var actor = await actorLazy.LoadAsync();
+            if (actor is not ALandscapeProxy proxy || proxy.ExportType.Equals("Landscape", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var proxyBounds = GetLandscapeProxyBounds2D(proxy);
+            if (proxyBounds is not { IsValid: 1 } bounds) continue;
+
+            if (selectedBounds.Any(sb => BoundsIntersect2D(sb, bounds)))
+                result.Add(proxy);
+        }
+
+        return result;
+    }
+
+    private static FBox? GetLandscapeProxyBounds2D(ALandscapeProxy proxy)
+    {
+        var componentSizeQuads = proxy.GetOrDefault<int>("ComponentSizeQuads");
+        if (componentSizeQuads <= 0)
+            componentSizeQuads = 63;
+
+        var components = proxy.GetOrDefault("LandscapeComponents", Array.Empty<UObject>());
+        if (components.Length == 0) return null;
+
+        var minX = float.MaxValue;
+        var minY = float.MaxValue;
+        var maxX = float.MinValue;
+        var maxY = float.MinValue;
+        var foundAny = false;
+
+        foreach (var componentObj in components)
+        {
+            if (componentObj is not USceneComponent sceneComponent) continue;
+
+            var transform = sceneComponent.GetAbsoluteTransform();
+            var x0 = transform.Translation.X;
+            var y0 = transform.Translation.Y;
+            var x1 = x0 + componentSizeQuads * transform.Scale3D.X;
+            var y1 = y0 + componentSizeQuads * transform.Scale3D.Y;
+
+            minX = Math.Min(minX, Math.Min(x0, x1));
+            minY = Math.Min(minY, Math.Min(y0, y1));
+            maxX = Math.Max(maxX, Math.Max(x0, x1));
+            maxY = Math.Max(maxY, Math.Max(y0, y1));
+            foundAny = true;
+        }
+
+        if (!foundAny) return null;
+
+        return new FBox(new FVector(minX, minY, 0), new FVector(maxX, maxY, 0))
+        {
+            IsValid = 1,
+        };
     }
 
     private async Task ExportLandscapeMapsAsync(EMapTextureExportType exportType)
