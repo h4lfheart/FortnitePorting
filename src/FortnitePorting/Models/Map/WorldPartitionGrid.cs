@@ -20,10 +20,12 @@ public partial class WorldPartitionGrid(
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(GridBrush))] private List<WorldPartitionGridMap> _maps = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(GridBrush))] private bool _isSelected;
+    [ObservableProperty] private bool _isHighlighted;
 
     public FBox CellBounds { get; } = cellBounds;
     public MapProjection Projection { get; } = projection;
     public Rect CanvasRect { get; private set; }
+    public HashSet<string> POITags { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public EWorldPartitionGridMapStatus Status
     {

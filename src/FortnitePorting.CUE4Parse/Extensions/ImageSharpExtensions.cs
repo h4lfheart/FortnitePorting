@@ -23,11 +23,12 @@ public static class ImageSharpExtensions
             using var bitmap = texture.Decode()?.ToSkBitmap();
             if (bitmap is null) return null;
 
-            Image returnImage = bitmap.ColorType switch
+            using Image returnImage = bitmap.ColorType switch
             {
                 SKColorType.Rgba8888 => Image.LoadPixelData<Rgba32>(bitmap.GetPixelSpan(), mip.SizeX, mip.SizeY),
                 SKColorType.Bgra8888 => Image.LoadPixelData<Bgra32>(bitmap.GetPixelSpan(), mip.SizeX, mip.SizeY),
-                SKColorType.Rgb888x => Image.LoadPixelData<Rgb24>(bitmap.GetPixelSpan(), mip.SizeX, mip.SizeY)
+                SKColorType.Rgb888x => Image.LoadPixelData<Rgb24>(bitmap.GetPixelSpan(), mip.SizeX, mip.SizeY),
+                SKColorType.Gray8 => Image.LoadPixelData<L8>(bitmap.GetPixelSpan(), mip.SizeX, mip.SizeY),
             };
 
             return returnImage.CloneAs<Rgba32>();
