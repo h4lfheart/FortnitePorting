@@ -1,58 +1,54 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using Avalonia;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CUE4Parse.UE4.Objects.Core.Math;
 
 namespace FortnitePorting.Models.Map;
 
-
-public partial class WorldPartitionGrid : ObservableObject
+public partial class WorldPartitionGrid(
+    FBox cellBounds,
+    MapProjection projection) : ObservableObject
 {
+    private static readonly SolidColorBrush UnselectedBrush = SolidColorBrush.Parse("#808080");
+    private static readonly SolidColorBrush ExportingBrush = SolidColorBrush.Parse("#FFBA00");
+    private static readonly SolidColorBrush FinishedBrush = SolidColorBrush.Parse("#00FF00");
+    private static readonly SolidColorBrush WaitingBrush = SolidColorBrush.Parse("#FF0000");
+    private static readonly SolidColorBrush SelectedBrush = SolidColorBrush.Parse("#00CFFF");
+
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ToolTipNames))] private List<WorldPartitionGridMap> _maps = [];
-    public string ToolTipNames => string.Join("\n", Maps.Select(map => map.Name));
-    
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(OffsetMargin))] private FVector _position;
-    [ObservableProperty] private FVector _originalPosition;
-    public Thickness OffsetMargin => new(Position.X * MapInfo.Scale + MapInfo.XOffset, Position.Y * MapInfo.Scale + MapInfo.YOffset, 0, 0);
-
-    [ObservableProperty] private int _cellSize;
-
+    [ObservableProperty] private double _canvasLeft;
+    [ObservableProperty] private double _canvasTop;
+    [ObservableProperty] private double _canvasWidth;
+    [ObservableProperty] private double _canvasHeight;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(GridBrush))] private bool _isSelected;
+
+    public FBox CellBounds { get; } = cellBounds;
+    public MapProjection Projection { get; } = projection;
+
+    public string ToolTipNames => string.Join("\n", Maps.Select(map => map.Name));
 
     public SolidColorBrush GridBrush
     {
         get
         {
-            if (!IsSelected)
-                return SolidColorBrush.Parse("#808080");
+            if (!IsSelected) return UnselectedBrush;
+            if (Maps.Any(map => map.Status is EWorldPartitionGridMapStatus.Exporting)) return ExportingBrush;
+            if (Maps.Count > 0 && Maps.All(map => map.Status is EWorldPartitionGridMapStatus.Finished)) return FinishedBrush;
+            if (Maps.Any(map => map.Status is EWorldPartitionGridMapStatus.Waiting)) return WaitingBrush;
 
-            if (Maps.Any(map => map.Status == EWorldPartitionGridMapStatus.Exporting))
-                return SolidColorBrush.Parse("#FFBA00");
-
-            if (Maps.Count > 0 && Maps.All(map => map.Status == EWorldPartitionGridMapStatus.Finished))
-                return SolidColorBrush.Parse("#00FF00");
-
-            if (Maps.Any(map => map.Status == EWorldPartitionGridMapStatus.Waiting))
-                return SolidColorBrush.Parse("#FF0000");
-
-            return SolidColorBrush.Parse("#00CFFF");
+            return SelectedBrush;
         }
     }
 
-    public MapInfo MapInfo;
-
-    public WorldPartitionGrid(FVector position, MapInfo mapInfo)
+    public void UpdateCanvasBounds(double mapWidth, double mapHeight)
     {
-        OriginalPosition = position;
-
-        var rotatedPosition = mapInfo.RotateGrid ? RotateAboutOrigin(new Vector2(position.X, position.Y), Vector2.Zero) : new Vector2(position.X, position.Y);
-        Position = new FVector(rotatedPosition.X, rotatedPosition.Y, 0);
-        MapInfo = mapInfo;
-        CellSize = (int)(mapInfo.MinGridDistance * mapInfo.Scale / 2);
+        var rect = Projection.WorldBoundsToUVRect(CellBounds);
+        CanvasLeft = rect.MinU * mapWidth;
+        CanvasTop = rect.MinV * mapHeight;
+        CanvasWidth = Math.Max(1, rect.WidthU * mapWidth);
+        CanvasHeight = Math.Max(1, rect.HeightV * mapHeight);
     }
 
     public void AddMap(string path)
@@ -61,11 +57,4 @@ public partial class WorldPartitionGrid : ObservableObject
         map.StatusChanged += (_, _) => OnPropertyChanged(nameof(GridBrush));
         Maps.Add(map);
     }
-    
-    public Vector2 RotateAboutOrigin(Vector2 point, Vector2 origin)
-    {
-        return Vector2.Transform(point - origin, Matrix3x2.CreateRotation(-MathF.PI/2f)) + origin;
-    } 
-    
-    
 }
