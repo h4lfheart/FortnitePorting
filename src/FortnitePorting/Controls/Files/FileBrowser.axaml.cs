@@ -242,11 +242,11 @@ public partial class FileBrowser : UserControl
         Context.FileViewJumpTo(item.Path);
     }
 
-    private void OnFlatItemPointerEntered(object? sender, PointerEventArgs e)
+    private async void OnFlatItemPointerEntered(object? sender, PointerEventArgs e)
     {
         if (sender is not Control { DataContext: FlatItem item }) return;
 
-        TaskService.Run(item.LoadPreviewAsync);
+        await Context.LoadFlatPreviewAsync(item);
     }
 
     private void OnItemRealized(object? sender, ItemRealizedEventArgs e)

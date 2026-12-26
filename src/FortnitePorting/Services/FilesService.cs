@@ -51,7 +51,7 @@ public partial class FilesService : ObservableObject, IService, IResettable
     private void BuildFileList()
     {
         var totalFiles = UEParse.Provider.Files.Count;
-        TaskService.RunDispatcher(() => TotalFiles = totalFiles);
+        TaskService.PostDispatcher(() => TotalFiles = totalFiles);
 
         var flatItems = new List<FlatItem>(totalFiles);
         var processed = 0;
@@ -69,47 +69,69 @@ public partial class FilesService : ObservableObject, IService, IResettable
                     sourceVfsName = vfsEntry.Vfs.Name;
 
                 flatItems.Add(new FlatItem(path, sourceVfsName));
-
-                var parts = path.Split("/", StringSplitOptions.RemoveEmptyEntries);
-
-                var parentNode = RootFileNode;
-                RootFileNode.AddVfsName(sourceVfsName);
-                for (var i = 0; i < parts.Length; i++)
-                {
-                    var part = parts[i];
-                    if (!parentNode.TryGetChild(part, out var childNode))
-                    {
-                        var isFile = i == parts.Length - 1;
-                        var nodePath = isFile
-                            ? path
-                            : string.Concat(path.AsSpan(0, path.IndexOf(part, StringComparison.Ordinal)), part);
-                        childNode = new FileNode(part, nodePath, isFile ? ENodeType.File : ENodeType.Folder, sourceVfsName);
-                        parentNode.AddChild(part, childNode);
-                    }
-                    else
-                    {
-                        childNode.AddVfsName(sourceVfsName);
-                    }
-
-                    parentNode = childNode;
-                }
+                InsertPathIntoTree(RootFileNode, path, sourceVfsName);
             }
 
             if (processed - lastReported >= ProgressBatchSize || processed == totalFiles)
             {
                 lastReported = processed;
                 var report = processed;
-                TaskService.RunDispatcher(() => LoadedFiles = report);
+                TaskService.PostDispatcher(() => LoadedFiles = report);
             }
         }
 
         FlatViewAssetCache.Edit(updater => updater.AddOrUpdate(flatItems));
     }
 
-    private bool IsValidFilePath(string path)
+    private static void InsertPathIntoTree(FileNode root, string path, string sourceVfsName)
     {
-        var isValidExtension = path.EndsWith(".uasset") || path.EndsWith(".umap") || path.EndsWith(".ufont");
-        var isVerse = path.Contains("/_Verse/");
-        return isValidExtension && !isVerse;
+        var parentNode = root;
+        root.AddVfsName(sourceVfsName);
+
+        var span = path.AsSpan();
+        var start = 0;
+        var length = span.Length;
+
+        while (start < length)
+        {
+            while (start < length && span[start] == '/')
+                start++;
+
+            if (start >= length)
+                break;
+
+            var slashOffset = span[start..].IndexOf('/');
+            var end = slashOffset < 0 ? length : start + slashOffset;
+
+            var nextStart = end;
+            while (nextStart < length && span[nextStart] == '/')
+                nextStart++;
+
+            var partSpan = span.Slice(start, end - start);
+
+            if (!parentNode.TryGetChild(partSpan, out var childNode))
+            {
+                var isFile = nextStart >= length;
+                var part = partSpan.ToString();
+                var nodePath = isFile ? path : path[..end];
+                childNode = new FileNode(part, nodePath, isFile ? ENodeType.File : ENodeType.Folder, sourceVfsName);
+                parentNode.AddChild(part, childNode);
+            }
+            else
+            {
+                childNode.AddVfsName(sourceVfsName);
+            }
+
+            parentNode = childNode;
+            start = nextStart;
+        }
+    }
+
+    private static bool IsValidFilePath(string path)
+    {
+        var isValidExtension = path.EndsWith(".uasset", StringComparison.Ordinal)
+                               || path.EndsWith(".umap", StringComparison.Ordinal)
+                               || path.EndsWith(".ufont", StringComparison.Ordinal);
+        return isValidExtension && !path.Contains("/_Verse/", StringComparison.Ordinal);
     }
 }

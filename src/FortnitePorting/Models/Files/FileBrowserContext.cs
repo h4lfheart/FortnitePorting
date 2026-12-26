@@ -132,8 +132,11 @@ public partial class FileBrowserContext : ObservableObject
     private CancellationTokenSource? _vfsSelectionCts;
     private bool _suppressFileViewVfsRefresh;
 
+    private readonly HashSet<string> _loadingFlatPreviews = [];
+
     public void Reset()
     {
+        _loadingFlatPreviews.Clear();
         _vfsSelectionCts?.Cancel();
         _vfsSelectionCts?.Dispose();
         _vfsSelectionCts = null;
@@ -372,6 +375,24 @@ public partial class FileBrowserContext : ObservableObject
         var (icon, _, exportType) = await UEParse.ResolveGameFileAsync(item.FilePath);
         item.FileBitmap = icon;
         item.ExportType = exportType ?? item.Extension;
+    }
+
+    public async Task LoadFlatPreviewAsync(FlatItem item)
+    {
+        if (item.PreviewIcon is not null || !_loadingFlatPreviews.Add(item.Path))
+            return;
+
+        try
+        {
+            var (icon, displayName, exportType) = await UEParse.ResolveGameFileAsync(item.Path);
+            item.PreviewIcon = icon;
+            item.DisplayName = displayName;
+            item.ExportType = exportType;
+        }
+        finally
+        {
+            _loadingFlatPreviews.Remove(item.Path);
+        }
     }
 
     public void FileViewJumpTo(string path)
@@ -615,7 +636,7 @@ public partial class FileBrowserContext : ObservableObject
     private bool IsVfsVisible(FileNode node)
     {
         if (_activeVfsNames.Count == 0) return true;
-        return node.VfsNames.Overlaps(_activeVfsNames);
+        return node.HasVfsOverlap(_activeVfsNames);
     }
 
     private void ApplyFileViewVfsFilter()
