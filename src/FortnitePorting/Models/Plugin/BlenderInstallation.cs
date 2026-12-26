@@ -147,6 +147,6 @@ public partial class BlenderInstallation(string blenderExecutablePath) : Observa
 
     public async Task Launch()
     {
-        App.Launch(BlenderPath);
+        App.LaunchDetached(BlenderPath);
     }
 }

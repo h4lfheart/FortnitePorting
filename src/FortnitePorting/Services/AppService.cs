@@ -313,6 +313,18 @@ public class AppService(UpdateService updates) : IService
         Process.Start(new ProcessStartInfo { FileName = location, UseShellExecute = shellExecute });
     }
 
+    public void LaunchDetached(string location)
+    {
+        var fullPath = Path.GetFullPath(location);
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = $"\"{fullPath}\"",
+            WorkingDirectory = Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory,
+            UseShellExecute = true
+        });
+    }
+
     public void SetMainWindowTopmost(bool topmost, bool applyImmediately = false)
     {
         var setTopmost = () => {
