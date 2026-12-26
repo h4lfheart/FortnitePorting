@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using DynamicData;
+using ReactiveUI;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Information;
@@ -17,11 +18,40 @@ namespace FortnitePorting.Views;
 public partial class MapView : ViewBase<MapViewModel>
 {
     private Point _lastPointerPosition;
+    private IDisposable? _selectedMapSubscription;
     
     public MapView()
     {
         InitializeComponent();
         ViewModel.GridsControl = GridsControl;
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+
+        _selectedMapSubscription?.Dispose();
+        _selectedMapSubscription = ViewModel.WhenAnyValue(vm => vm.SelectedMap)
+            .WhereNotNull()
+            .Subscribe(UpdateSelectedMapOverlay);
+    }
+
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        _selectedMapSubscription?.Dispose();
+        _selectedMapSubscription = null;
+
+        base.OnUnloaded(e);
+    }
+
+    private void UpdateSelectedMapOverlay(WorldPartitionMap selectedMap)
+    {
+        selectedMap.UpdateOverlaySizes(MapImage.Bounds.Width, MapImage.Bounds.Height);
+    }
+
+    private void OnMapImageSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        ViewModel.SelectedMap?.UpdateOverlaySizes(e.NewSize.Width, e.NewSize.Height);
     }
 
     private void OnCellPressed(object? sender, PointerPressedEventArgs e)

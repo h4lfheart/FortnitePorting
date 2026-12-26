@@ -364,40 +364,36 @@
                             <Grid>
                                 <Border CornerRadius="0" ClipToBounds="True">
                                     <Image x:Name="MapImage"
+                                           SizeChanged="OnMapImageSizeChanged"
                                            Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
                                 </Border>
                                 <ItemsControl x:Name="GridsControl" ItemsSource="{Binding SelectedMap.Grids}"
                                               Width="{Binding Bounds.Width, ElementName=MapImage}"
                                               Height="{Binding Bounds.Height, ElementName=MapImage}">
-                                    <ItemsControl.OpacityMask>
-                                        <ImageBrush Source="{Binding SelectedMap.MaskBitmap}" TransformOrigin="50%,50%">
-                                            <ImageBrush.Transform>
-                                                <ScaleTransform ScaleX="1" ScaleY="1" />
-                                            </ImageBrush.Transform>
-                                        </ImageBrush>
-                                    </ItemsControl.OpacityMask>
+                                    <ItemsControl.ItemContainerTheme>
+                                        <ControlTheme TargetType="ContentPresenter" x:DataType="map:WorldPartitionGrid">
+                                            <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                            <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
+                                        </ControlTheme>
+                                    </ItemsControl.ItemContainerTheme>
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
+                                        <DataTemplate x:DataType="map:WorldPartitionGrid">
                                             <Border ToolTip.Tip="{Binding ToolTipNames}" Opacity="0.35"
                                                     Background="{Binding GridBrush}" BorderBrush="White"
                                                     BorderThickness="2" PointerPressed="OnCellPressed"
                                                     CornerRadius="0" Padding="0" IsHitTestVisible="True"
-                                                    Width="{Binding CellSize}" Height="{Binding CellSize}"
-                                                    Margin="{Binding OffsetMargin}" />
+                                                    Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <Grid />
+                                            <Canvas />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </Grid>
                         </Viewbox>
                     </Border>
-
-                    <controls:ContentCard CornerRadius="12" Background="Transparent" IsHitTestVisible="False" 
-                                          Height="{Binding Bounds.Width, ElementName=MapBorder}"/>
 
                     <Grid Height="{Binding Bounds.Width, ElementName=MapBorder}">
                         <ToggleButton Content="{controls:IconText 'Include Terrain', Landscape}" IsCheckedChanged="OnMainLevelIncludeChanged"
