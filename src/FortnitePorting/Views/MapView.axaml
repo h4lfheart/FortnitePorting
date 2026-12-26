@@ -391,14 +391,52 @@
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
+                                <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
+                                              IsHitTestVisible="False"
+                                              IsVisible="{Binding SelectedMap.ShowPOIs}"
+                                              Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                              Height="{Binding Bounds.Height, ElementName=MapImage}">
+                                    <ItemsControl.ItemContainerTheme>
+                                        <ControlTheme TargetType="ContentPresenter" x:DataType="map:MapPOI">
+                                            <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                            <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
+                                        </ControlTheme>
+                                    </ItemsControl.ItemContainerTheme>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="map:MapPOI">
+                                            <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}"
+                                                  IsHitTestVisible="False">
+                                                <controls:OutlinedTextBlock Text="{Binding Name}"
+                                                                            FontFamily="{StaticResource TimeWasterFontFamily}"
+                                                                            FontSize="{Binding FontSize}"
+                                                                            Fill="White"
+                                                                            Stroke="Black"
+                                                                            StrokeThickness="{Binding StrokeThickness}"
+                                                                            HorizontalAlignment="Center"
+                                                                            VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Canvas />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                             </Grid>
                         </Viewbox>
                     </Border>
 
                     <Grid Height="{Binding Bounds.Width, ElementName=MapBorder}">
-                        <ToggleButton Content="{controls:IconText 'Include Terrain', Landscape}" IsCheckedChanged="OnMainLevelIncludeChanged"
-                                      HorizontalAlignment="Center" VerticalAlignment="Bottom" IsChecked="{Binding SelectedMap.IncludeMainLevel}"
-                                      Margin="{ext:Space 0, 0, 0, 1}" IsVisible="{Binding !UseMapInfoCreator}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="{ext:Space 1}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                    Margin="{ext:Space 0, 0, 0, 1}" IsVisible="{Binding !UseMapInfoCreator}">
+                            <ToggleButton Content="{controls:IconText 'Include Terrain', Landscape}" IsCheckedChanged="OnMainLevelIncludeChanged"
+                                          IsChecked="{Binding SelectedMap.IncludeMainLevel}" />
+                            <ToggleButton Content="{controls:IconText 'Show POIs', MapMarker}"
+                                          IsVisible="{Binding !!SelectedMap.POIs.Count}"
+                                          IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
+                        </StackPanel>
                     </Grid>
                     
                     <TextBlock Text="A preview of this map is not available."
