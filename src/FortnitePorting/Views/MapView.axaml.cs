@@ -23,7 +23,6 @@ public partial class MapView : ViewBase<MapViewModel>
     public MapView()
     {
         InitializeComponent();
-        ViewModel.GridsControl = GridsControl;
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
@@ -47,34 +46,13 @@ public partial class MapView : ViewBase<MapViewModel>
     private void UpdateSelectedMapOverlay(WorldPartitionMap selectedMap)
     {
         selectedMap.UpdateOverlaySizes(MapImage.Bounds.Width, MapImage.Bounds.Height);
+        GridOverlay.InvalidateVisual();
     }
 
     private void OnMapImageSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         ViewModel.SelectedMap?.UpdateOverlaySizes(e.NewSize.Width, e.NewSize.Height);
-    }
-
-    private void OnCellPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (sender is not Control control) return;
-        if (control.DataContext is not WorldPartitionGrid grid) return;
-        
-        var currentPoint = e.GetCurrentPoint(this);
-        if (!currentPoint.Properties.IsLeftButtonPressed) return;
-        
-        grid.IsSelected = !grid.IsSelected;
-
-        if (grid.IsSelected)
-        {
-            ViewModel.SelectedMap.SelectedMaps.AddRange(grid.Maps);
-        }
-        else
-        {
-            foreach (var map in grid.Maps)
-            {
-                ViewModel.SelectedMap.SelectedMaps.Remove(map);
-            }
-        }
+        GridOverlay.InvalidateVisual();
     }
 
     private async void OnMapPressed(object? sender, PointerPressedEventArgs e)

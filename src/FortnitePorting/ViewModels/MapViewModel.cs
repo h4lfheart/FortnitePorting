@@ -61,8 +61,6 @@ public partial class MapViewModel(
     [ObservableProperty, NotifyPropertyChangedFor(nameof(MapTransform))] private Matrix _mapMatrix = Matrix.Identity;
     public MatrixTransform MapTransform => new(MapMatrix);
 
-    public ItemsControl? GridsControl;
-    
     public DirectoryInfo MapsFolder => new(Path.Combine(_app.ApplicationDataFolder.FullName, "Maps"));
 
     private static string[] PluginRemoveList =
@@ -316,8 +314,6 @@ public partial class MapViewModel(
         {
             case nameof(SelectedMap) when SelectedMap is not null:
             {
-                GridsControl?.InvalidateVisual();
-                
                 _discord.Update($"Browsing Map: \"{SelectedMap.MapInfo.Name}\"");
                 break;
             }

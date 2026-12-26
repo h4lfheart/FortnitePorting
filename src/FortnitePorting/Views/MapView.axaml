@@ -15,7 +15,7 @@
              d:DesignHeight="770" d:DesignWidth="1160"
              x:Class="FortnitePorting.Views.MapView"
              x:DataType="viewModels:MapViewModel">
-    
+
     <Grid>
         <Grid IsVisible="{Binding !IsLoading, FallbackValue=False}">
             <Grid.ColumnDefinitions>
@@ -356,8 +356,8 @@
                 
                 <Grid Grid.Column="0" Margin="{ext:Space 1}">
                     <Border x:Name="MapBorder" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource FPContentCardBackground}"
-                            Height="{Binding $self.Bounds.Width}">
-                        <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform" Cursor="Hand"
+                            Height="{Binding $self.Bounds.Width}" VerticalAlignment="Top">
+                        <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
                                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                  RenderTransform="{Binding MapTransform}" PointerWheelChanged="OnScrollWheel"
                                  PointerMoved="OnPointerMoved">
@@ -367,30 +367,10 @@
                                            SizeChanged="OnMapImageSizeChanged"
                                            Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
                                 </Border>
-                                <ItemsControl x:Name="GridsControl" ItemsSource="{Binding SelectedMap.Grids}"
-                                              Width="{Binding Bounds.Width, ElementName=MapImage}"
-                                              Height="{Binding Bounds.Height, ElementName=MapImage}">
-                                    <ItemsControl.ItemContainerTheme>
-                                        <ControlTheme TargetType="ContentPresenter" x:DataType="map:WorldPartitionGrid">
-                                            <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
-                                            <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
-                                        </ControlTheme>
-                                    </ItemsControl.ItemContainerTheme>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="map:WorldPartitionGrid">
-                                            <Border ToolTip.Tip="{Binding ToolTipNames}" Opacity="0.35"
-                                                    Background="{Binding GridBrush}" BorderBrush="White"
-                                                    BorderThickness="2" PointerPressed="OnCellPressed"
-                                                    CornerRadius="0" Padding="0" IsHitTestVisible="True"
-                                                    Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <Canvas />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                                <controls:MapGridOverlay x:Name="GridOverlay"
+                                                         Map="{Binding SelectedMap}"
+                                                         Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                                         Height="{Binding Bounds.Height, ElementName=MapImage}" />
                                 <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
                                               IsHitTestVisible="False"
                                               IsVisible="{Binding SelectedMap.ShowPOIs}"
@@ -427,7 +407,7 @@
                         </Viewbox>
                     </Border>
 
-                    <Grid Height="{Binding Bounds.Width, ElementName=MapBorder}">
+                    <Grid Height="{Binding Bounds.Width, ElementName=MapBorder}" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="{ext:Space 1}"
                                     HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                     Margin="{ext:Space 0, 0, 0, 1}" IsVisible="{Binding !UseMapInfoCreator}">
@@ -438,11 +418,11 @@
                                           IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
                         </StackPanel>
                     </Grid>
-                    
+
                     <TextBlock Text="A preview of this map is not available."
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                Classes="BodyTextBlockStyle TextFillColorSecondaryBrush"
-                               IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay}"/>
+                               IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay}" />
                 </Grid>
             </Grid>
         </Grid>
