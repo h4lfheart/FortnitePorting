@@ -86,6 +86,21 @@ public partial class WorldPartitionMap : ObservableObject
             poi.UpdateCanvasPosition(width, height);
     }
 
+    public void ToggleGridSelection(WorldPartitionGrid grid)
+    {
+        grid.IsSelected = !grid.IsSelected;
+
+        if (grid.IsSelected)
+        {
+            SelectedMaps.AddRange(grid.Maps);
+        }
+        else
+        {
+            foreach (var map in grid.Maps)
+                SelectedMaps.Remove(map);
+        }
+    }
+
     public async Task Load()
     {
         Grids = [];
