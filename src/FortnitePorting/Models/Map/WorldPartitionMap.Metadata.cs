@@ -21,32 +21,80 @@ public partial class WorldPartitionMap
     private const string MAP_UI_REGISTRY_PATH = "FortniteGame/Content/UI/IngameMap/MapUIPluginRegistry";
 
     private static Dictionary<string, MapUIRegistryEntry>? _registryEntries;
+    private static bool _hasMapUIRegistry;
 
-    private async Task<UObject?> LoadMetadataAsync()
+    private async Task<UObject?> LoadMapUIDataAsync()
     {
         try
         {
-            UObject? mapUIData = null;
             var entries = await GetRegistryEntriesAsync();
-            if (entries.TryGetValue(WorldName, out var entry))
+            if (!entries.TryGetValue(WorldName, out var entry)) return null;
+
+            return await UEParse.Provider.SafeLoadPackageObjectAsync(entry.MapUIDataPath);
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Failed to load map UI data for {WorldName}", WorldName);
+            return null;
+        }
+    }
+
+    private async Task LoadMetadataAsync(UObject? mapUIData)
+    {
+        try
+        {
+            if (mapUIData is not null)
             {
-                mapUIData = await UEParse.Provider.SafeLoadPackageObjectAsync(entry.MapUIDataPath);
-                if (mapUIData is not null)
-                    _projection = await LoadProjectionFromUIDataAsync(mapUIData, entry.MapManagerPath);
+                var entries = await GetRegistryEntriesAsync();
+                var mapManagerPath = entries.TryGetValue(WorldName, out var entry) ? entry.MapManagerPath : null;
+                _projection = await LoadProjectionFromUIDataAsync(mapUIData, mapManagerPath);
             }
 
             _projection ??= await LoadProjectionFromCameraAsync();
 
             if (mapUIData is not null && _projection is not null)
                 POIs = await LoadPOIsAsync(mapUIData, _projection);
-
-            return mapUIData;
         }
         catch (Exception e)
         {
             Log.Warning(e, "Failed to load map metadata for {WorldName}", WorldName);
-            return null;
         }
+    }
+
+    private static async Task<UTexture2D?> LoadMinimapTextureAsync(UObject mapUIData)
+    {
+        var materialPath = mapUIData.GetOrDefault<FSoftObjectPath>("MapMaterial").AssetPathName.Text;
+        if (string.IsNullOrWhiteSpace(materialPath)) return null;
+
+        var material = await UEParse.Provider.SafeLoadPackageObjectAsync(materialPath.SubstringBeforeLast("."));
+        if (material is UMaterialInstanceConstant materialInstance)
+        {
+            var mapTextureParam = materialInstance.TextureParameterValues
+                .FirstOrDefault(p => p.ParameterInfo.Name.Text?.Equals("MapTexture", StringComparison.OrdinalIgnoreCase) ?? false);
+            return mapTextureParam?.ParameterValue.Load<UTexture2D>();
+        }
+
+        if (material is UMaterial baseMaterial)
+        {
+            var referencedTextures = baseMaterial.GetOrDefault("ReferencedDefaultTextures", Array.Empty<FPackageIndex>());
+            if (referencedTextures.Length == 0)
+                referencedTextures = baseMaterial.GetOrDefault("ReferencedTextures", Array.Empty<FPackageIndex>());
+
+            foreach (var textureLazy in referencedTextures)
+            {
+                if (textureLazy is null || textureLazy.IsNull) continue;
+
+                var texture = await textureLazy.LoadAsync<UTexture2D>();
+                if (texture is null) continue;
+                if (texture.Name.Contains("Mask", StringComparison.OrdinalIgnoreCase)
+                    || texture.Name.Contains("Noise", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                return texture;
+            }
+        }
+
+        return null;
     }
 
     private async Task AssignPOIRegionsAsync(UObject mapUIData)
@@ -65,6 +113,7 @@ public partial class WorldPartitionMap
             if (image is null || image.Width <= 0 || image.Height <= 0) return;
 
             const int samples = 5;
+            var mappedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var grid in Grids)
             {
@@ -89,9 +138,13 @@ public partial class WorldPartitionMap
                         if (!discoveryBitToTag.TryGetValue(bitId, out var tag)) continue;
 
                         grid.POITags.Add(tag);
+                        mappedTags.Add(tag);
                     }
                 }
             }
+
+            foreach (var poi in POIs)
+                poi.HasRegion = mappedTags.Contains(poi.Tag);
         }
         catch (Exception e)
         {
@@ -167,6 +220,7 @@ public partial class WorldPartitionMap
 
         var entries = new Dictionary<string, MapUIRegistryEntry>(StringComparer.OrdinalIgnoreCase);
         var registry = await UEParse.Provider.SafeLoadPackageObjectAsync(MAP_UI_REGISTRY_PATH);
+        _hasMapUIRegistry = registry is not null;
         if (registry is not null)
         {
             foreach (var entry in registry.GetOrDefault("Entries", Array.Empty<FStructFallback>()))

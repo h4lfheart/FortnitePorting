@@ -44,6 +44,7 @@ public partial class WorldPartitionMap : ObservableObject
     [ObservableProperty] private bool _showPOIs = true;
 
     public DirectoryInfo MapsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Maps"));
+    public bool IsSupportedDisplayMap { get; private set; } = true;
     private string ExportPath => Path.Combine(MapsFolder.FullName, WorldName);
 
     private readonly List<WorldPartitionCellEntry> _allStreamingCells = [];
@@ -148,6 +149,16 @@ public partial class WorldPartitionMap : ObservableObject
         _projection = null;
         _hoveredPOI = null;
         _allStreamingCells.Clear();
+        IsSupportedDisplayMap = true;
+
+        WorldName = MapInfo.MapPath.SubstringAfterLast("/");
+
+        var mapUIData = await LoadMapUIDataAsync();
+        if (!MapInfo.IsNonDisplay && _hasMapUIRegistry && mapUIData is null)
+        {
+            IsSupportedDisplayMap = false;
+            return;
+        }
 
         if (!MapInfo.IsNonDisplay)
         {
@@ -155,11 +166,12 @@ public partial class WorldPartitionMap : ObservableObject
             maskTexture ??= await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>("FortniteGame/Content/Global/Textures/Default/Blanks/T_White");
             MaskBitmap = maskTexture?.Decode()?.ToSkBitmap().ToOpacityMask().ToWriteableBitmap();
 
-            var mapTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath);
+            var mapTexture = mapUIData is not null
+                ? await LoadMinimapTextureAsync(mapUIData)
+                : null;
+            mapTexture ??= await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath);
             MapBitmap = mapTexture?.Decode()?.ToWriteableBitmap();
         }
-
-        WorldName = MapInfo.MapPath.SubstringAfterLast("/");
 
         _world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(MapInfo.MapPath);
         if (_world is null) return;
@@ -167,7 +179,7 @@ public partial class WorldPartitionMap : ObservableObject
         _level = await _world.PersistentLevel.LoadAsync<ULevel>();
         if (_level is null) return;
 
-        var mapUIData = await LoadMetadataAsync();
+        await LoadMetadataAsync(mapUIData);
 
         if (_level.GetOrDefault<UObject>("WorldSettings") is { } worldSettings
             && worldSettings.GetOrDefault<UObject>("WorldPartition") is { } worldPartition
