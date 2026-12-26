@@ -31,6 +31,7 @@ public partial class MapPOI(string tag, string name, Vector2 uv) : ObservableObj
     [ObservableProperty] private double _strokeThickness = 8;
     [ObservableProperty] private double _labelWidth = 512;
     [ObservableProperty] private Thickness _labelMargin = new(-256, -28, 0, 0);
+    [ObservableProperty] private bool _hasRegion;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FillBrush), nameof(StrokeBrush))] private bool _isHovered;
 
     public IBrush FillBrush => IsHovered ? HoveredFillBrush : DefaultFillBrush;

@@ -165,6 +165,9 @@ public partial class MapViewModel(
                 {
                     CurrentlyLoadingMap = map.MapInfo.Name;
                     await map.Load();
+
+                    if (!map.IsSupportedDisplayMap)
+                        Maps.Remove(map);
                 }
                 catch (Exception e)
                 {

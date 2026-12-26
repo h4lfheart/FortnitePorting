@@ -351,23 +351,23 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="0" HorizontalAlignment="Stretch"
+                        <ToggleButton Grid.Column="0" HorizontalAlignment="Stretch"
+                                      Content="{controls:IconText 'Show POIs', MapMarker}"
+                                      IsEnabled="{Binding !!SelectedMap.POIs.Count}"
+                                      IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
+                        <ToggleButton Grid.Column="2" HorizontalAlignment="Stretch"
+                                      Content="{controls:IconText 'Include Terrain', Landscape}"
+                                      IsChecked="{Binding SelectedMap.IncludeMainLevel}"
+                                      IsCheckedChanged="OnMainLevelIncludeChanged" />
+                        <Button Grid.Column="4" HorizontalAlignment="Stretch"
                                 ToolTip.Tip="Select All Maps"
                                 Command="{Binding SelectedMap.SelectAllMapsCommand}"
                                 Content="{controls:IconText 'Select All', CheckAll}" />
-                        <Button Grid.Column="2" HorizontalAlignment="Stretch"
+                        <Button Grid.Column="6" HorizontalAlignment="Stretch"
                                 ToolTip.Tip="Clear Selected Maps"
                                 Command="{Binding SelectedMap.ClearSelectedMapsCommand}"
                                 IsEnabled="{Binding !!SelectedMap.SelectedMaps.Count}"
                                 Content="{controls:IconText 'Clear Selected', Broom}" />
-                        <ToggleButton Grid.Column="4" HorizontalAlignment="Stretch"
-                                      Content="{controls:IconText 'Include Terrain', Landscape}"
-                                      IsChecked="{Binding SelectedMap.IncludeMainLevel}"
-                                      IsCheckedChanged="OnMainLevelIncludeChanged" />
-                        <ToggleButton Grid.Column="6" HorizontalAlignment="Stretch"
-                                      Content="{controls:IconText 'Show POIs', MapMarker}"
-                                      IsEnabled="{Binding !!SelectedMap.POIs.Count}"
-                                      IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
                     </Grid>
 
                     <Grid Grid.Row="2">
@@ -402,6 +402,7 @@
                                                 <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}">
                                                     <Border HorizontalAlignment="Center" VerticalAlignment="Center"
                                                             Background="Transparent" Cursor="Hand"
+                                                            IsHitTestVisible="{Binding HasRegion}"
                                                             PointerEntered="OnPOIPointerEntered"
                                                             PointerExited="OnPOIPointerExited"
                                                             PointerPressed="OnPOIPressed">
