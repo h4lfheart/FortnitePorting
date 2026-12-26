@@ -369,9 +369,21 @@
                                 <ListBox ItemsSource="{Binding FlatViewCollection}" SelectionMode="Multiple"
                                          SelectedItems="{Binding SelectedFlatViewItems, Mode=TwoWay}"
                                          AutoScrollToSelectedItem="True" DoubleTapped="OnFlatItemDoubleTapped">
+                                    <ListBox.Styles>
+                                        <Style Selector="ListBoxItem">
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                        </Style>
+                                    </ListBox.Styles>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate DataType="files:FlatItem">
-                                            <ContentControl PointerEntered="OnFlatItemPointerEntered">
+                                            <ContentControl Background="Transparent"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            VerticalContentAlignment="Center"
+                                                            Padding="12,0"
+                                                            PointerEntered="OnFlatItemPointerEntered">
                                                 <ToolTip.Tip>
                                                     <Border ClipToBounds="True" MaxWidth="420">
                                                         <Grid Margin="{ext:Space 0.5}"
