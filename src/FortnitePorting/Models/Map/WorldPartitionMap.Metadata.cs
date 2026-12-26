@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Engine;
+using CUE4Parse.UE4.Assets.Exports.Material;
+using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Objects.Core.i18N;
 using CUE4Parse.UE4.Objects.Core.Math;
@@ -20,7 +22,7 @@ public partial class WorldPartitionMap
 
     private static Dictionary<string, MapUIRegistryEntry>? _registryEntries;
 
-    private async Task LoadMetadataAsync()
+    private async Task<UObject?> LoadMetadataAsync()
     {
         try
         {
@@ -37,11 +39,101 @@ public partial class WorldPartitionMap
 
             if (mapUIData is not null && _projection is not null)
                 POIs = await LoadPOIsAsync(mapUIData, _projection);
+
+            return mapUIData;
         }
         catch (Exception e)
         {
             Log.Warning(e, "Failed to load map metadata for {WorldName}", WorldName);
+            return null;
         }
+    }
+
+    private async Task AssignPOIRegionsAsync(UObject mapUIData)
+    {
+        if (_projection is null || POIs.Count == 0 || Grids.Count == 0) return;
+
+        try
+        {
+            var discoveryBitToTag = await LoadDiscoveryBitsAsync(mapUIData);
+            if (discoveryBitToTag.Count == 0) return;
+
+            var discoverabilityTexture = await LoadDiscoverabilityTextureAsync(mapUIData);
+            if (discoverabilityTexture is null) return;
+
+            using var image = discoverabilityTexture.DecodeImageSharp();
+            if (image is null || image.Width <= 0 || image.Height <= 0) return;
+
+            const int samples = 5;
+
+            foreach (var grid in Grids)
+            {
+                var bounds = grid.CellBounds;
+                var a = _projection.WorldToRawUV(bounds.Min.X, bounds.Min.Y);
+                var b = _projection.WorldToRawUV(bounds.Max.X, bounds.Max.Y);
+                var minU = Math.Min(a.X, b.X);
+                var maxU = Math.Max(a.X, b.X);
+                var minV = Math.Min(a.Y, b.Y);
+                var maxV = Math.Max(a.Y, b.Y);
+
+                for (var sy = 0; sy < samples; sy++)
+                {
+                    var tv = (sy + 0.5) / samples;
+                    var py = (int) Math.Clamp((minV + (maxV - minV) * tv) * image.Height, 0, image.Height - 1);
+                    for (var sx = 0; sx < samples; sx++)
+                    {
+                        var tu = (sx + 0.5) / samples;
+                        var px = (int) Math.Clamp((minU + (maxU - minU) * tu) * image.Width, 0, image.Width - 1);
+
+                        var bitId = image[px, py].R;
+                        if (!discoveryBitToTag.TryGetValue(bitId, out var tag)) continue;
+
+                        grid.POITags.Add(tag);
+                    }
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Failed to assign POI regions for {WorldName}", WorldName);
+        }
+    }
+
+    private static async Task<Dictionary<int, string>> LoadDiscoveryBitsAsync(UObject mapUIData)
+    {
+        var regionsDataPath = mapUIData.GetOrDefault<FSoftObjectPath>("RegionsData").AssetPathName.Text;
+        if (string.IsNullOrWhiteSpace(regionsDataPath)) return [];
+
+        var regionsTable = await UEParse.Provider.SafeLoadPackageObjectAsync<UDataTable>(regionsDataPath.SubstringBeforeLast("."));
+        if (regionsTable is null) return [];
+
+        var discoveryBitToTag = new Dictionary<int, string>();
+        foreach (var (_, rowData) in regionsTable.RowMap)
+        {
+            var regionTag = rowData.GetOrDefault<FStructFallback?>("MapRegionTag")
+                ?.GetOrDefault<FName>("TagName").Text;
+            if (string.IsNullOrWhiteSpace(regionTag)) continue;
+
+            var discoveryBitId = rowData.GetOrDefault<int>("DiscoveryBitId");
+            if (discoveryBitId < 0) continue;
+
+            discoveryBitToTag[discoveryBitId] = regionTag;
+        }
+
+        return discoveryBitToTag;
+    }
+
+    private static async Task<UTexture2D?> LoadDiscoverabilityTextureAsync(UObject mapUIData)
+    {
+        var stencilMaterialPath = mapUIData.GetOrDefault<FSoftObjectPath>("MapMaskStencilMaterial").AssetPathName.Text;
+        if (string.IsNullOrWhiteSpace(stencilMaterialPath)) return null;
+
+        var stencilMaterial = await UEParse.Provider.SafeLoadPackageObjectAsync<UMaterialInstanceConstant>(stencilMaterialPath.SubstringBeforeLast("."));
+        if (stencilMaterial is null) return null;
+
+        var discoverabilityParam = stencilMaterial.TextureParameterValues
+            .FirstOrDefault(p => p.ParameterInfo.Name.Text?.Equals("Map Discoverability", StringComparison.OrdinalIgnoreCase) ?? false);
+        return discoverabilityParam?.ParameterValue.Load<UTexture2D>();
     }
 
     private static async Task<IReadOnlyList<MapPOI>> LoadPOIsAsync(UObject mapUIData, MapProjection projection)
@@ -111,8 +203,9 @@ public partial class WorldPartitionMap
         var rotation = cameraData.GetOrDefault<float>("Rotation");
         var rotationOffset = await LoadMapManagerRotationOffsetAsync(mapManagerPath);
         var rotate90 = Math.Abs(Math.Abs(rotationOffset - rotation) - 90f) < 1f;
+        var rotateRaw90 = Math.Abs(Math.Abs(rotation) - 90f) < 1f;
 
-        return new MapProjection(worldOffset.X, worldOffset.Y, orthoWidth, rotate90);
+        return new MapProjection(worldOffset.X, worldOffset.Y, orthoWidth, rotate90, rotateRaw90);
     }
 
     private static async Task<float> LoadMapManagerRotationOffsetAsync(string? mapManagerPath)
@@ -152,7 +245,7 @@ public partial class WorldPartitionMap
             var location = rootComponent.GetOrDefault<FVector>("RelativeLocation");
             var roll = cameraComponent.GetOrDefault<FRotator>("RelativeRotation").Roll;
             var rotate90 = Math.Abs(Math.Abs(roll) - 90f) < 1f;
-            return new MapProjection(location.X, location.Y, orthoWidth, rotate90);
+            return new MapProjection(location.X, location.Y, orthoWidth, rotate90, rotate90);
         }
 
         return null;

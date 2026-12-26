@@ -48,6 +48,7 @@ public partial class WorldPartitionMap : ObservableObject
 
     private readonly List<WorldPartitionCellEntry> _allStreamingCells = [];
     private MapProjection? _projection;
+    private MapPOI? _hoveredPOI;
     private double _overlayWidth;
     private double _overlayHeight;
     private UWorld? _world;
@@ -65,6 +66,7 @@ public partial class WorldPartitionMap : ObservableObject
         _level = null;
         _allStreamingCells.Clear();
         _projection = null;
+        _hoveredPOI = null;
         POIs = [];
         MapBitmap?.Dispose();
         MaskBitmap?.Dispose();
@@ -101,11 +103,50 @@ public partial class WorldPartitionMap : ObservableObject
         }
     }
 
+    public void SetHoveredPOI(MapPOI? poi)
+    {
+        if (ReferenceEquals(_hoveredPOI, poi)) return;
+
+        if (_hoveredPOI is not null)
+            _hoveredPOI.IsHovered = false;
+
+        _hoveredPOI = poi;
+
+        if (_hoveredPOI is not null)
+            _hoveredPOI.IsHovered = true;
+
+        foreach (var grid in Grids)
+            grid.IsHighlighted = poi is not null && grid.POITags.Contains(poi.Tag);
+    }
+
+    public void TogglePOISelection(MapPOI poi)
+    {
+        var poiGrids = Grids.Where(g => g.POITags.Contains(poi.Tag)).ToList();
+        if (poiGrids.Count == 0) return;
+
+        var deselectAll = poiGrids.All(g => g.IsSelected);
+        foreach (var grid in poiGrids)
+        {
+            if (deselectAll)
+            {
+                grid.IsSelected = false;
+                foreach (var map in grid.Maps)
+                    SelectedMaps.Remove(map);
+            }
+            else if (!grid.IsSelected)
+            {
+                grid.IsSelected = true;
+                SelectedMaps.AddRange(grid.Maps);
+            }
+        }
+    }
+
     public async Task Load()
     {
         Grids = [];
         POIs = [];
         _projection = null;
+        _hoveredPOI = null;
         _allStreamingCells.Clear();
 
         if (!MapInfo.IsNonDisplay)
@@ -126,7 +167,7 @@ public partial class WorldPartitionMap : ObservableObject
         _level = await _world.PersistentLevel.LoadAsync<ULevel>();
         if (_level is null) return;
 
-        await LoadMetadataAsync();
+        var mapUIData = await LoadMetadataAsync();
 
         if (_level.GetOrDefault<UObject>("WorldSettings") is { } worldSettings
             && worldSettings.GetOrDefault<UObject>("WorldPartition") is { } worldPartition
@@ -147,6 +188,8 @@ public partial class WorldPartitionMap : ObservableObject
         }
 
         BuildGrids();
+        if (mapUIData is not null)
+            await AssignPOIRegionsAsync(mapUIData);
 
         Directory.CreateDirectory(ExportPath);
         DataLoaded = true;

@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Avalonia;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FortnitePorting.Models.Map;
@@ -15,6 +16,11 @@ public partial class MapPOI(string tag, string name, Vector2 uv) : ObservableObj
     private const double LabelWidthScale = 0.30;
     private const double VerticalOffsetRatio = 0.72;
 
+    private static readonly SolidColorBrush DefaultFillBrush = SolidColorBrush.Parse("#EBFFFFFF");
+    private static readonly SolidColorBrush HoveredFillBrush = SolidColorBrush.Parse("#FFFFE885");
+    private static readonly SolidColorBrush DefaultStrokeBrush = SolidColorBrush.Parse("#FF000000");
+    private static readonly SolidColorBrush HoveredStrokeBrush = SolidColorBrush.Parse("#FF6B4F00");
+
     public string Tag { get; } = tag;
     public string Name { get; } = name;
     public Vector2 UV { get; } = uv;
@@ -25,6 +31,10 @@ public partial class MapPOI(string tag, string name, Vector2 uv) : ObservableObj
     [ObservableProperty] private double _strokeThickness = 8;
     [ObservableProperty] private double _labelWidth = 512;
     [ObservableProperty] private Thickness _labelMargin = new(-256, -28, 0, 0);
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FillBrush), nameof(StrokeBrush))] private bool _isHovered;
+
+    public IBrush FillBrush => IsHovered ? HoveredFillBrush : DefaultFillBrush;
+    public IBrush StrokeBrush => IsHovered ? HoveredStrokeBrush : DefaultStrokeBrush;
 
     public void UpdateCanvasPosition(double mapWidth, double mapHeight)
     {

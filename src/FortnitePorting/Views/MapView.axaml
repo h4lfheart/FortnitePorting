@@ -106,8 +106,6 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="{ext:Space 2}" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="{ext:Space 2}" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="{ext:Space 1}" />
                             <RowDefinition Height="Auto" />
@@ -115,27 +113,8 @@
                         
                         <TextBlock Grid.Row="0" Text="Export" Classes="BodyStrongTextBlockStyle"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
-                        <Grid Grid.Row="2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="{ext:Space 1}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            
-                            <Button Grid.Column="0" ToolTip.Tip="Select All Maps"
-                                    HorizontalAlignment="Stretch"
-                                    Command="{Binding SelectedMap.SelectAllMapsCommand}"
-                                    Content="{controls:IconText 'Select All', CheckAll}"/>
-                            
-                            <Button Grid.Column="2" ToolTip.Tip="Clear Selected Maps"
-                                    HorizontalAlignment="Stretch"
-                                    Command="{Binding SelectedMap.ClearSelectedMapsCommand}"
-                                    IsEnabled="{Binding !!SelectedMap.SelectedMaps.Count}"
-                                    Content="{controls:IconText 'Clear Selected', Broom}"/>
-                        </Grid>
                         
-                        <controls:DynamicFadeScrollViewer Grid.Row="4">
+                        <controls:DynamicFadeScrollViewer Grid.Row="2">
                             <ItemsControl ItemsSource="{Binding SelectedMap.SelectedMaps, Mode=TwoWay}"
                                           HorizontalAlignment="Stretch">
                                 <ItemsControl.ItemTemplate>
@@ -158,13 +137,13 @@
                             </ItemsControl>
                         </controls:DynamicFadeScrollViewer>
 
-                        <TextBlock Grid.Row="4" Text="No Grids Selected" TextAlignment="Center" FontFamily="{StaticResource SFTextRegular}"
+                        <TextBlock Grid.Row="2" Text="No Grids Selected" TextAlignment="Center" FontFamily="{StaticResource SFTextRegular}"
                                    Classes="TextFillColorSecondaryBrush"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding !SelectedMap.SelectedMaps.Count}">
                         </TextBlock>
                         
-                        <Grid Grid.Row="6" VerticalAlignment="Bottom">
+                        <Grid Grid.Row="4" VerticalAlignment="Bottom">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="{ext:Space 1}" />
@@ -355,74 +334,104 @@
                 </Grid>
                 
                 <Grid Grid.Column="0" Margin="{ext:Space 1}">
-                    <Border x:Name="MapBorder" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource FPContentCardBackground}"
-                            Height="{Binding $self.Bounds.Width}" VerticalAlignment="Top">
-                        <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
-                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                 RenderTransform="{Binding MapTransform}" PointerWheelChanged="OnScrollWheel"
-                                 PointerMoved="OnPointerMoved">
-                            <Grid>
-                                <Border CornerRadius="0" ClipToBounds="True">
-                                    <Image x:Name="MapImage"
-                                           SizeChanged="OnMapImageSizeChanged"
-                                           Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
-                                </Border>
-                                <controls:MapGridOverlay x:Name="GridOverlay"
-                                                         Map="{Binding SelectedMap}"
-                                                         Width="{Binding Bounds.Width, ElementName=MapImage}"
-                                                         Height="{Binding Bounds.Height, ElementName=MapImage}" />
-                                <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
-                                              IsHitTestVisible="False"
-                                              IsVisible="{Binding SelectedMap.ShowPOIs}"
-                                              Width="{Binding Bounds.Width, ElementName=MapImage}"
-                                              Height="{Binding Bounds.Height, ElementName=MapImage}">
-                                    <ItemsControl.ItemContainerTheme>
-                                        <ControlTheme TargetType="ContentPresenter" x:DataType="map:MapPOI">
-                                            <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
-                                            <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
-                                        </ControlTheme>
-                                    </ItemsControl.ItemContainerTheme>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="map:MapPOI">
-                                            <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}"
-                                                  IsHitTestVisible="False">
-                                                <controls:OutlinedTextBlock Text="{Binding Name}"
-                                                                            FontFamily="{StaticResource TimeWasterFontFamily}"
-                                                                            FontSize="{Binding FontSize}"
-                                                                            Fill="White"
-                                                                            Stroke="Black"
-                                                                            StrokeThickness="{Binding StrokeThickness}"
-                                                                            HorizontalAlignment="Center"
-                                                                            VerticalAlignment="Center" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <Canvas />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-                            </Grid>
-                        </Viewbox>
-                    </Border>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="{ext:Space 1}" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                    <Grid Height="{Binding Bounds.Width, ElementName=MapBorder}" VerticalAlignment="Top">
-                        <StackPanel Orientation="Horizontal" Spacing="{ext:Space 1}"
-                                    HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                                    Margin="{ext:Space 0, 0, 0, 1}" IsVisible="{Binding !UseMapInfoCreator}">
-                            <ToggleButton Content="{controls:IconText 'Include Terrain', Landscape}" IsCheckedChanged="OnMainLevelIncludeChanged"
-                                          IsChecked="{Binding SelectedMap.IncludeMainLevel}" />
-                            <ToggleButton Content="{controls:IconText 'Show POIs', MapMarker}"
-                                          IsVisible="{Binding !!SelectedMap.POIs.Count}"
-                                          IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
-                        </StackPanel>
+                    <Grid Grid.Row="0" IsVisible="{Binding !UseMapInfoCreator}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{ext:Space 1}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{ext:Space 1}" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{ext:Space 1}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" HorizontalAlignment="Stretch"
+                                ToolTip.Tip="Select All Maps"
+                                Command="{Binding SelectedMap.SelectAllMapsCommand}"
+                                Content="{controls:IconText 'Select All', CheckAll}" />
+                        <Button Grid.Column="2" HorizontalAlignment="Stretch"
+                                ToolTip.Tip="Clear Selected Maps"
+                                Command="{Binding SelectedMap.ClearSelectedMapsCommand}"
+                                IsEnabled="{Binding !!SelectedMap.SelectedMaps.Count}"
+                                Content="{controls:IconText 'Clear Selected', Broom}" />
+                        <ToggleButton Grid.Column="4" HorizontalAlignment="Stretch"
+                                      Content="{controls:IconText 'Include Terrain', Landscape}"
+                                      IsChecked="{Binding SelectedMap.IncludeMainLevel}"
+                                      IsCheckedChanged="OnMainLevelIncludeChanged" />
+                        <ToggleButton Grid.Column="6" HorizontalAlignment="Stretch"
+                                      Content="{controls:IconText 'Show POIs', MapMarker}"
+                                      IsEnabled="{Binding !!SelectedMap.POIs.Count}"
+                                      IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
                     </Grid>
 
-                    <TextBlock Text="A preview of this map is not available."
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Classes="BodyTextBlockStyle TextFillColorSecondaryBrush"
-                               IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay}" />
+                    <Grid Grid.Row="2">
+                        <Border x:Name="MapBorder" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource FPContentCardBackground}"
+                                Height="{Binding $self.Bounds.Width}" VerticalAlignment="Top">
+                            <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                     RenderTransform="{Binding MapTransform}" PointerWheelChanged="OnScrollWheel"
+                                     PointerMoved="OnPointerMoved">
+                                <Grid>
+                                    <Border CornerRadius="0" ClipToBounds="True">
+                                        <Image x:Name="MapImage"
+                                               SizeChanged="OnMapImageSizeChanged"
+                                               Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
+                                    </Border>
+                                    <controls:MapGridOverlay x:Name="GridOverlay"
+                                                             Map="{Binding SelectedMap}"
+                                                             Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                                             Height="{Binding Bounds.Height, ElementName=MapImage}" />
+                                    <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
+                                                  IsVisible="{Binding SelectedMap.ShowPOIs}"
+                                                  Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                                  Height="{Binding Bounds.Height, ElementName=MapImage}">
+                                        <ItemsControl.ItemContainerTheme>
+                                            <ControlTheme TargetType="ContentPresenter" x:DataType="map:MapPOI">
+                                                <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                                <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
+                                            </ControlTheme>
+                                        </ItemsControl.ItemContainerTheme>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="map:MapPOI">
+                                                <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}">
+                                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                            Background="Transparent" Cursor="Hand"
+                                                            PointerEntered="OnPOIPointerEntered"
+                                                            PointerExited="OnPOIPointerExited"
+                                                            PointerPressed="OnPOIPressed">
+                                                        <controls:OutlinedTextBlock Text="{Binding Name}"
+                                                                                    FontFamily="{StaticResource TimeWasterFontFamily}"
+                                                                                    FontSize="{Binding FontSize}"
+                                                                                    Fill="{Binding FillBrush}"
+                                                                                    Stroke="{Binding StrokeBrush}"
+                                                                                    StrokeThickness="{Binding StrokeThickness}"
+                                                                                    HorizontalAlignment="Center"
+                                                                                    VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <Canvas />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </Grid>
+                            </Viewbox>
+                        </Border>
+
+                        <TextBlock Text="A preview of this map is not available."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Classes="BodyTextBlockStyle TextFillColorSecondaryBrush"
+                                   IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay}" />
+                    </Grid>
                 </Grid>
             </Grid>
         </Grid>

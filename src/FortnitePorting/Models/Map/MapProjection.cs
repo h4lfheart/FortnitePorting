@@ -6,11 +6,11 @@ namespace FortnitePorting.Models.Map;
 
 public readonly record struct MapUVRect(double MinU, double MinV, double WidthU, double HeightV);
 
-public sealed record MapProjection(double CenterX, double CenterY, double OrthoWidth, bool Rotate90)
+public sealed record MapProjection(double CenterX, double CenterY, double OrthoWidth, bool Rotate90, bool RotateRaw90 = false)
 {
     public Vector2 WorldToUV(double worldX, double worldY) => Project(worldX, worldY, Rotate90);
 
-    public Vector2 WorldToRawUV(double worldX, double worldY) => Project(worldX, worldY, rotate90: false);
+    public Vector2 WorldToRawUV(double worldX, double worldY) => Project(worldX, worldY, RotateRaw90);
 
     public MapUVRect WorldBoundsToUVRect(FBox bounds)
     {

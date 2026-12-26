@@ -16,6 +16,7 @@ namespace FortnitePorting.Controls;
 public partial class MapGridOverlay : Control
 {
     private const double SelectedBorderWidth = 6.0;
+    private const double HighlightBorderWidth = 4.0;
     private const double HoverBorderWidth = 5.0;
     private const double MinDotSize = 3.0;
     private const double DotSizeRatio = 0.055;
@@ -23,6 +24,8 @@ public partial class MapGridOverlay : Control
     private const double SelectedFillOpacity = 0.40;
 
     private static readonly SolidColorBrush HoverFillBrush = SolidColorBrush.Parse("#66FFFFFF");
+    private static readonly SolidColorBrush HighlightFillBrush = SolidColorBrush.Parse("#44FFD166");
+    private static readonly SolidColorBrush HighlightBorderBrush = SolidColorBrush.Parse("#FFFFD166");
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
     [AvaStyledProperty] private WorldPartitionMap? _map;
@@ -113,6 +116,7 @@ public partial class MapGridOverlay : Control
         DrawCornerDots(context, grids);
         DrawHoverOverlay(context);
         DrawSelectedCells(context, grids);
+        DrawHighlightedCells(context, grids);
     }
 
     private WorldPartitionGrid? HitTestGrid(Point point)
@@ -177,6 +181,22 @@ public partial class MapGridOverlay : Control
             (a, b) => a.Status == b.Status,
             grid => grid.GridBrush,
             SelectedBorderWidth);
+    }
+
+    private static void DrawHighlightedCells(DrawingContext context, IReadOnlyList<WorldPartitionGrid> grids)
+    {
+        var highlighted = grids.Where(g => g.IsHighlighted).ToList();
+        if (highlighted.Count == 0) return;
+
+        foreach (var grid in highlighted)
+            context.FillRectangle(HighlightFillBrush, grid.CanvasRect);
+
+        DrawMergedRegionBorders(
+            context,
+            highlighted,
+            (_, _) => true,
+            _ => HighlightBorderBrush,
+            HighlightBorderWidth);
     }
 
     private static void DrawMergedRegionBorders(
@@ -283,7 +303,7 @@ public partial class MapGridOverlay : Control
         var grids = Map?.Grids;
         if (grids is null || grids.Count == 0) return;
 
-        _gridsSubscription = grids.Select(grid => grid.WhenAnyValue(g => g.GridBrush))
+        _gridsSubscription = grids.Select(grid => grid.WhenAnyValue(g => g.GridBrush, g => g.IsHighlighted))
             .Merge()
             .Skip(grids.Count)
             .Throttle(TimeSpan.FromMilliseconds(1))

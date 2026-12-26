@@ -55,6 +55,27 @@ public partial class MapView : ViewBase<MapViewModel>
         GridOverlay.InvalidateVisual();
     }
 
+    private void OnPOIPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is not Control { DataContext: MapPOI poi }) return;
+
+        ViewModel.SelectedMap?.SetHoveredPOI(poi);
+    }
+
+    private void OnPOIPointerExited(object? sender, PointerEventArgs e)
+    {
+        ViewModel.SelectedMap?.SetHoveredPOI(null);
+    }
+
+    private void OnPOIPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: MapPOI poi }) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+
+        ViewModel.SelectedMap?.TogglePOISelection(poi);
+        e.Handled = true;
+    }
+
     private async void OnMapPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control control) return;
