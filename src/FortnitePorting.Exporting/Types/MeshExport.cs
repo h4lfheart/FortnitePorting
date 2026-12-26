@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using CUE4Parse.GameTypes.FN.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Actor;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Component.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
@@ -310,10 +311,19 @@ public class MeshExport : BaseExport
             }
             case EExportType.World:
             {
-                if (asset is not UWorld world) break;
+                if (asset is ALandscapeProxy landscapeProxy)
+                {
+                    Name = landscapeProxy.Name;
+                    Meshes.AddRange(Context.Actor(landscapeProxy));
+                    break;
+                }
 
-                Name = world.Owner?.Name.SubstringAfterLast("/") ?? world.Name;
-                Meshes.AddRange(Context.World(world));
+                if (asset is UWorld world)
+                {
+                    Name = world.Owner?.Name.SubstringAfterLast("/") ?? world.Name;
+                    Meshes.AddRange(Context.World(world));
+                }
+
                 break;
             }
             case EExportType.Item:

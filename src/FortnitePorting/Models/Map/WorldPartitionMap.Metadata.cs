@@ -208,7 +208,7 @@ public partial class WorldPartitionMap
 
             var worldLocation = rowData.GetOrDefault<FVector>("WorldLocation");
             var uv = projection.WorldToUV(worldLocation.X, worldLocation.Y);
-            pois.Add(new MapPOI(tag, text, uv));
+            pois.Add(new MapPOI(tag, text.ToLower().TitleCase(), uv));
         }
 
         return pois;
