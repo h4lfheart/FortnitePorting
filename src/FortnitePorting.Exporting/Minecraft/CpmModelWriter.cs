@@ -238,25 +238,27 @@ public static class CpmModelWriter
 
         // CPM resolves parent links into a live tree. Reject cycles here rather
         // than writing a file that could fail during model resolution/rendering.
+        // This is iterative so even a deeply nested input cannot overflow the stack.
+        var parentById = cubes.ToDictionary(cube => cube.Id, cube => cube.ParentId);
         var visitState = new Dictionary<int, byte>(cubes.Count);
-        foreach (var cube in cubes)
-            Visit(cube.Id);
 
-        void Visit(int id)
+        foreach (var cube in cubes)
         {
-            if (visitState.TryGetValue(id, out var state))
+            var path = new List<int>();
+            var currentId = cube.Id;
+
+            while (currentId >= 10 && !visitState.TryGetValue(currentId, out _))
             {
-                if (state == 1)
-                    throw new InvalidDataException($"Cube hierarchy contains a cycle at cube {id}.");
-                if (state == 2)
-                    return;
+                visitState[currentId] = 1;
+                path.Add(currentId);
+                currentId = parentById[currentId];
             }
 
-            visitState[id] = 1;
-            var parentId = cubes.First(cube => cube.Id == id).ParentId;
-            if (parentId >= 10)
-                Visit(parentId);
-            visitState[id] = 2;
+            if (currentId >= 10 && visitState[currentId] == 1)
+                throw new InvalidDataException($"Cube hierarchy contains a cycle at cube {currentId}.");
+
+            foreach (var visitedId in path)
+                visitState[visitedId] = 2;
         }
     }
 
