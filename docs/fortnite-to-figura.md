@@ -30,7 +30,13 @@ The relevant Minecraft build is Figura `0.1.6+1.21.1` for NeoForge. Figura accep
 
 ### UI
 
-The Assets export menu now includes **Minecraft (Figura)**. The option currently accepts Outfit selections only, prompts for an output folder, and writes Figura avatar ZIPs there.
+The Assets export menu now includes **Minecraft (Figura)**. The option currently accepts Outfit selections only, prompts for an output folder, and writes Figura avatar ZIPs there. For automatic discovery, choose the Minecraft instance's `.minecraft/figura/avatars` folder as the destination.
+
+## Local use and multiplayer size limit
+
+Figura recognises a ZIP avatar containing `avatar.json` and Blockbench `.bbmodel` files. Avatars placed in `.minecraft/figura/avatars` are available in the local Figura wardrobe.
+
+Multiplayer is a separate step: Figura uploads the equipped avatar to its cloud backend for other Figura users to see. Figura's current default avatar-size limit is 100 KiB. A detailed Fortnite mesh plus its texture atlas will likely exceed that limit, so this initial exporter should be treated as a **local-avatar workflow** until a much more aggressive low-poly/low-resolution preset is implemented and measured against the cloud limit.
 
 ## Current limitations
 
