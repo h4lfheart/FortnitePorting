@@ -11,7 +11,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
 using Avalonia.VisualTree;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
@@ -34,9 +33,14 @@ public class SidebarItemDragDropEventArgs : RoutedEventArgs
 
 public partial class Sidebar : UserControl
 {
-    [AvaDirectProperty] private Control _header;
-    [AvaDirectProperty] private Control _footer;
-    [AvaDirectProperty] private ObservableCollection<ISidebarItem> _items = [];
+    [GeneratedDirectProperty]
+    public partial Control Header { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control Footer { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial ObservableCollection<ISidebarItem> Items { get; set; }
 
     public static readonly StyledProperty<ObservableCollection<ISidebarItem>> FlattenedItemsProperty =
         AvaloniaProperty.Register<Sidebar, ObservableCollection<ISidebarItem>>(nameof(FlattenedItems), new ObservableCollection<ISidebarItem>());
@@ -47,14 +51,8 @@ public partial class Sidebar : UserControl
         private set => SetValue(FlattenedItemsProperty, value);
     }
 
-    public static readonly StyledProperty<object?> SelectedItemProperty =
-        AvaloniaProperty.Register<Sidebar, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
-
-    public object? SelectedItem
-    {
-        get => GetValue(SelectedItemProperty);
-        set => SetValue(SelectedItemProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultBindingMode = BindingMode.TwoWay)]
+    public partial object? SelectedItem { get; set; }
 
     private SidebarItemButton? _selectedButton;
     private bool _isUpdatingSelection;
@@ -85,6 +83,7 @@ public partial class Sidebar : UserControl
 
     public Sidebar()
     {
+        Items = [];
         InitializeComponent();
 
         Items.CollectionChanged += OnItemsCollectionChanged;

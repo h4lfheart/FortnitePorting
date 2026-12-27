@@ -2,23 +2,35 @@ using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.Input;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
 public partial class SidebarItemGroup : UserControl, ISidebarItem
 {
-    [AvaDirectProperty] private string _title = string.Empty;
-    [AvaDirectProperty] private bool _isExpanded = true;
-    [AvaDirectProperty] private bool _isCollapsible = true;
-    [AvaDirectProperty] private Control? _headerContent;
-    [AvaDirectProperty] private MaterialIconKind _chevronIcon = MaterialIconKind.ChevronDown;
+    [GeneratedDirectProperty]
+    public partial string Title { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsExpanded { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsCollapsible { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? HeaderContent { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial MaterialIconKind ChevronIcon { get; set; }
 
     public ObservableCollection<ISidebarItem> Items { get; } = [];
 
     public SidebarItemGroup()
     {
+        Title = string.Empty;
+        IsExpanded = true;
+        IsCollapsible = true;
+        ChevronIcon = MaterialIconKind.ChevronDown;
         InitializeComponent();
         this.GetObservable(IsExpandedProperty).Subscribe(expanded =>
             ChevronIcon = expanded ? MaterialIconKind.ChevronDown : MaterialIconKind.ChevronRight);

@@ -8,26 +8,47 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
 public partial class SidebarItemButton : UserControl, ISidebarItem
 {
-    [AvaDirectProperty] private string _text;
-    [AvaDirectProperty] private MaterialIconKind? _icon;
-    [AvaDirectProperty] private Bitmap? _iconBitmap;
-    [AvaDirectProperty] private bool _isSelectable = true;
-    [AvaDirectProperty] private Control? _footer;
-    [AvaDirectProperty] private int _notificationCount = 0;
-    [AvaDirectProperty] private bool _isExpanded = false;
-    [AvaDirectProperty] private bool _hasItems = false;
-    [AvaDirectProperty] private MaterialIconKind _chevronIcon = MaterialIconKind.ChevronRight;
-    
-    [AvaStyledProperty] private bool _isSelected = false;
-    [AvaStyledProperty] private bool _isDragOver = false;
-    [AvaStyledProperty] private bool _canReorder = false;
+    [GeneratedDirectProperty]
+    public partial string Text { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial MaterialIconKind? Icon { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Bitmap? IconBitmap { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsSelectable { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? Footer { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial int NotificationCount { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsExpanded { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool HasItems { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial MaterialIconKind ChevronIcon { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool IsSelected { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool IsDragOver { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool CanReorder { get; set; }
 
     public ObservableCollection<ISidebarItem> Items { get; } = [];
     
@@ -53,6 +74,8 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
 
     public SidebarItemButton()
     {
+        IsSelectable = true;
+        ChevronIcon = MaterialIconKind.ChevronRight;
         InitializeComponent();
         
         DragDrop.SetAllowDrop(this, true);

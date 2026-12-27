@@ -26,47 +26,23 @@ public partial class ScrollingCardGrid : Canvas
     public static readonly StyledProperty<IEnumerable<ScrollingCardItem>> ItemsProperty =
         AvaloniaProperty.Register<ScrollingCardGrid, IEnumerable<ScrollingCardItem>>(nameof(Items), []);
 
-    public static readonly StyledProperty<double> CardGapProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, double>(nameof(CardGap), 16);
-
-    public static readonly StyledProperty<double> ImageOpacityProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, double>(nameof(ImageOpacity), 1);
-
-    public static readonly StyledProperty<ICommand?> CardCommandProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, ICommand?>(nameof(CardCommand));
-
-    public static readonly StyledProperty<bool> IsInteractiveProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, bool>(nameof(IsInteractive), true);
-
     public IEnumerable<ScrollingCardItem> Items
     {
         get => GetValue(ItemsProperty);
         set => SetValue(ItemsProperty, value);
     }
 
-    public double CardGap
-    {
-        get => GetValue(CardGapProperty);
-        set => SetValue(CardGapProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 16d)]
+    public partial double CardGap { get; set; }
 
-    public double ImageOpacity
-    {
-        get => GetValue(ImageOpacityProperty);
-        set => SetValue(ImageOpacityProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 1d)]
+    public partial double ImageOpacity { get; set; }
 
-    public ICommand? CardCommand
-    {
-        get => GetValue(CardCommandProperty);
-        set => SetValue(CardCommandProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ICommand? CardCommand { get; set; }
 
-    public bool IsInteractive
-    {
-        get => GetValue(IsInteractiveProperty);
-        set => SetValue(IsInteractiveProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = true)]
+    public partial bool IsInteractive { get; set; }
 
     private const int RowCount = 6;
     private const int DecodeWidth = 256;

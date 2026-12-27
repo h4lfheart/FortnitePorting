@@ -8,29 +8,14 @@ namespace FortnitePorting.Controls;
 
 public partial class ImageText : UserControl
 {
-    public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<ImageText, string>(nameof(Text), string.Empty);
+    [GeneratedStyledProperty(DefaultValue = "")]
+    public partial string Text { get; set; }
 
-    public string Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IImage Image { get; set; }
 
-    public static readonly StyledProperty<IImage> ImageProperty = AvaloniaProperty.Register<ImageText, IImage>(nameof(Image));
-
-    public IImage Image
-    {
-        get => GetValue(ImageProperty);
-        set => SetValue(ImageProperty, value);
-    }
-
-    public static readonly StyledProperty<int> ImageSizeProperty = AvaloniaProperty.Register<ImageText, int>(nameof(ImageSize), 20);
-
-    public int ImageSize
-    {
-        get => GetValue(ImageSizeProperty);
-        set => SetValue(ImageSizeProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 20)]
+    public partial int ImageSize { get; set; }
     
     public ImageText()
     {

@@ -27,7 +27,6 @@
         <PackageReference Include="Avalonia.Markup.Xaml.Loader" />
         <PackageReference Include="Avalonia.Themes.Fluent" />
         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" />
-        <PackageReference Include="AvaSourceGenerators" />
         <PackageReference Include="Clowd.Clipboard" />
         <PackageReference Include="Clowd.Clipboard.Gdi" />
         <PackageReference Include="CommunityToolkit.Mvvm" />

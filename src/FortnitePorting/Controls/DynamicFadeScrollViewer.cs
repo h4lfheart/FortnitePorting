@@ -8,58 +8,28 @@ using Avalonia.Metadata;
 
 namespace FortnitePorting.Controls;
 
-public class DynamicFadeScrollViewer : TemplatedControl
+public partial class DynamicFadeScrollViewer : TemplatedControl
 {
-    public static readonly StyledProperty<double> FadeThresholdProperty =
-        AvaloniaProperty.Register<DynamicFadeScrollViewer, double>(nameof(FadeThreshold), 25.0);
-
-    public static readonly StyledProperty<double> FadePercentageProperty =
-        AvaloniaProperty.Register<DynamicFadeScrollViewer, double>(nameof(FadePercentage), 0.05);
-
-    public static readonly StyledProperty<object?> ContentProperty =
-        AvaloniaProperty.Register<DynamicFadeScrollViewer, object?>(nameof(Content));
-
-    public static readonly StyledProperty<ScrollBarVisibility> HorizontalScrollBarVisibilityProperty =
-        ScrollViewer.HorizontalScrollBarVisibilityProperty.AddOwner<DynamicFadeScrollViewer>();
-
-    public static readonly StyledProperty<ScrollBarVisibility> VerticalScrollBarVisibilityProperty =
-        ScrollViewer.VerticalScrollBarVisibilityProperty.AddOwner<DynamicFadeScrollViewer>();
-
     public static readonly RoutedEvent<ScrollChangedEventArgs> ScrollChangedEvent =
         RoutedEvent.Register<DynamicFadeScrollViewer, ScrollChangedEventArgs>(
             nameof(ScrollChanged),
             RoutingStrategies.Bubble);
 
-    public double FadeThreshold
-    {
-        get => GetValue(FadeThresholdProperty);
-        set => SetValue(FadeThresholdProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 25.0)]
+    public partial double FadeThreshold { get; set; }
 
-    public double FadePercentage
-    {
-        get => GetValue(FadePercentageProperty);
-        set => SetValue(FadePercentageProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 0.05)]
+    public partial double FadePercentage { get; set; }
 
     [Content]
-    public object? Content
-    {
-        get => GetValue(ContentProperty);
-        set => SetValue(ContentProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial object? Content { get; set; }
 
-    public ScrollBarVisibility HorizontalScrollBarVisibility
-    {
-        get => GetValue(HorizontalScrollBarVisibilityProperty);
-        set => SetValue(HorizontalScrollBarVisibilityProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(ScrollViewer))]
+    public partial ScrollBarVisibility HorizontalScrollBarVisibility { get; set; }
 
-    public ScrollBarVisibility VerticalScrollBarVisibility
-    {
-        get => GetValue(VerticalScrollBarVisibilityProperty);
-        set => SetValue(VerticalScrollBarVisibilityProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(ScrollViewer))]
+    public partial ScrollBarVisibility VerticalScrollBarVisibility { get; set; }
 
     public event EventHandler<ScrollChangedEventArgs>? ScrollChanged
     {

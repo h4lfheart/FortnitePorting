@@ -12,7 +12,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 using Material.Icons.Avalonia;
 
@@ -25,17 +24,14 @@ public sealed class TabBarCloseRequestedEventArgs(object item) : EventArgs
 
 public partial class TabBar : UserControl
 {
-    [AvaStyledProperty] private IEnumerable? _itemsSource;
-    [AvaStyledProperty] private IDataTemplate? _itemTemplate;
+    [GeneratedStyledProperty]
+    public partial IEnumerable? ItemsSource { get; set; }
 
-    public static readonly StyledProperty<object?> SelectedItemProperty =
-        AvaloniaProperty.Register<TabBar, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
+    [GeneratedStyledProperty]
+    public partial IDataTemplate? ItemTemplate { get; set; }
 
-    public object? SelectedItem
-    {
-        get => GetValue(SelectedItemProperty);
-        set => SetValue(SelectedItemProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultBindingMode = BindingMode.TwoWay)]
+    public partial object? SelectedItem { get; set; }
 
     public event EventHandler<TabBarCloseRequestedEventArgs>? TabCloseRequested;
     public event EventHandler<object?>? SelectionChanged;

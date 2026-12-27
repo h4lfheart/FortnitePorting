@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CUE4Parse.UE4.Objects.Core.Math;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls.Material;
 
@@ -12,12 +11,19 @@ public readonly record struct LinearColorChannel(string Name, string Value);
 
 public partial class LinearColorViewer : UserControl
 {
-    [AvaDirectProperty] private FLinearColor _value;
-    [AvaDirectProperty] private IBrush _previewBrush = Brushes.Transparent;
-    [AvaDirectProperty] private IReadOnlyList<LinearColorChannel> _channels = [];
+    [GeneratedDirectProperty]
+    public partial FLinearColor Value { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial IBrush PreviewBrush { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial IReadOnlyList<LinearColorChannel> Channels { get; set; }
 
     public LinearColorViewer()
     {
+        PreviewBrush = Brushes.Transparent;
+        Channels = [];
         InitializeComponent();
         UpdateDisplay();
     }

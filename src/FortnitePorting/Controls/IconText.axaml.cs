@@ -8,29 +8,14 @@ namespace FortnitePorting.Controls;
 
 public partial class IconText : UserControl
 {
-    public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<IconText, string>(nameof(Text), string.Empty);
+    [GeneratedStyledProperty(DefaultValue = "")]
+    public partial string Text { get; set; }
 
-    public string Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial MaterialIconKind Icon { get; set; }
 
-    public static readonly StyledProperty<MaterialIconKind> IconProperty = AvaloniaProperty.Register<IconText, MaterialIconKind>(nameof(Icon));
-
-    public MaterialIconKind Icon
-    {
-        get => GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    public static readonly StyledProperty<int> IconSizeProperty = AvaloniaProperty.Register<IconText, int>(nameof(IconSize), 20);
-
-    public int IconSize
-    {
-        get => GetValue(IconSizeProperty);
-        set => SetValue(IconSizeProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 20)]
+    public partial int IconSize { get; set; }
     
     public IconText()
     {

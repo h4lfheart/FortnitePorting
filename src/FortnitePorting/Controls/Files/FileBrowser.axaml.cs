@@ -13,14 +13,14 @@ using FortnitePorting.Controls;
 using FortnitePorting.Controls.WrapPanel;
 using FortnitePorting.Models.Files;
 using FortnitePorting.Services;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Newtonsoft.Json;
 
 namespace FortnitePorting.Controls.Files;
 
 public partial class FileBrowser : UserControl
 {
-    [AvaDirectProperty] private FileBrowserContext _context;
+    [GeneratedDirectProperty]
+    public partial FileBrowserContext Context { get; set; }
 
     public event Action<TreeItem>? FileItemDoubleTapped;
 

@@ -1,12 +1,15 @@
+using Avalonia;
 using Avalonia.Controls;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls.ScrollingCards;
 
 public partial class ScrollingCardOverlay : UserControl
 {
-    [AvaStyledProperty] private string? _title;
-    [AvaStyledProperty] private string? _artist;
+    [GeneratedStyledProperty]
+    public partial string? Title { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial string? Artist { get; set; }
 
     public ScrollingCardOverlay()
     {

@@ -6,23 +6,11 @@ namespace FortnitePorting.Controls;
 
 public partial class WindowTitleBar : UserControl
 {
-    public static readonly StyledProperty<string?> TitleProperty =
-        AvaloniaProperty.Register<WindowTitleBar, string?>(nameof(Title));
+    [GeneratedStyledProperty]
+    public partial string? Title { get; set; }
 
-    public string? Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    public static readonly StyledProperty<bool> ShowMaximizeProperty =
-        AvaloniaProperty.Register<WindowTitleBar, bool>(nameof(ShowMaximize), true);
-
-    public bool ShowMaximize
-    {
-        get => GetValue(ShowMaximizeProperty);
-        set => SetValue(ShowMaximizeProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = true)]
+    public partial bool ShowMaximize { get; set; }
 
     public WindowTitleBar()
     {

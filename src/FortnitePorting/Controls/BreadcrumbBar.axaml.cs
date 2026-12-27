@@ -10,7 +10,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 using Material.Icons.Avalonia;
 
@@ -24,8 +23,11 @@ public sealed class BreadcrumbBarItemClickedEventArgs(object item, int index) : 
 
 public partial class BreadcrumbBar : UserControl
 {
-    [AvaStyledProperty] private IEnumerable? _itemsSource;
-    [AvaStyledProperty] private IDataTemplate? _itemTemplate;
+    [GeneratedStyledProperty]
+    public partial IEnumerable? ItemsSource { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial IDataTemplate? ItemTemplate { get; set; }
 
     public event EventHandler<BreadcrumbBarItemClickedEventArgs>? ItemClicked;
 

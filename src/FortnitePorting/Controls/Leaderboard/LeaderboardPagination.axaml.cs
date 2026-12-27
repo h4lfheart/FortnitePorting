@@ -6,32 +6,14 @@ namespace FortnitePorting.Controls.Leaderboard;
 
 public partial class LeaderboardPagination : UserControl
 {
-    public static readonly StyledProperty<string?> PageInfoProperty =
-        AvaloniaProperty.Register<LeaderboardPagination, string?>(nameof(PageInfo));
+    [GeneratedStyledProperty]
+    public partial string? PageInfo { get; set; }
 
-    public string? PageInfo
-    {
-        get => GetValue(PageInfoProperty);
-        set => SetValue(PageInfoProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ICommand? PreviousPageCommand { get; set; }
 
-    public static readonly StyledProperty<ICommand?> PreviousPageCommandProperty =
-        AvaloniaProperty.Register<LeaderboardPagination, ICommand?>(nameof(PreviousPageCommand));
-
-    public ICommand? PreviousPageCommand
-    {
-        get => GetValue(PreviousPageCommandProperty);
-        set => SetValue(PreviousPageCommandProperty, value);
-    }
-
-    public static readonly StyledProperty<ICommand?> NextPageCommandProperty =
-        AvaloniaProperty.Register<LeaderboardPagination, ICommand?>(nameof(NextPageCommand));
-
-    public ICommand? NextPageCommand
-    {
-        get => GetValue(NextPageCommandProperty);
-        set => SetValue(NextPageCommandProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ICommand? NextPageCommand { get; set; }
 
     public LeaderboardPagination()
     {
