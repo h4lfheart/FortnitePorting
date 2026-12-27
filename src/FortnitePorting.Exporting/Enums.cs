@@ -22,6 +22,10 @@ public enum EExportLocation
     [Description("Custom Folder")]
     [Icon(MaterialIconKind.FolderEdit)]
     CustomFolder,
+
+    [Description("Minecraft (Figura)")]
+    [Icon(MaterialIconKind.Cube)]
+    Figura,
 }
 
 public enum EExportType
