@@ -16,7 +16,7 @@ The relevant Minecraft build is Figura `0.1.6+1.21.1` for NeoForge. Figura accep
 ### Output and geometry
 
 - `FiguraAvatarWriter` creates a Blockbench 4.10 free-format project containing native mesh elements and embeds the atlas PNG as a data URI.
-- The model uses Figura's recognised player group names: `Head`, `Body`, `RightArm`, `LeftArm`, `RightLeg`, and `LeftLeg`.
+- The Blockbench writer supports Figura's recognised player group names (`Head`, `Body`, `RightArm`, `LeftArm`, `RightLeg`, and `LeftLeg`). The current Fortnite part mapping emits `Head` for head/face/hat parts and `Body` for body/backpack/tail/gameplay parts; limb-specific mapping is not implemented yet.
 - `FiguraMeshConverter` reads a Fortnite `SkeletalMeshDto`, uses the first non-Nanite LOD, converts triangle indices and UV coordinates, and maps Unreal centimetres to Blockbench model units.
 - `FiguraTextureAtlasBuilder` packs diffuse maps into one power-of-two PNG atlas. It uses a 2048-pixel atlas width, a 4096-pixel maximum height, and scales source maps down to a maximum side of 512 pixels.
 
@@ -25,7 +25,7 @@ The relevant Minecraft build is Figura `0.1.6+1.21.1` for NeoForge. Figura accep
 - `ExportContext.ExportFiguraOutfit` resolves the Outfit's `BaseCharacterParts`, with the same HeroDefinition specialization fallback used by the normal Outfit exporter.
 - Each character part's skeletal mesh and material slots are read.
 - Character-part `MaterialOverrides` are applied to the atlas material lookup.
-- Diffuse textures are decoded through CUE4Parse; a diffuse-color fallback is used if a diffuse texture cannot be found or decoded.
+- BaseColor/diffuse textures are resolved through CUE4Parse's layered material-parameter resolver; a material tint fallback is used if a texture cannot be found or decoded.
 - The exporter writes one local `.zip` avatar per selected Outfit.
 
 ### UI
