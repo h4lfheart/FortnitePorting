@@ -1,48 +1,77 @@
-name: Build Commit
+name: Build Fortnite Porting
 
 on:
   push:
     branches:
       - '**'
+  pull_request:
+    branches:
+      - '**'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Build Windows x64
     runs-on: windows-latest
+    timeout-minutes: 45
 
     steps:
-      - name: GIT Checkout
+      - name: Checkout repository and submodules
         uses: actions/checkout@v4
         with:
-          submodules: 'recursive'
+          submodules: recursive
 
-      - name: Fetch Submodules Recursively
-        run: git submodule update --init --recursive
-
-      - name: .NET 10 Setup
+      - name: Install .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: .NET Restore
+      - name: Restore solution
         run: dotnet restore ./src/FortnitePorting.slnx
-      
-      - name: Get Version
-        shell: bash
-        run: echo "FP_VERSION=4.0.0-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
-      - name: .NET Publish
+      - name: Build solution
+        run: dotnet build ./src/FortnitePorting.slnx --configuration Release --no-restore
+
+      - name: Set build version
+        shell: pwsh
         run: |
-          dotnet publish ./src/FortnitePorting -c Release --self-contained -r win-x64 -o "./Release" `
-            -p:PublishSingleFile=true `
-            -p:DebugType=None `
-            -p:DebugSymbols=false `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:Version=${{ env.FP_VERSION }}
+          $shortSha = "${{ github.sha }}".Substring(0, 7)
+          "FP_VERSION=4.0.0-$shortSha" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Upload Build Artifact
+      - name: Publish self-contained Windows application
+        run: >
+          dotnet publish ./src/FortnitePorting/FortnitePorting.csproj
+          --configuration Release
+          --no-restore
+          --self-contained true
+          --runtime win-x64
+          --output ./Release
+          -p:PublishSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ env.FP_VERSION }}
+
+      - name: Verify published executable
+        shell: pwsh
+        run: |
+          $exe = "./Release/FortnitePorting.exe"
+          if (!(Test-Path $exe)) {
+            throw "Build did not produce $exe"
+          }
+          Get-Item $exe | Select-Object Name, Length, LastWriteTime
+
+      - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FortnitePorting-${{ github.sha }}
-          path: ./Release/FortnitePorting.exe
+          name: FortnitePorting-Windows-x64-${{ github.sha }}
+          path: ./Release/
+          if-no-files-found: error
           retention-days: 30
