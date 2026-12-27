@@ -51,6 +51,10 @@ The native CPM writer is still in the branch at:
 
 CPM is useful as a secondary, more cube-oriented export. It is not the recommended primary target for Fortnite skins because arbitrary triangle meshes must be approximated as cubes and therefore lose surface detail.
 
+## Validation status
+
+The current branch has not yet been compiled or tested in Minecraft. The local execution environment used for this implementation does not have the .NET 10 SDK installed, and GitHub Actions has not reported a run for the branch head. Treat this as an implementation checkpoint, not a confirmed working release.
+
 ## Validation checklist
 
 Before calling this feature stable:
