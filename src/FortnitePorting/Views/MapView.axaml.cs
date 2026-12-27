@@ -76,6 +76,10 @@ public partial class MapView : ViewBase<MapViewModel>
         e.Handled = true;
     }
 
+    private void OnZoomInClicked(object? sender, RoutedEventArgs e) => ZoomBy(1.25);
+
+    private void OnZoomOutClicked(object? sender, RoutedEventArgs e) => ZoomBy(1.0 / 1.25);
+
     private async void OnMapPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control control) return;
@@ -90,15 +94,27 @@ public partial class MapView : ViewBase<MapViewModel>
 
         var scaleFactor = e.Delta.Y > 0 ? 1.1 : 1.0 / 1.1;
         var position = e.GetPosition(control) - new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
+        ZoomBy(scaleFactor, position);
+    }
 
-        var newMatrix = ScaleMatrixAtPoint(ViewModel.MapMatrix, scaleFactor, position.X, position.Y);
+    private void ZoomBy(double scaleFactor, Point? center = null)
+    {
+        var currentScale = ViewModel.MapMatrix.ScaleX();
+        if (scaleFactor > 1 && currentScale >= MapViewModel.MaxZoomScale) return;
+
+        var targetScale = currentScale * scaleFactor;
+        if (targetScale > MapViewModel.MaxZoomScale)
+            scaleFactor = MapViewModel.MaxZoomScale / currentScale;
+
+        var origin = center ?? new Point(0, 0);
+        var newMatrix = ScaleMatrixAtPoint(ViewModel.MapMatrix, scaleFactor, origin.X, origin.Y);
         if (newMatrix.ScaleX() <= 1 || newMatrix.ScaleY() <= 1)
         {
             ViewModel.MapMatrix = Matrix.Identity;
         }
         else
         {
-            ViewModel.MapMatrix = ClampBounds(newMatrix, control.Bounds.Width, control.Bounds.Height);
+            ViewModel.MapMatrix = ClampBounds(newMatrix, MapBox.Bounds.Width, MapBox.Bounds.Height);
         }
     }
 
@@ -151,23 +167,6 @@ public partial class MapView : ViewBase<MapViewModel>
         if (control.DataContext is not WorldPartitionGridMap map) return;
 
         ViewModel.SelectedMap.SelectedMaps.Remove(map);
-    }
-
-    private void OnMainLevelIncludeChanged(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not ToggleButton button) return;
-
-        var mapPath = ViewModel.SelectedMap.MapInfo.MapPath;
-        if (button.IsChecked ?? false)
-        {
-            ViewModel.SelectedMap.SelectedMaps.Add(new WorldPartitionGridMap(mapPath));
-        }
-        else
-        {
-            ViewModel.SelectedMap.SelectedMaps.RemoveAll(map => map.Path.Equals(mapPath));
-        }
-        
-        ViewModel.SelectedMap.IncludeMainLevel = button.IsChecked ?? false;
     }
 
     private void OnAddMapPressed(object? sender, EventArgs e)

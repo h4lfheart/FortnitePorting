@@ -31,6 +31,9 @@ public partial class MapGridOverlay : Control
     [AvaStyledProperty] private WorldPartitionMap? _map;
 
     private WorldPartitionGrid? _hoveredGrid;
+    private WorldPartitionGrid? _lastPaintedGrid;
+    private bool _isPainting;
+    private bool _paintSelectionState;
     private IDisposable? _mapSubscription;
     private IDisposable? _gridsSubscription;
 
@@ -46,6 +49,8 @@ public partial class MapGridOverlay : Control
         if (change.Property == MapProperty)
         {
             _hoveredGrid = null;
+            _lastPaintedGrid = null;
+            _isPainting = false;
             Cursor = null;
             SubscribeToMap();
             InvalidateVisual();
@@ -73,6 +78,19 @@ public partial class MapGridOverlay : Control
         base.OnPointerMoved(e);
 
         var hit = HitTestGrid(e.GetPosition(this));
+        if (_isPainting)
+        {
+            _hoveredGrid = hit;
+            if (hit is not null && !ReferenceEquals(hit, _lastPaintedGrid))
+            {
+                _lastPaintedGrid = hit;
+                Map?.SetGridSelection(hit, _paintSelectionState);
+                InvalidateVisual();
+            }
+
+            return;
+        }
+
         if (ReferenceEquals(hit, _hoveredGrid)) return;
 
         _hoveredGrid = hit;
@@ -84,7 +102,7 @@ public partial class MapGridOverlay : Control
     {
         base.OnPointerExited(e);
 
-        if (_hoveredGrid is null) return;
+        if (_isPainting || _hoveredGrid is null) return;
 
         _hoveredGrid = null;
         Cursor = null;
@@ -99,11 +117,38 @@ public partial class MapGridOverlay : Control
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
 
         var hit = HitTestGrid(e.GetPosition(this));
-        if (hit is null) return;
+        _paintSelectionState = hit is null || !hit.IsSelected;
+        _isPainting = true;
+        _lastPaintedGrid = hit;
 
-        Map.ToggleGridSelection(hit);
-        InvalidateVisual();
+        if (hit is not null)
+        {
+            Map.SetGridSelection(hit, _paintSelectionState);
+            InvalidateVisual();
+        }
+
+        e.Pointer.Capture(this);
         e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+
+        if (!_isPainting) return;
+
+        _isPainting = false;
+        _lastPaintedGrid = null;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+
+        _isPainting = false;
+        _lastPaintedGrid = null;
     }
 
     public override void Render(DrawingContext context)
@@ -146,7 +191,7 @@ public partial class MapGridOverlay : Control
                 Point[] corners = [rect.TopLeft, rect.TopRight, rect.BottomLeft, rect.BottomRight];
                 foreach (var corner in corners)
                 {
-                    var key = new PixelPoint((int)Math.Round(corner.X), (int)Math.Round(corner.Y));
+                    var key = new PixelPoint((int) Math.Round(corner.X), (int) Math.Round(corner.Y));
                     if (!seen.Add(key)) continue;
 
                     context.DrawEllipse(Brushes.White, null, corner, radius, radius);
