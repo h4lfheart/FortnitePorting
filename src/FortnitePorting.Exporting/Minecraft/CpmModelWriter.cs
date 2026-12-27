@@ -235,6 +235,29 @@ public static class CpmModelWriter
             ValidateScale(cube.MeshScale ?? Vector3.One, $"cube {cube.Id} mesh scale");
             ValidateScale(cube.Scale ?? Vector3.One, $"cube {cube.Id} scale");
         }
+
+        // CPM resolves parent links into a live tree. Reject cycles here rather
+        // than writing a file that could fail during model resolution/rendering.
+        var visitState = new Dictionary<int, byte>(cubes.Count);
+        foreach (var cube in cubes)
+            Visit(cube.Id);
+
+        void Visit(int id)
+        {
+            if (visitState.TryGetValue(id, out var state))
+            {
+                if (state == 1)
+                    throw new InvalidDataException($"Cube hierarchy contains a cycle at cube {id}.");
+                if (state == 2)
+                    return;
+            }
+
+            visitState[id] = 1;
+            var parentId = cubes.First(cube => cube.Id == id).ParentId;
+            if (parentId >= 10)
+                Visit(parentId);
+            visitState[id] = 2;
+        }
     }
 
     private static void ValidateRootBindings(
@@ -247,8 +270,8 @@ public static class CpmModelWriter
 
         foreach (var root in roots)
         {
-            if (root.Part == PlayerModelPart.CustomPart)
-                throw new InvalidDataException("CustomPart cannot be used as a RootInfo target.");
+            if ((byte)root.Part > (byte)PlayerModelPart.RightLeg)
+                throw new InvalidDataException("RootInfo targets must be one of CPM's six vanilla player parts.");
 
             if (!seen.Add(root.SourceCubeId))
                 throw new InvalidDataException($"Cube {root.SourceCubeId} has more than one RootInfo binding.");
@@ -457,7 +480,9 @@ public static class CpmModelWriter
         if (!float.IsFinite(value))
             throw new InvalidDataException("Scale values must be finite.");
 
-        var encoded = (short)Math.Clamp((int)(value * CoordinateDivisor), short.MinValue, short.MaxValue);
+        var scaled = (double)value * CoordinateDivisor;
+        var clamped = Math.Clamp(scaled, (double)short.MinValue, (double)short.MaxValue);
+        var encoded = (short)(int)clamped;
         WriteInt16BigEndian(output, encoded);
     }
 
