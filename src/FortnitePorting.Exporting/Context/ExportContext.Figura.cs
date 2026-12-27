@@ -163,15 +163,18 @@ public partial class ExportContext
 
     private void AddMaterialTexture(FiguraTextureAtlasBuilder atlas, string key, UMaterialInterface? material)
     {
-        var parameters = new CMaterialParams();
-        material?.GetParams(parameters);
+        var parameters = new CMaterialParams2();
+        material?.GetParams(parameters, EMaterialDepth.AllLayers);
 
-        if (parameters.Diffuse is { } diffuseReference &&
-            diffuseReference.TryLoad(out UTexture texture))
+        var diffuseNames = CMaterialParams2.Diffuse[0]
+            .Append(CMaterialParams2.FallbackDiffuse)
+            .ToArray();
+
+        if (parameters.TryGetTexture2d(out var diffuseTexture, diffuseNames))
         {
             try
             {
-                var decoded = texture.Decode(FileExportOptions);
+                var decoded = diffuseTexture.Decode(FileExportOptions);
                 if (decoded is not null)
                 {
                     atlas.AddTexture(key, decoded.ToSkBitmap());
@@ -180,11 +183,15 @@ public partial class ExportContext
             }
             catch (Exception exception)
             {
-                Log.Warning(exception, "Could not decode diffuse texture for Figura material {Material}; using its diffuse color", material?.Name ?? "Unknown");
+                Log.Warning(exception, "Could not decode diffuse texture for Figura material {Material}; using its base-color tint", material?.Name ?? "Unknown");
             }
         }
 
-        atlas.AddSolidColor(key, parameters.DiffuseColor);
+        FLinearColor? diffuseColor = null;
+        if (parameters.TryGetLinearColor(out var color, CMaterialParams2.DiffuseColors[0]))
+            diffuseColor = color;
+
+        atlas.AddSolidColor(key, diffuseColor);
     }
 
     private sealed record FiguraPartDescriptor(
