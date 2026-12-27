@@ -70,7 +70,6 @@ public partial class ExportContext
                 DisplayName: $"{outfit.Name}_{type}_{partIndex}",
                 Mesh: skeletalMesh,
                 PartType: type,
-                MeshPath: skeletalMesh.GetPathName(),
                 MaterialKeys: slotKeys,
                 DefaultMaterialKey: defaultKey));
         }
@@ -192,7 +191,6 @@ public partial class ExportContext
         string DisplayName,
         USkeletalMesh Mesh,
         EFortCustomPartType PartType,
-        string MeshPath,
         IReadOnlyDictionary<int, string> MaterialKeys,
         string DefaultMaterialKey);
 }
