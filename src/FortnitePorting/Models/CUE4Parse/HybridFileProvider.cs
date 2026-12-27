@@ -58,9 +58,6 @@ public class HybridFileProvider : AbstractVfsFileProvider
         }
     }
 
-    private static FileStream OpenShared(string path) =>
-        new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
     public async Task RegisterFiles(DirectoryInfo directory)
     {
         foreach (var file in directory.EnumerateFiles("*.*", EnumerationOptions))
@@ -70,7 +67,7 @@ public class HybridFileProvider : AbstractVfsFileProvider
             var extension = file.Extension.SubstringAfter('.').ToLower();
             if (extension is "pak" or "utoc")
             {
-                RegisterVfs(file.FullName, [ OpenShared(file.FullName) ], it => new FStreamArchive(it, OpenShared(it), Versions));
+                RegisterVfs(file.FullName);
             }
 
             if (extension is "uondemandtoc" && LoadOnDemandTocs)
