@@ -321,7 +321,7 @@ public static class FiguraAvatarWriter
         if (model.Length == 0)
             throw new InvalidDataException("The Blockbench model is empty.");
 
-        using var document = JsonDocument.Parse(model);
+        using var document = JsonDocument.Parse(model.ToArray());
         var root = document.RootElement;
 
         if (!root.TryGetProperty("meta", out var meta) ||
