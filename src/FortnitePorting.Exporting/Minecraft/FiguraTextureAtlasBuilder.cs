@@ -30,9 +30,11 @@ public sealed class FiguraTextureAtlasBuilder : IDisposable
     {
         public Vector2 Map(Vector2 normalizedUv)
         {
+            // Map UV edges to texel centres so linear filtering does not sample
+            // the white padding immediately outside this atlas region.
             return new Vector2(
-                X + Math.Clamp(normalizedUv.X, 0f, 1f) * Width,
-                Y + Math.Clamp(normalizedUv.Y, 0f, 1f) * Height);
+                X + 0.5f + Math.Clamp(normalizedUv.X, 0f, 1f) * Math.Max(0, Width - 1),
+                Y + 0.5f + Math.Clamp(normalizedUv.Y, 0f, 1f) * Math.Max(0, Height - 1));
         }
     }
 
@@ -62,8 +64,8 @@ public sealed class FiguraTextureAtlasBuilder : IDisposable
 
     public void AddSolidColor(string key, FLinearColor? color)
     {
-        var c = color ?? new FLinearColor(1f, 1f, 1f, 1f);
-        var skColor = new SKColor(ToByte(c.R), ToByte(c.G), ToByte(c.B), ToByte(c.A));
+        var c = color?.ToFColor(true) ?? new FColor(255, 255, 255, 255);
+        var skColor = new SKColor(c.R, c.G, c.B, c.A);
         var bitmap = new SKBitmap(16, 16, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         bitmap.Erase(skColor);
         AddTexture(key, bitmap);
@@ -184,12 +186,6 @@ public sealed class FiguraTextureAtlasBuilder : IDisposable
         while (result < value && result < MaximumAtlasHeight)
             result <<= 1;
         return result;
-    }
-
-    private static byte ToByte(float value)
-    {
-        if (!float.IsFinite(value)) return byte.MaxValue;
-        return (byte)Math.Clamp((int)MathF.Round(value * 255f), 0, byte.MaxValue);
     }
 
     private sealed record PackedTexture(string Key, SKBitmap Source, SKSizeI Size);
