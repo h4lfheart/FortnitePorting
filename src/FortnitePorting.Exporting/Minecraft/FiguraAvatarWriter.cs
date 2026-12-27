@@ -93,7 +93,7 @@ public static class FiguraAvatarWriter
             {
                 var elementUuid = NewUuid();
                 elementIds.Add(elementUuid);
-                elements.Add(CreateMeshElement(part, elementUuid, textureUuid));
+                elements.Add(CreateMeshElement(part, elementUuid));
             }
 
             // Figura detects special parent behaviour from the exact group name.
@@ -202,7 +202,12 @@ public static class FiguraAvatarWriter
             using (var file = new FileStream(temporaryPath, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
             using (var archive = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: false))
             {
-                WriteEntry(archive, "avatar.json", Encoding.UTF8.GetBytes("{}"));
+                var metadata = JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    name = avatarName,
+                    description = "Imported from Fortnite Porting"
+                }, JsonOptions);
+                WriteEntry(archive, "avatar.json", metadata);
                 WriteEntry(archive, "models/fortnite_outfit.bbmodel", blockbenchModel.ToArray());
 
                 if (icon.Length > 0)
@@ -219,7 +224,7 @@ public static class FiguraAvatarWriter
         }
     }
 
-    private static object CreateMeshElement(MeshPart part, string elementUuid, string textureUuid)
+    private static object CreateMeshElement(MeshPart part, string elementUuid)
     {
         var vertexKeys = new string[part.Vertices.Count];
         var vertices = new Dictionary<string, float[]>(part.Vertices.Count, StringComparer.Ordinal);
