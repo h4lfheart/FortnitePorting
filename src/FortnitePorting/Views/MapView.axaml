@@ -1,339 +1,56 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:viewModels="clr-namespace:FortnitePorting.ViewModels"
-             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
              xmlns:material="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:fortnitePorting="clr-namespace:FortnitePorting"
+             xmlns:controls="clr-namespace:FortnitePorting.Controls"
+             xmlns:viewModels="clr-namespace:FortnitePorting.ViewModels"
              xmlns:fpExport="clr-namespace:FortnitePorting;assembly=FortnitePorting.Exporting"
              xmlns:map="clr-namespace:FortnitePorting.Models.Map"
              xmlns:views="clr-namespace:FortnitePorting.Views"
              xmlns:sidebar="clr-namespace:FortnitePorting.Controls.Navigation.Sidebar"
              xmlns:loading="clr-namespace:FortnitePorting.Controls.Loading"
              xmlns:tables="clr-namespace:FortnitePorting.Models.Supabase.Tables"
-             d:DesignHeight="770" d:DesignWidth="1160"
+             mc:Ignorable="d" d:DesignHeight="770" d:DesignWidth="1160"
              x:Class="FortnitePorting.Views.MapView"
              x:DataType="viewModels:MapViewModel">
 
     <Grid>
         <Grid IsVisible="{Binding !IsLoading, FallbackValue=False}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="7*"/>
+                <ColumnDefinition Width="*" MinWidth="225" />
+                <ColumnDefinition Width="6*" />
             </Grid.ColumnDefinitions>
-            
+
             <sidebar:Sidebar Grid.Column="0"
                              SelectedItem="{Binding SelectedMap, Mode=TwoWay}">
                 <sidebar:Sidebar.Items>
-                    <sidebar:SidebarItemText Text="Maps"/>
-                    <sidebar:SidebarItemsSource ItemsSource="{Binding Maps}">
-                        <sidebar:SidebarItemsSource.ItemTemplate>
-                            <DataTemplate x:DataType="map:WorldPartitionMap">
-                                <sidebar:SidebarItemButton Text="{Binding MapInfo.Name}" IconBitmap="{Binding MapBitmap}" Icon="Map" Tag="{Binding}"/>
-                            </DataTemplate>
-                        </sidebar:SidebarItemsSource.ItemTemplate>
-                    </sidebar:SidebarItemsSource>
+                    <sidebar:SidebarItemsSource ItemsSource="{Binding SidebarItems}" />
                     <sidebar:SidebarItemButton Text="Add Map" Icon="Plus" ItemPressed="OnAddMapPressed" IsSelectable="False"
-                                               IsVisible="{Binding SupaBase.Permissions.Role, Converter={StaticResource EnumGreaterOrEqual}, ConverterParameter={x:Static tables:ESupabaseRole.Staff}}"/>
+                                               IsVisible="{Binding SupaBase.Permissions.Role, Converter={StaticResource EnumGreaterOrEqual}, ConverterParameter={x:Static tables:ESupabaseRole.Staff}}" />
                 </sidebar:Sidebar.Items>
                 <sidebar:Sidebar.Footer>
                     <StackPanel Spacing="{ext:Space 1}">
                         <Button HorizontalAlignment="Stretch" Content="{controls:IconText 'Reload Maps', Reload}"
                                 IsEnabled="{Binding !IsLoading}"
-                                Command="{Binding ReloadMapsCommand}"/>
+                                Command="{Binding ReloadMapsCommand}" />
 
                         <ToggleButton HorizontalAlignment="Stretch" Content="{controls:IconText 'Map Creator', Paintbrush}"
-                                                                           IsChecked="{Binding UseMapInfoCreator}"
-                                                                           IsVisible="{Binding SupaBase.Permissions.Role, Converter={StaticResource EnumGreaterOrEqual}, ConverterParameter={x:Static tables:ESupabaseRole.Staff}}"/>
-                        
+                                      IsChecked="{Binding UseMapInfoCreator}"
+                                      IsVisible="{Binding SupaBase.Permissions.Role, Converter={StaticResource EnumGreaterOrEqual}, ConverterParameter={x:Static tables:ESupabaseRole.Staff}}" />
                     </StackPanel>
                 </sidebar:Sidebar.Footer>
             </sidebar:Sidebar>
-            
-            <Grid Grid.Column="1" ColumnDefinitions="2* *">
-                <Grid Grid.Column="1" Margin="{ext:Space 1, 2, 1, 1}"
-                      VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsVisible="{Binding !UseMapInfoCreator}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="{ext:Space 4}" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" VerticalAlignment="Top">
-                        <TextBlock Text="Textures" Classes="BodyStrongTextBlockStyle" Margin="{ext:Space 0, 0, 0, 2}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid Grid.Column="1" Margin="{ext:Space 0, 1, 1, 1}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{ext:Space 1}" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
 
-                        <SplitButton HorizontalAlignment="Stretch" Command="{Binding SelectedMap.ExportImageCommand}">
-                            <SplitButton.Flyout>
-                                <MenuFlyout
-                                    ItemsSource="{ext:EnumToItemsSource {x:Type map:EMapTextureExportType}}">
-                                    <MenuFlyout.ItemContainerTheme>
-                                        <ControlTheme x:DataType="ext:EnumRecord" TargetType="MenuItem"
-                                                      BasedOn="{StaticResource {x:Type MenuItem}}">
-                                            <Setter Property="Header" Value="{Binding Description}" />
-                                            <Setter Property="IsEnabled" Value="{Binding !IsDisabled}" />
-                                            <Setter Property="Command"
-                                                    Value="{Binding $parent[views:MapView].((viewModels:MapViewModel)DataContext).SelectedMap.SetTextureExportType}" />
-                                            <Setter Property="CommandParameter" Value="{Binding Value}" />
-
-                                            <Setter Property="StaysOpenOnClick" Value="False" />
-                                            <Setter Property="Icon">
-                                                <Template>
-                                                    <Grid>
-                                                        <material:MaterialIcon Kind="Check"
-                                                                               IsVisible="{Binding $parent[views:MapView].((viewModels:MapViewModel)DataContext).ExportLocation, 
-                                                        Converter={StaticResource EnumEquals}, 
-                                                        ConverterParameter={Binding $parent[MenuItem].((ext:EnumRecord)DataContext).Value}}" />
-                                                    </Grid>
-                                                </Template>
-                                            </Setter>
-                                        </ControlTheme>
-                                    </MenuFlyout.ItemContainerTheme>
-                                </MenuFlyout>
-                            </SplitButton.Flyout>
-                            
-                            <StackPanel Orientation="Horizontal">
-                                <material:MaterialIcon Kind="Download" Margin="{ext:Space 0, 0, 1, 0}" />
-                                <TextBlock Text="{Binding SelectedMap.TextureExportType, Converter={StaticResource EnumToRecord}, StringFormat='Export {0}'}" />
-                            </StackPanel>
-                        </SplitButton>
-                    </StackPanel>
-
-                    <Separator Grid.Row="1" HorizontalAlignment="Stretch" Margin="0" />
-
-                    <Grid Grid.Row="2" VerticalAlignment="Stretch">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="{ext:Space 2}" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="{ext:Space 1}" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        
-                        <TextBlock Grid.Row="0" Text="Export" Classes="BodyStrongTextBlockStyle"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        
-                        <controls:DynamicFadeScrollViewer Grid.Row="2">
-                            <ItemsControl ItemsSource="{Binding SelectedMap.SelectedMaps, Mode=TwoWay}"
-                                          HorizontalAlignment="Stretch">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <controls:ContentCard Background="{Binding BackgroundBrush}"
-                                                              Padding="{ext:Space 1}"
-                                                              HorizontalAlignment="Stretch"
-                                                              PointerPressed="OnMapPressed">
-                                            <TextBlock Text="{Binding Name}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                       Classes="BodyStrongTextBlockStyle" />
-                                        </controls:ContentCard>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Vertical" Spacing="{ext:Space 1.5}" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </controls:DynamicFadeScrollViewer>
-
-                        <TextBlock Grid.Row="2" Text="No Grids Selected" TextAlignment="Center" FontFamily="{StaticResource SFTextRegular}"
-                                   Classes="TextFillColorSecondaryBrush"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   IsVisible="{Binding !SelectedMap.SelectedMaps.Count}">
-                        </TextBlock>
-                        
-                        <Grid Grid.Row="4" VerticalAlignment="Bottom">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="{ext:Space 1}" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="{ext:Space 1}" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            
-                            <DropDownButton Grid.Column="0" HorizontalAlignment="Stretch">
-                                <DropDownButton.Flyout>
-                                    <MenuFlyout>
-                                        <MenuItem Header="Actors" Classes="Checked"
-                                                  IsChecked="{Binding SelectedMap.WorldFlagsActors, Mode=TwoWay}" />
-                                        <MenuItem Header="Instanced &amp; Foliage Actors" Classes="Checked"
-                                                  IsEnabled="{Binding SelectedMap.WorldFlagsActors, Mode=TwoWay}"
-                                                  IsChecked="{Binding SelectedMap.WorldFlagsInstancedFoliage, Mode=TwoWay}" />
-                                        <MenuItem Header="Landscape" Classes="Checked"
-                                                  IsChecked="{Binding SelectedMap.WorldFlagsLandscape, Mode=TwoWay}"/>
-                                        <MenuItem Header="HLODs" Classes="Checked"
-                                                  IsChecked="{Binding SelectedMap.WorldFlagsHLODs, Mode=TwoWay}" />
-
-                                    </MenuFlyout>
-                                </DropDownButton.Flyout>
-
-                                <StackPanel Orientation="Horizontal">
-                                    <material:MaterialIcon Kind="Flag" Margin="{ext:Space 0, 0, 1, 0}" />
-                                    <TextBlock Text="Flags" />
-                                </StackPanel>
-                            </DropDownButton>
-
-                            <SplitButton Grid.Column="2" HorizontalAlignment="Stretch"
-                                         IsEnabled="{Binding !!SelectedMap.SelectedMaps.Count}"
-                                         IsVisible="{Binding !SelectedMap.IsExporting}"
-                                         Command="{Binding SelectedMap.ExportCommand}">
-                                <SplitButton.Flyout>
-                                    <MenuFlyout
-                                        ItemsSource="{ext:EnumToItemsSource {x:Type fpExport:EExportLocation}}">
-                                        <MenuFlyout.ItemContainerTheme>
-                                            <ControlTheme x:DataType="ext:EnumRecord" TargetType="MenuItem"
-                                                          BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                <Setter Property="Header" Value="{Binding Description}" />
-                                                <Setter Property="IsEnabled" Value="{Binding !IsDisabled}" />
-                                                <Setter Property="Command"
-                                                        Value="{Binding $parent[views:MapView].((viewModels:MapViewModel)DataContext).SetExportLocationCommand}" />
-                                                <Setter Property="CommandParameter" Value="{Binding Value}" />
-
-                                                <Setter Property="StaysOpenOnClick" Value="False" />
-                                                <Setter Property="Icon">
-                                                    <Template>
-                                                        <material:MaterialIcon Kind="{Binding Icon}" />
-                                                    </Template>
-                                                </Setter>
-                                            </ControlTheme>
-                                        </MenuFlyout.ItemContainerTheme>
-                                    </MenuFlyout>
-                                </SplitButton.Flyout>
-                                <ContentControl Content="{Binding ExportLocation, Converter={StaticResource EnumToRecord}}">
-                                    <ContentControl.ContentTemplate>
-                                        <DataTemplate x:DataType="ext:EnumRecord">
-                                            <controls:IconText Text="{Binding Description, StringFormat='Export to {0}'}"
-                                                               Icon="{Binding Icon}" />
-                                        </DataTemplate>
-                                    </ContentControl.ContentTemplate>
-                                </ContentControl>
-                            </SplitButton>
-
-                            <Button Grid.Column="2" HorizontalAlignment="Stretch" Margin="{ext:Space 0, 0.25}"
-                                    IsVisible="{Binding SelectedMap.IsExporting}"
-                                    Command="{Binding SelectedMap.CancelExportCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <material:MaterialIcon Kind="Cancel" Margin="{ext:Space 0, 0, 1, 0}" />
-                                    <TextBlock Text="Cancel" />
-                                </StackPanel>
-                            </Button>
-
-                            <Button Grid.Column="4" ToolTip.Tip="Export Settings"
-                                    Content="{material:MaterialIconExt Settings}"
-                                    Command="{Binding OpenSettingsCommand}" />
-
-                        </Grid>
-
-                    </Grid>
-                </Grid>
-                
-                <Grid Grid.Column="1" Margin="{ext:Space 1, 2, 1, 1}" IsVisible="{Binding UseMapInfoCreator}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="{ext:Space 2}"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    
-                    <controls:DynamicFadeScrollViewer Grid.Row="0">
-                        <StackPanel Spacing="{ext:Space 2}">
-                            <TextBlock Text="Loading Options" Classes="BodyStrongTextBlockStyle"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Map Name" Classes="BodyStrongTextBlockStyle"/>
-                                <TextBox Text="{Binding SelectedMap.MapInfo.Name, Mode=TwoWay}" 
-                                         Watermark="Ex. Athena"/>
-                            </StackPanel>
-                            
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Ordering Priority" Classes="BodyStrongTextBlockStyle"/>
-                                <NumericUpDown Value="{Binding SelectedMap.MapInfo.Priority, Mode=TwoWay}"
-                                                      Increment="1" FormatString="F0" Minimum="1"/>
-                            </StackPanel>
-                            
-                            <CheckBox Content="Non-Display Map" 
-                                      IsChecked="{Binding SelectedMap.MapInfo.IsNonDisplay, Mode=TwoWay}"/>
-                            
-                            <Separator HorizontalAlignment="Stretch" Margin="0"/>
-                            
-                            <TextBlock Text="Map Options" Classes="BodyStrongTextBlockStyle"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Map Path" Classes="BodyStrongTextBlockStyle" />
-                                <TextBox Text="{Binding SelectedMap.MapInfo.MapPath, Mode=TwoWay}" 
-                                         Watermark="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain"/>
-                            </StackPanel>
-                            
-                            <StackPanel Spacing="{ext:Space 2}" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}">
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Minimap Path" Classes="BodyStrongTextBlockStyle"/>
-                                    <TextBox Text="{Binding SelectedMap.MapInfo.MinimapPath, Mode=TwoWay}" 
-                                             Watermark="Ex. FortniteGame/Content/Athena/UI/Minimap_Athena_Terrain"/>
-                                </StackPanel>
-                                
-                                <CheckBox Content="Use Mask" 
-                                          IsChecked="{Binding SelectedMap.MapInfo.UseMask, Mode=TwoWay}"/>
-                                
-                                <StackPanel Spacing="{ext:Space 1}" IsVisible="{Binding SelectedMap.MapInfo.UseMask}">
-                                    <TextBlock Text="Mask Path" Classes="BodyStrongTextBlockStyle"/>
-                                    <TextBox Text="{Binding SelectedMap.MapInfo.MaskPath, Mode=TwoWay}" 
-                                             Watermark="Ex. FortniteGame/Content/Athena/UI/PostMask_Athena_Terrain"/>
-                                </StackPanel>
-                                
-                                <Separator HorizontalAlignment="Stretch" Margin="0"/>
-                                
-                                <TextBlock Text="Grid Options" Classes="BodyStrongTextBlockStyle"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Scale" Classes="BodyStrongTextBlockStyle"/>
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.Scale, Mode=TwoWay}"
-                                                   Increment="0.01" FormatString="F4" Minimum="0.0001"/>
-                                </StackPanel>
-                                
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="X Offset" Classes="BodyStrongTextBlockStyle"/>
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.XOffset, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0"/>
-                                </StackPanel>
-                                
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Y Offset" Classes="BodyStrongTextBlockStyle"/>
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.YOffset, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0"/>
-                                </StackPanel>
-                                
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Min Grid Distance" Classes="BodyStrongTextBlockStyle"/>
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.MinGridDistance, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0" Minimum="1"/>
-                                </StackPanel>
-                                
-                                <CheckBox Content="Rotate Grid" 
-                                          IsChecked="{Binding SelectedMap.MapInfo.RotateGrid, Mode=TwoWay}"/>
-                            </StackPanel>
-                            
-                        </StackPanel>
-                    </controls:DynamicFadeScrollViewer>
-                    
-                    <StackPanel Grid.Row="2" Spacing="{ext:Space 1}">
-                        <Button HorizontalAlignment="Stretch" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}"
-                                Command="{Binding EditorReloadCommand}"
-                                Content="{controls:IconText 'Refresh', Refresh}"/>
-                        
-                        <Button HorizontalAlignment="Stretch"
-                                Classes="Green" Command="{Binding EditorPublishCommand}"
-                                Content="{controls:IconText 'Publish', CloudUpload}"/>
-                        
-                        <Button HorizontalAlignment="Stretch"
-                                Classes="Red" Command="{Binding EditorDeleteCommand}"
-                                Content="{controls:IconText 'Delete', Delete}"/>
-                    </StackPanel>
-                </Grid>
-                
-                <Grid Grid.Column="0" Margin="{ext:Space 1}">
+                <Grid Grid.Column="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="{ext:Space 1}" />
@@ -342,105 +59,446 @@
 
                     <Grid Grid.Row="0" IsVisible="{Binding !UseMapInfoCreator}">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="{ext:Space 1}" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="{ext:Space 1}" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="{ext:Space 1}" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="{ext:Space 1}" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <ToggleButton Grid.Column="0" HorizontalAlignment="Stretch"
-                                      Content="{controls:IconText 'Show POIs', MapMarker}"
-                                      IsEnabled="{Binding !!SelectedMap.POIs.Count}"
-                                      IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
-                        <ToggleButton Grid.Column="2" HorizontalAlignment="Stretch"
-                                      Content="{controls:IconText 'Include Terrain', Landscape}"
-                                      IsChecked="{Binding SelectedMap.IncludeMainLevel}"
-                                      IsCheckedChanged="OnMainLevelIncludeChanged" />
-                        <Button Grid.Column="4" HorizontalAlignment="Stretch"
-                                ToolTip.Tip="Select All Maps"
-                                Command="{Binding SelectedMap.SelectAllMapsCommand}"
-                                Content="{controls:IconText 'Select All', CheckAll}" />
-                        <Button Grid.Column="6" HorizontalAlignment="Stretch"
-                                ToolTip.Tip="Clear Selected Maps"
-                                Command="{Binding SelectedMap.ClearSelectedMapsCommand}"
-                                IsEnabled="{Binding !!SelectedMap.SelectedMaps.Count}"
-                                Content="{controls:IconText 'Clear Selected', Broom}" />
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="{ext:Space 0.5}">
+                            <Button ToolTip.Tip="Zoom In"
+                                    IsEnabled="{Binding CanZoomIn}"
+                                    Content="{material:MaterialIconExt MagnifyPlus}"
+                                    Click="OnZoomInClicked" />
+                            <Button ToolTip.Tip="Zoom Out"
+                                    IsEnabled="{Binding CanResetMapTransform}"
+                                    Content="{material:MaterialIconExt MagnifyMinus}"
+                                    Click="OnZoomOutClicked" />
+                            <Button ToolTip.Tip="Reset View"
+                                    IsEnabled="{Binding CanResetMapTransform}"
+                                    Content="{material:MaterialIconExt ImageFilterCenterFocus}"
+                                    Command="{Binding ResetMapTransformCommand}" />
+                        </StackPanel>
+
+                        <Border Grid.Column="2" Width="1" Margin="{ext:Space 0, 0.5}"
+                                Background="{DynamicResource FPSeparatorColorLayer2}" />
+
+                        <Grid Grid.Column="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{ext:Space 1}" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{ext:Space 1}" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" HorizontalAlignment="Stretch"
+                                    Content="{controls:IconText 'Select All', SelectAll}"
+                                    Command="{Binding SelectedMap.SelectAllMapsCommand}" />
+
+                            <Button Grid.Column="2" HorizontalAlignment="Stretch"
+                                    Content="{controls:IconText 'Clear', Broom}"
+                                    ToolTip.Tip="Clear Selected Grids"
+                                    IsEnabled="{Binding SelectedMap.HasSelection, FallbackValue=False}"
+                                    Command="{Binding SelectedMap.ClearSelectedMapsCommand}" />
+
+                            <Button Grid.Column="4" HorizontalAlignment="Stretch"
+                                    Content="{controls:IconText 'Invert', SelectInverse}"
+                                    ToolTip.Tip="Invert Grid Selection"
+                                    IsEnabled="{Binding SelectedMap.HasSelection, FallbackValue=False}"
+                                    Command="{Binding SelectedMap.InvertSelectionCommand}" />
+                        </Grid>
+
+                        <Border Grid.Column="6" Width="1" Margin="{ext:Space 0, 0.5}"
+                                Background="{DynamicResource FPSeparatorColorLayer2}" />
+
+                        <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="{ext:Space 0.5}">
+                            <ToggleButton ToolTip.Tip="Show POIs"
+                                          Content="{material:MaterialIconExt MapMarker}"
+                                          IsEnabled="{Binding !!SelectedMap.POIs.Count, FallbackValue=False}"
+                                          IsChecked="{Binding SelectedMap.ShowPOIs, Mode=TwoWay}" />
+                            <ToggleButton ToolTip.Tip="Show Grids"
+                                          Content="{material:MaterialIconExt Grid}"
+                                          IsEnabled="{Binding !!SelectedMap.Grids.Count, FallbackValue=False}"
+                                          IsChecked="{Binding SelectedMap.ShowGrids, Mode=TwoWay}" />
+                        </StackPanel>
                     </Grid>
 
                     <Grid Grid.Row="2">
-                        <Border x:Name="MapBorder" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource FPContentCardBackground}"
-                                Height="{Binding $self.Bounds.Width}" VerticalAlignment="Top">
-                            <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
-                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                     RenderTransform="{Binding MapTransform}" PointerWheelChanged="OnScrollWheel"
-                                     PointerMoved="OnPointerMoved">
-                                <Grid>
-                                    <Border CornerRadius="0" ClipToBounds="True">
-                                        <Image x:Name="MapImage"
-                                               SizeChanged="OnMapImageSizeChanged"
-                                               Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
-                                    </Border>
-                                    <controls:MapGridOverlay x:Name="GridOverlay"
-                                                             Map="{Binding SelectedMap}"
-                                                             Width="{Binding Bounds.Width, ElementName=MapImage}"
-                                                             Height="{Binding Bounds.Height, ElementName=MapImage}" />
-                                    <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
-                                                  IsVisible="{Binding SelectedMap.ShowPOIs}"
-                                                  Width="{Binding Bounds.Width, ElementName=MapImage}"
-                                                  Height="{Binding Bounds.Height, ElementName=MapImage}">
-                                        <ItemsControl.ItemContainerTheme>
-                                            <ControlTheme TargetType="ContentPresenter" x:DataType="map:MapPOI">
-                                                <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
-                                                <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
-                                            </ControlTheme>
-                                        </ItemsControl.ItemContainerTheme>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="map:MapPOI">
-                                                <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}">
-                                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                            Background="Transparent" Cursor="Hand"
-                                                            IsHitTestVisible="{Binding HasRegion}"
-                                                            PointerEntered="OnPOIPointerEntered"
-                                                            PointerExited="OnPOIPointerExited"
-                                                            PointerPressed="OnPOIPressed">
-                                                        <controls:OutlinedTextBlock Text="{Binding Name}"
-                                                                                    FontFamily="{StaticResource TimeWasterFontFamily}"
-                                                                                    FontSize="{Binding FontSize}"
-                                                                                    Fill="{Binding FillBrush}"
-                                                                                    Stroke="{Binding StrokeBrush}"
-                                                                                    StrokeThickness="{Binding StrokeThickness}"
-                                                                                    HorizontalAlignment="Center"
-                                                                                    VerticalAlignment="Center" />
-                                                    </Border>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <Canvas />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </Grid>
-                            </Viewbox>
-                        </Border>
+                        <Border x:Name="MapBorder" CornerRadius="16" ClipToBounds="True"
+                                Height="{Binding $self.Bounds.Width}"
+                                VerticalAlignment="Top">
+                                <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
+                                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                         RenderTransform="{Binding MapTransform}"
+                                         PointerWheelChanged="OnScrollWheel"
+                                         PointerMoved="OnPointerMoved">
+                                    <Grid>
+                                        <Border CornerRadius="0" ClipToBounds="True">
+                                            <Image x:Name="MapImage"
+                                                   SizeChanged="OnMapImageSizeChanged"
+                                                   Source="{Binding SelectedMap.MapBitmap, TargetNullValue=Assets/Transparent1x1.png}" />
+                                        </Border>
+                                        <controls:MapGridOverlay x:Name="GridOverlay"
+                                                                 Map="{Binding SelectedMap}"
+                                                                 IsVisible="{Binding SelectedMap.ShowGrids, FallbackValue=True}"
+                                                                 Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                                                 Height="{Binding Bounds.Height, ElementName=MapImage}" />
+                                        <ItemsControl x:Name="POIsControl" ItemsSource="{Binding SelectedMap.POIs}"
+                                                      IsVisible="{Binding SelectedMap.ShowPOIs}"
+                                                      Width="{Binding Bounds.Width, ElementName=MapImage}"
+                                                      Height="{Binding Bounds.Height, ElementName=MapImage}">
+                                            <ItemsControl.ItemContainerTheme>
+                                                <ControlTheme TargetType="ContentPresenter" x:DataType="map:MapPOI">
+                                                    <Setter Property="Canvas.Left" Value="{Binding CanvasLeft}" />
+                                                    <Setter Property="Canvas.Top" Value="{Binding CanvasTop}" />
+                                                    <Setter Property="RenderTransformOrigin" Value="0,0" />
+                                                    <Setter Property="RenderTransform"
+                                                            Value="{Binding $parent[views:MapView].((viewModels:MapViewModel)DataContext).POIInverseScaleTransform}" />
+                                                </ControlTheme>
+                                            </ItemsControl.ItemContainerTheme>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="map:MapPOI">
+                                                    <Grid Width="{Binding LabelWidth}" Margin="{Binding LabelMargin}">
+                                                        <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                Background="Transparent" Cursor="Hand"
+                                                                IsHitTestVisible="{Binding HasRegion}"
+                                                                PointerEntered="OnPOIPointerEntered"
+                                                                PointerExited="OnPOIPointerExited"
+                                                                PointerPressed="OnPOIPressed">
+                                                            <controls:OutlinedTextBlock Text="{Binding Name}"
+                                                                                        FontFamily="{StaticResource HeadingNowFontFamily}"
+                                                                                        FontSize="{Binding FontSize}"
+                                                                                        Fill="{Binding FillBrush}"
+                                                                                        Stroke="{Binding StrokeBrush}"
+                                                                                        StrokeThickness="{Binding StrokeThickness}"
+                                                                                        HorizontalAlignment="Center"
+                                                                                        VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <Canvas />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Viewbox>
+                            </Border>
 
                         <TextBlock Text="A preview of this map is not available."
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Classes="BodyTextBlockStyle TextFillColorSecondaryBrush"
-                                   IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay}" />
+                                   IsVisible="{Binding SelectedMap.MapInfo.IsNonDisplay, FallbackValue=False}" />
                     </Grid>
+                </Grid>
+
+                <Grid Grid.Column="2" IsVisible="{Binding !UseMapInfoCreator}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="{ext:Space 1}" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <controls:DynamicFadeScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden">
+                        <StackPanel Spacing="{ext:Space 1}">
+                            <controls:ContentCard Padding="{ext:Space 2}">
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="{ext:Space 0.5}">
+                                            <TextBlock Text="{Binding SelectedMap.SelectionTitle}"
+                                                       Classes="BodyStrongTextBlockStyle"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SelectedMap.SelectionSubtitle}"
+                                                       Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <ToggleButton Grid.Column="1" Classes="GhostButton"
+                                                      VerticalAlignment="Center"
+                                                      ToolTip.Tip="View Streaming Cells"
+                                                      IsVisible="{Binding SelectedMap.HasSelection, FallbackValue=False}"
+                                                      IsChecked="{Binding SelectedMap.ShowSelectedCellIDs, Mode=TwoWay}">
+                                            <material:MaterialIcon Kind="{Binding SelectedMap.SelectedCellIDsIcon}" />
+                                        </ToggleButton>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{DynamicResource FPSeparatorColorLayer2}"
+                                            IsVisible="{Binding SelectedMap.ShowSelectedCellIDs, FallbackValue=False}" />
+
+                                    <controls:DynamicFadeScrollViewer MaxHeight="220"
+                                                                      IsVisible="{Binding SelectedMap.ShowSelectedCellIDs, FallbackValue=False}">
+                                        <ItemsControl ItemsSource="{Binding SelectedMap.SelectedMaps}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="map:WorldPartitionGridMap">
+                                                    <controls:ContentCard Background="{Binding BackgroundBrush}"
+                                                                          CornerRadius="12"
+                                                                          Padding="{ext:Space 1}"
+                                                                          Cursor="Hand"
+                                                                          ToolTip.Tip="Click to Copy Cell ID"
+                                                                          PointerPressed="OnMapPressed">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   Classes="CaptionTextBlockStyle"
+                                                                   HorizontalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </controls:ContentCard>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Spacing="{ext:Space 1}" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </controls:DynamicFadeScrollViewer>
+                                </StackPanel>
+                            </controls:ContentCard>
+
+                            <controls:ContentCard Padding="{ext:Space 2}">
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <StackPanel.Styles>
+                                        <Style Selector="StackPanel > Grid">
+                                            <Setter Property="Height" Value="36" />
+                                        </Style>
+                                        <Style Selector="ToggleSwitch">
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="MinHeight" Value="0" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                    </StackPanel.Styles>
+
+                                    <TextBlock Text="Export Options"
+                                               HorizontalAlignment="Center"
+                                               Margin="{ext:Space 0, 0, 0, 1}"
+                                               Classes="BodyStrongTextBlockStyle" />
+
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="Actors"
+                                                   Classes="BodyTextBlockStyle" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding SelectedMap.WorldFlagsActors, Mode=TwoWay}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="Instances &amp; Foliage"
+                                                   Classes="BodyTextBlockStyle" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsEnabled="{Binding SelectedMap.WorldFlagsActors, FallbackValue=True}"
+                                                      IsChecked="{Binding SelectedMap.WorldFlagsInstancedFoliage, Mode=TwoWay}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="HLODs"
+                                                   Classes="BodyTextBlockStyle" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding SelectedMap.WorldFlagsHLODs, Mode=TwoWay}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="Terrain"
+                                                   Classes="BodyTextBlockStyle" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Column="1"
+                                                  VerticalAlignment="Center"
+                                                  ItemsSource="{ext:EnumToItemsSource {x:Type map:EMapTerrainMode}}"
+                                                  SelectedItem="{Binding SelectedMap.TerrainMode, Converter={StaticResource EnumToRecord}}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="ext:EnumRecord">
+                                                    <controls:IconText Text="{Binding Description}" Icon="{Binding Icon}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </StackPanel>
+                            </controls:ContentCard>
+
+                            <controls:ContentCard Padding="{ext:Space 2}"
+                                                  IsVisible="{Binding SelectedMap.IsExporting, FallbackValue=False}">
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Grid.Column="0" Text="Exporting"
+                                                   Classes="BodyStrongTextBlockStyle" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SelectedMap.ExportProgressText}"
+                                                   Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <ProgressBar Value="{Binding SelectedMap.ExportProgress}"
+                                                 Maximum="{Binding SelectedMap.ExportTotal}"
+                                                 Minimum="0" />
+                                </StackPanel>
+                            </controls:ContentCard>
+                        </StackPanel>
+                    </controls:DynamicFadeScrollViewer>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{ext:Space 1}" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <SplitButton Grid.Column="0" HorizontalAlignment="Stretch"
+                                     IsVisible="{Binding !SelectedMap.IsExporting, FallbackValue=True}"
+                                     IsEnabled="{Binding SelectedMap.CanExport, FallbackValue=False}"
+                                     Command="{Binding SelectedMap.ExportCommand}">
+                            <SplitButton.Flyout>
+                                <MenuFlyout ItemsSource="{ext:EnumToItemsSource {x:Type fpExport:EExportLocation}}">
+                                    <MenuFlyout.ItemContainerTheme>
+                                        <ControlTheme x:DataType="ext:EnumRecord" TargetType="MenuItem"
+                                                      BasedOn="{StaticResource {x:Type MenuItem}}">
+                                            <Setter Property="Header" Value="{Binding Description}" />
+                                            <Setter Property="IsEnabled" Value="{Binding !IsDisabled}" />
+                                            <Setter Property="Command"
+                                                    Value="{Binding $parent[views:MapView].((viewModels:MapViewModel)DataContext).SetExportLocationCommand}" />
+                                            <Setter Property="CommandParameter" Value="{Binding Value}" />
+                                            <Setter Property="StaysOpenOnClick" Value="False" />
+                                            <Setter Property="Icon">
+                                                <Template>
+                                                    <material:MaterialIcon Kind="{Binding Icon}" />
+                                                </Template>
+                                            </Setter>
+                                        </ControlTheme>
+                                    </MenuFlyout.ItemContainerTheme>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                            <ContentControl Content="{Binding ExportLocation, Converter={StaticResource EnumToRecord}}">
+                                <ContentControl.ContentTemplate>
+                                    <DataTemplate x:DataType="ext:EnumRecord">
+                                        <controls:IconText Text="{Binding Description, StringFormat='Export to {0}'}"
+                                                           Icon="{Binding Icon}" />
+                                    </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                            </ContentControl>
+                        </SplitButton>
+
+                        <Button Grid.Column="0" HorizontalAlignment="Stretch"
+                                IsVisible="{Binding SelectedMap.IsExporting, FallbackValue=False}"
+                                Content="{controls:IconText 'Cancel Export', Cancel}"
+                                Command="{Binding SelectedMap.CancelExportCommand}" />
+
+                        <Button Grid.Column="2" ToolTip.Tip="Export Settings"
+                                Content="{material:MaterialIconExt Settings}"
+                                Command="{Binding OpenSettingsCommand}" />
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Column="2" IsVisible="{Binding UseMapInfoCreator}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="{ext:Space 2}" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <controls:DynamicFadeScrollViewer Grid.Row="0">
+                        <StackPanel Spacing="{ext:Space 2}">
+                            <TextBlock Text="Loading Options" Classes="BodyStrongTextBlockStyle"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <StackPanel Spacing="{ext:Space 1}">
+                                <TextBlock Text="Map Name" Classes="BodyStrongTextBlockStyle" />
+                                <TextBox Text="{Binding SelectedMap.MapInfo.Name, Mode=TwoWay}"
+                                         Watermark="Ex. Athena" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="{ext:Space 1}">
+                                <TextBlock Text="Ordering Priority" Classes="BodyStrongTextBlockStyle" />
+                                <NumericUpDown Value="{Binding SelectedMap.MapInfo.Priority, Mode=TwoWay}"
+                                               Increment="1" FormatString="F0" Minimum="1" />
+                            </StackPanel>
+
+                            <CheckBox Content="Non-Display Map"
+                                      IsChecked="{Binding SelectedMap.MapInfo.IsNonDisplay, Mode=TwoWay}" />
+
+                            <Separator HorizontalAlignment="Stretch" Margin="0" />
+
+                            <TextBlock Text="Map Options" Classes="BodyStrongTextBlockStyle"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <StackPanel Spacing="{ext:Space 1}">
+                                <TextBlock Text="Map Path" Classes="BodyStrongTextBlockStyle" />
+                                <TextBox Text="{Binding SelectedMap.MapInfo.MapPath, Mode=TwoWay}"
+                                         Watermark="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="{ext:Space 2}" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}">
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Minimap Path" Classes="BodyStrongTextBlockStyle" />
+                                    <TextBox Text="{Binding SelectedMap.MapInfo.MinimapPath, Mode=TwoWay}"
+                                             Watermark="Ex. FortniteGame/Content/Athena/UI/Minimap_Athena_Terrain" />
+                                </StackPanel>
+
+                                <CheckBox Content="Use Mask"
+                                          IsChecked="{Binding SelectedMap.MapInfo.UseMask, Mode=TwoWay}" />
+
+                                <StackPanel Spacing="{ext:Space 1}" IsVisible="{Binding SelectedMap.MapInfo.UseMask}">
+                                    <TextBlock Text="Mask Path" Classes="BodyStrongTextBlockStyle" />
+                                    <TextBox Text="{Binding SelectedMap.MapInfo.MaskPath, Mode=TwoWay}"
+                                             Watermark="Ex. FortniteGame/Content/Athena/UI/PostMask_Athena_Terrain" />
+                                </StackPanel>
+
+                                <Separator HorizontalAlignment="Stretch" Margin="0" />
+
+                                <TextBlock Text="Grid Options" Classes="BodyStrongTextBlockStyle"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Scale" Classes="BodyStrongTextBlockStyle" />
+                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.Scale, Mode=TwoWay}"
+                                                   Increment="0.01" FormatString="F4" Minimum="0.0001" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="X Offset" Classes="BodyStrongTextBlockStyle" />
+                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.XOffset, Mode=TwoWay}"
+                                                   Increment="1" FormatString="F0" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Y Offset" Classes="BodyStrongTextBlockStyle" />
+                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.YOffset, Mode=TwoWay}"
+                                                   Increment="1" FormatString="F0" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Min Grid Distance" Classes="BodyStrongTextBlockStyle" />
+                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.MinGridDistance, Mode=TwoWay}"
+                                                   Increment="1" FormatString="F0" Minimum="1" />
+                                </StackPanel>
+
+                                <CheckBox Content="Rotate Grid"
+                                          IsChecked="{Binding SelectedMap.MapInfo.RotateGrid, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:DynamicFadeScrollViewer>
+
+                    <StackPanel Grid.Row="2" Spacing="{ext:Space 1}">
+                        <Button HorizontalAlignment="Stretch" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}"
+                                Command="{Binding EditorReloadCommand}"
+                                Content="{controls:IconText 'Refresh', Refresh}" />
+
+                        <Button HorizontalAlignment="Stretch"
+                                Classes="Green" Command="{Binding EditorPublishCommand}"
+                                Content="{controls:IconText 'Publish', CloudUpload}" />
+
+                        <Button HorizontalAlignment="Stretch"
+                                Classes="Red" Command="{Binding EditorDeleteCommand}"
+                                Content="{controls:IconText 'Delete', Delete}" />
+                    </StackPanel>
                 </Grid>
             </Grid>
         </Grid>
-        
+
         <loading:LoadingIndicator IsVisible="{Binding IsLoading, FallbackValue=True}"
-                                Status="{Binding CurrentlyLoadingMap, StringFormat='Loading {0}', TargetNullValue=' Loading Maps'}"
-                                Subtitle="{Binding LoadingPercentageText}"
-                                Value="{Binding LoadedMaps}"
-                                Maximum="{Binding TotalMaps}" />
+                                  Status="{Binding CurrentlyLoadingMap, StringFormat='Loading {0}', TargetNullValue=' Loading Maps'}"
+                                  Subtitle="{Binding LoadingPercentageText}"
+                                  Value="{Binding LoadedMaps}"
+                                  Maximum="{Binding TotalMaps}" />
     </Grid>
 </UserControl>

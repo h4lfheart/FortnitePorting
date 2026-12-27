@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
@@ -18,6 +19,7 @@ using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.Utils;
 using DynamicData;
 using FortnitePorting.Exporting.Models;
+using Material.Icons;
 
 namespace FortnitePorting.Models.Map;
 
@@ -31,21 +33,37 @@ public partial class WorldPartitionMap : ObservableObject
     [ObservableProperty] private Bitmap? _maskBitmap;
     [ObservableProperty] private string _worldName = string.Empty;
     [ObservableProperty] private bool _dataLoaded;
-    [ObservableProperty] private EMapTextureExportType _textureExportType = EMapTextureExportType.Minimap;
     [ObservableProperty] private bool _worldFlagsActors = true;
     [ObservableProperty] private bool _worldFlagsInstancedFoliage = true;
-    [ObservableProperty] private bool _worldFlagsLandscape = true;
     [ObservableProperty] private bool _worldFlagsHLODs;
-    [ObservableProperty] private bool _includeMainLevel;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanExport))]
+    private EMapTerrainMode _terrainMode = EMapTerrainMode.Selected;
     [ObservableProperty] private bool _isExporting;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ExportProgressText))] private int _exportProgress;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ExportProgressText))] private int _exportTotal = 1;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SelectedCellIDsIcon))] private bool _showSelectedCellIDs;
     [ObservableProperty] private ObservableCollection<WorldPartitionGridMap> _selectedMaps = [];
     [ObservableProperty] private ObservableCollection<WorldPartitionGrid> _grids = [];
     [ObservableProperty] private IReadOnlyList<MapPOI> _pOIs = [];
     [ObservableProperty] private bool _showPOIs = true;
+    [ObservableProperty] private bool _showGrids = true;
 
-    public DirectoryInfo MapsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Maps"));
     public bool IsSupportedDisplayMap { get; private set; } = true;
-    private string ExportPath => Path.Combine(MapsFolder.FullName, WorldName);
+    public EMapCategory Category { get; private set; } = EMapCategory.BattleRoyale;
+    public bool CanExport => SelectedMaps.Count > 0 || TerrainMode is EMapTerrainMode.FullMap;
+    public bool HasSelection => SelectedMaps.Count > 0;
+    public MaterialIconKind SelectedCellIDsIcon => ShowSelectedCellIDs ? MaterialIconKind.ChevronUp : MaterialIconKind.ChevronDown;
+    public string ExportProgressText => $"{ExportProgress} / {ExportTotal}";
+    public string SelectionTitle
+    {
+        get
+        {
+            var count = Grids.Count(g => g.IsSelected);
+            return $"{count} Selected {(count == 1 ? "Grid" : "Grids")}";
+        }
+    }
+
+    public string SelectionSubtitle => $"{SelectedMaps.Count} Streaming {(SelectedMaps.Count == 1 ? "Cell" : "Cells")}";
 
     private readonly List<WorldPartitionCellEntry> _allStreamingCells = [];
     private MapProjection? _projection;
@@ -59,6 +77,18 @@ public partial class WorldPartitionMap : ObservableObject
     public WorldPartitionMap(MapInfo info)
     {
         MapInfo = info;
+        SelectedMaps.CollectionChanged += OnSelectedMapsChanged;
+    }
+
+    private void OnSelectedMapsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (SelectedMaps.Count == 0)
+            ShowSelectedCellIDs = false;
+
+        OnPropertyChanged(nameof(CanExport));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(SelectionTitle));
+        OnPropertyChanged(nameof(SelectionSubtitle));
     }
 
     public void Detach()
@@ -89,11 +119,13 @@ public partial class WorldPartitionMap : ObservableObject
             poi.UpdateCanvasPosition(width, height);
     }
 
-    public void ToggleGridSelection(WorldPartitionGrid grid)
+    public void SetGridSelection(WorldPartitionGrid grid, bool isSelected)
     {
-        grid.IsSelected = !grid.IsSelected;
+        if (grid.IsSelected == isSelected) return;
 
-        if (grid.IsSelected)
+        grid.IsSelected = isSelected;
+
+        if (isSelected)
         {
             SelectedMaps.AddRange(grid.Maps);
         }
@@ -180,6 +212,7 @@ public partial class WorldPartitionMap : ObservableObject
         if (_level is null) return;
 
         await LoadMetadataAsync(mapUIData);
+        Category = ResolveCategory(mapUIData);
 
         if (_level.GetOrDefault<UObject>("WorldSettings") is { } worldSettings
             && worldSettings.GetOrDefault<UObject>("WorldPartition") is { } worldPartition
@@ -203,7 +236,6 @@ public partial class WorldPartitionMap : ObservableObject
         if (mapUIData is not null)
             await AssignPOIRegionsAsync(mapUIData);
 
-        Directory.CreateDirectory(ExportPath);
         DataLoaded = true;
     }
 
@@ -212,7 +244,7 @@ public partial class WorldPartitionMap : ObservableObject
     {
         Grids.ForEach(grid => grid.IsSelected = false);
         SelectedMaps.Clear();
-        IncludeMainLevel = false;
+        ShowSelectedCellIDs = false;
     }
 
     [RelayCommand]
@@ -221,6 +253,18 @@ public partial class WorldPartitionMap : ObservableObject
         SelectedMaps.Clear();
         Grids.ForEach(grid => grid.IsSelected = true);
         SelectedMaps.AddRange(Grids.SelectMany(x => x.Maps));
+    }
+
+    [RelayCommand]
+    public void InvertSelection()
+    {
+        SelectedMaps.Clear();
+        foreach (var grid in Grids)
+        {
+            grid.IsSelected = !grid.IsSelected;
+            if (grid.IsSelected)
+                SelectedMaps.AddRange(grid.Maps);
+        }
     }
 
     [RelayCommand]
@@ -359,3 +403,25 @@ internal sealed record WorldPartitionCellEntry(
     FBox? CellBounds,
     string GridName,
     bool IsSpatiallyLoaded);
+
+public enum EMapTerrainMode
+{
+    [Description("None")]
+    [Icon(MaterialIconKind.Close)]
+    None,
+
+    [Description("Selected Grids")]
+    [Icon(MaterialIconKind.Grid)]
+    Selected,
+
+    [Description("Full Map")]
+    [Icon(MaterialIconKind.Terrain)]
+    FullMap
+}
+
+public enum EMapCategory
+{
+    BattleRoyale,
+    ReloadBlitz,
+    Other
+}

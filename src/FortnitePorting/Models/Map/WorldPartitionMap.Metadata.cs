@@ -23,6 +23,14 @@ public partial class WorldPartitionMap
     private static Dictionary<string, MapUIRegistryEntry>? _registryEntries;
     private static bool _hasMapUIRegistry;
 
+    private EMapCategory ResolveCategory(UObject? mapUIData)
+    {
+        if (MapInfo.IsNonDisplay || !MapInfo.IsPublished) return EMapCategory.Other;
+        if (mapUIData?.GetOrDefault<bool>("bUEFNMap") == true) return EMapCategory.ReloadBlitz;
+
+        return EMapCategory.BattleRoyale;
+    }
+
     private async Task<UObject?> LoadMapUIDataAsync()
     {
         try
@@ -208,7 +216,7 @@ public partial class WorldPartitionMap
 
             var worldLocation = rowData.GetOrDefault<FVector>("WorldLocation");
             var uv = projection.WorldToUV(worldLocation.X, worldLocation.Y);
-            pois.Add(new MapPOI(tag, text.ToLower().TitleCase(), uv));
+            pois.Add(new MapPOI(tag, text.ToUpper(), uv));
         }
 
         return pois;

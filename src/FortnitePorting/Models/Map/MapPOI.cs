@@ -8,15 +8,15 @@ namespace FortnitePorting.Models.Map;
 
 public partial class MapPOI(string tag, string name, Vector2 uv) : ObservableObject
 {
-    private const double MinFontSize = 13;
-    private const double FontSizeScale = 0.020;
-    private const double MinStrokeThickness = 2.5;
-    private const double StrokeRatio = 0.15;
+    private const double MinFontSize = 11;
+    private const double FontSizeScale = 0.016;
+    private const double MinStrokeThickness = 4.0;
+    private const double StrokeRatio = 0.24;
     private const double MinLabelWidth = 220;
     private const double LabelWidthScale = 0.30;
     private const double VerticalOffsetRatio = 0.72;
 
-    private static readonly SolidColorBrush DefaultFillBrush = SolidColorBrush.Parse("#EBFFFFFF");
+    private static readonly SolidColorBrush DefaultFillBrush = SolidColorBrush.Parse("#FFFFFFFF");
     private static readonly SolidColorBrush HoveredFillBrush = SolidColorBrush.Parse("#FFFFE885");
     private static readonly SolidColorBrush DefaultStrokeBrush = SolidColorBrush.Parse("#FF000000");
     private static readonly SolidColorBrush HoveredStrokeBrush = SolidColorBrush.Parse("#FF6B4F00");
