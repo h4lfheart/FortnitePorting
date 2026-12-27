@@ -1,10 +1,10 @@
 # Fortnite Porting → Customizable Player Models
 
-## Current status
+## Role in this project
 
-This branch contains the first backend building block: a self-contained writer for CPM's native `.cpmmodel` file format.
+CPM is now a secondary output target. The preferred target for Fortnite outfits is Figura, documented in [fortnite-to-figura.md](fortnite-to-figura.md), because Figura accepts Blockbench mesh geometry while CPM's native model format is cube-based.
 
-It does **not** yet add the user-facing **Export to MC** target or convert Fortnite meshes. Those parts should not be exposed until the geometry and texture pipeline is complete; otherwise users would receive files that load but do not represent the selected outfit correctly.
+The native CPM writer remains available in this branch as a future optional export path. It is not wired into the main **Minecraft (Figura)** menu option.
 
 ## Target workflow
 
