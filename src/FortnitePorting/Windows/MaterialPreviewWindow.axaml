@@ -4,7 +4,9 @@
         xmlns:ext="clr-namespace:FortnitePorting.Extensions;assembly=FortnitePorting"
         xmlns:windowModels="clr-namespace:FortnitePorting.WindowModels"
         xmlns:windows="clr-namespace:FortnitePorting.Windows"
-        xmlns:nodify="https://miroiu.github.io/nodify"
+        xmlns:nodify="clr-namespace:Nodify.Avalonia;assembly=Nodify.Avalonia"
+        xmlns:nodifyNodes="clr-namespace:Nodify.Avalonia.Nodes;assembly=Nodify.Avalonia"
+        xmlns:nodifyConn="clr-namespace:Nodify.Avalonia.Connections;assembly=Nodify.Avalonia"
         xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:objects="clr-namespace:CUE4Parse.UE4.Objects.UObject;assembly=CUE4Parse"
@@ -15,7 +17,7 @@
         x:DataType="windowModels:MaterialPreviewWindowModel"
         Width="1280" Height="720" RequestedThemeVariant="Dark" Background="{DynamicResource WindowBackgroundBrush}"  
         TransparencyLevelHint="{Binding Settings.Application.TransparencyHints}"
-        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" FontFamily="{StaticResource SFTextRegular}"
+        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly" FontFamily="{StaticResource SFTextRegular}"
         WindowStartupLocation="CenterScreen" ClosingBehavior="OwnerAndChildWindows" ExtendClientAreaTitleBarHeightHint="35"
         Icon="/Assets/LogoRebrand.ico"
         Title="Material Viewer">
@@ -44,24 +46,16 @@
         <controls:WindowTitleBar Grid.Row="0" Title="Material Viewer"/>
         
         <Grid Grid.Row="1" RowDefinitions="Auto, *">
-            <ui:TabView Grid.Row="0" IsAddTabButtonVisible="False" SelectionChanged="OnTabSelectionChanged" TabCloseRequested="OnTabClosed"
-                        TabItems="{Binding Trees}" TabWidthMode="Compact"
-                        Margin="{ext:Space 0, 0, 0, 1}"
-                        SelectedItem="{Binding SelectedTree, Mode=TwoWay}">
-                <ui:TabView.TabItemTemplate>
+            <controls:TabBar Grid.Row="0" SelectionChanged="OnTabSelectionChanged" TabCloseRequested="OnTabClosed"
+                             ItemsSource="{Binding Trees}"
+                             Margin="{ext:Space 0, 0, 0, 1}"
+                             SelectedItem="{Binding SelectedTree, Mode=TwoWay}">
+                <controls:TabBar.ItemTemplate>
                     <DataTemplate x:DataType="material:MaterialNodeTree">
-                        <TextBlock Text="{Binding TreeName}"/>
+                        <TextBlock Text="{Binding TreeName}" />
                     </DataTemplate>
-                </ui:TabView.TabItemTemplate>
-                <ui:TabView.Styles>
-                    <Style Selector="Border#RightBottomBorderLine">
-                        <Setter Property="IsVisible" Value="False"/>
-                    </Style>
-                    <Style Selector="Border#LeftRightBottomBorderLine">
-                        <Setter Property="IsVisible" Value="False"/>
-                    </Style>
-                </ui:TabView.Styles>
-            </ui:TabView>
+                </controls:TabBar.ItemTemplate>
+            </controls:TabBar>
             
             
             <Border Grid.Row="1" Background="{DynamicResource ContentBorderBackgroundBrush}" CornerRadius="0"
@@ -81,7 +75,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                             
-                        <TextBox Grid.Row="0" Text="{Binding SelectedTree.SearchFilter}" Watermark="Search..."/>
+                        <TextBox Grid.Row="0" Text="{Binding SelectedTree.SearchFilter}" PlaceholderText="Search..."/>
                             
                         <ListBox Grid.Row="2" ItemsSource="{Binding SelectedTree.Nodes}"
                                  SelectedItem="{Binding SelectedTree.SelectedNode, Mode=TwoWay}"
@@ -118,12 +112,12 @@
                                            <ContentControl.DataTemplates>
                                                
                                                <DataTemplate DataType="nodes:NodeComment">
-                                                   <nodify:GroupingNode Header="{Binding DisplayName}"
+                                                   <nodifyNodes:GroupingNode Header="{Binding DisplayName}"
                                                                         Width="{Binding Size.Width}"
                                                                         Height="{Binding Size.Height}"
                                                                         HeaderBrush="{Binding HeaderBrush}"
                                                                         Background="{Binding BackgroundBrush}">
-                                                       <nodify:GroupingNode.HeaderTemplate>
+                                                       <nodifyNodes:GroupingNode.HeaderTemplate>
                                                            <DataTemplate x:DataType="x:String">
                                                                <TextBlock Text="{Binding}" Classes="BodyStrongTextBlockStyle">
                                                                    <TextBlock.Effect>
@@ -131,12 +125,12 @@
                                                                    </TextBlock.Effect>
                                                                </TextBlock>
                                                            </DataTemplate>
-                                                       </nodify:GroupingNode.HeaderTemplate>
-                                                   </nodify:GroupingNode>
+                                                       </nodifyNodes:GroupingNode.HeaderTemplate>
+                                                   </nodifyNodes:GroupingNode>
                                                </DataTemplate>
                                                
                                                <DataTemplate DataType="material:MaterialNode">
-                                                   <nodify:Node Header="{Binding DisplayName}" 
+                                                   <nodifyNodes:Node Header="{Binding DisplayName}" 
                                                                 Input="{Binding Inputs}"
                                                                 Output="{Binding Outputs}"
                                                                 Content="{Binding Content}"
@@ -145,13 +139,13 @@
                                                                 Background="{Binding BackgroundBrush}"
                                                                 BorderThickness="2" Footer="{Binding FooterContent}"
                                                                 ContentBrush="Transparent" PointerPressed="OnNodePressed">
-                                                       <nodify:Node.Styles>
+                                                       <nodifyNodes:Node.Styles>
                                                            <Style Selector="Border#PART_Header">
                                                                <Setter Property="CornerRadius" Value="3 3 0 0"/>
                                                                <Setter Property="Padding" Value="{ext:Space 1, 0.5, 1, 0.5}"/>
                                                            </Style>
-                                                       </nodify:Node.Styles>
-                                                       <nodify:Node.HeaderTemplate>
+                                                       </nodifyNodes:Node.Styles>
+                                                       <nodifyNodes:Node.HeaderTemplate>
                                                            <DataTemplate x:DataType="x:String">
                                                                <TextBlock Text="{Binding}" Classes="BodyStrongTextBlockStyle">
                                                                    <TextBlock.Effect>
@@ -159,13 +153,13 @@
                                                                    </TextBlock.Effect>
                                                                </TextBlock>
                                                            </DataTemplate>
-                                                       </nodify:Node.HeaderTemplate>
-                                                       <nodify:Node.InputConnectorTemplate>
+                                                       </nodifyNodes:Node.HeaderTemplate>
+                                                       <nodifyNodes:Node.InputConnectorTemplate>
                                                            <DataTemplate DataType="{x:Type nodes:NodeSocket}">
-                                                               <nodify:NodeInput Header="{Binding Name}"
+                                                               <nodifyNodes:NodeInput Header="{Binding Name}"
                                                                                  Anchor="{Binding Anchor, Mode=OneWayToSource}"
                                                                                  IsConnected="True" Background="Transparent" BorderBrush="{Binding SocketBrush}">
-                                                                   <nodify:NodeInput.HeaderTemplate>
+                                                                   <nodifyNodes:NodeInput.HeaderTemplate>
                                                                        <DataTemplate DataType="x:String">
                                                                            <TextBlock Text="{Binding}" FontSize="12">
                                                                                <TextBlock.Effect>
@@ -173,17 +167,17 @@
                                                                                </TextBlock.Effect>
                                                                            </TextBlock>
                                                                        </DataTemplate>
-                                                                   </nodify:NodeInput.HeaderTemplate>
-                                                               </nodify:NodeInput>
+                                                                   </nodifyNodes:NodeInput.HeaderTemplate>
+                                                               </nodifyNodes:NodeInput>
                                                            </DataTemplate>
-                                                       </nodify:Node.InputConnectorTemplate>
+                                                       </nodifyNodes:Node.InputConnectorTemplate>
 
-                                                       <nodify:Node.OutputConnectorTemplate>
+                                                       <nodifyNodes:Node.OutputConnectorTemplate>
                                                            <DataTemplate DataType="{x:Type nodes:NodeSocket}">
-                                                               <nodify:NodeOutput Header="{Binding Name}"
+                                                               <nodifyNodes:NodeOutput Header="{Binding Name}"
                                                                                   Anchor="{Binding Anchor, Mode=OneWayToSource}"
                                                                                   IsConnected="True" Background="Transparent" BorderBrush="{Binding SocketBrush}">
-                                                                   <nodify:NodeOutput.HeaderTemplate>
+                                                                   <nodifyNodes:NodeOutput.HeaderTemplate>
                                                                        <DataTemplate DataType="x:String">
                                                                            <TextBlock Text="{Binding}" FontSize="12">
                                                                                <TextBlock.Effect>
@@ -191,11 +185,11 @@
                                                                                </TextBlock.Effect>
                                                                            </TextBlock>
                                                                        </DataTemplate>
-                                                                   </nodify:NodeOutput.HeaderTemplate>
-                                                               </nodify:NodeOutput>
+                                                                   </nodifyNodes:NodeOutput.HeaderTemplate>
+                                                               </nodifyNodes:NodeOutput>
                                                            </DataTemplate>
-                                                       </nodify:Node.OutputConnectorTemplate>
-                                                   </nodify:Node>
+                                                       </nodifyNodes:Node.OutputConnectorTemplate>
+                                                   </nodifyNodes:Node>
                                                </DataTemplate>
                                            </ContentControl.DataTemplates>
                                        </ContentControl>
@@ -203,7 +197,7 @@
                                 </nodify:NodifyEditor.ItemTemplate>
                                 <nodify:NodifyEditor.ConnectionTemplate>
                                     <DataTemplate DataType="{x:Type nodes:NodeConnection}">
-                                        <nodify:Connection Source="{Binding From.Anchor}"
+                                        <nodifyConn:Connection Source="{Binding From.Anchor}"
                                                                Target="{Binding To.Anchor}"
                                                                ArrowEnds="None" 
                                                                SourceOffsetMode="None" TargetOffsetMode="None"
@@ -270,7 +264,7 @@
                                                     </DataTemplate>
                                                     
                                                     <DataTemplate DataType="sys:Single">
-                                                        <ui:NumberBox Value="{Binding }"/>
+                                                        <ui:FANumberBox Value="{Binding }"/>
                                                     </DataTemplate>
                                                     
                                                     <DataTemplate DataType="nodes:JsonPropertyContainer">

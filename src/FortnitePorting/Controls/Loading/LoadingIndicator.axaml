@@ -53,7 +53,7 @@
 
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                     IsVisible="{Binding IsIndeterminate, RelativeSource={RelativeSource AncestorType=loading:LoadingIndicator}}">
-            <ui:ProgressRing IsIndeterminate="True" Background="Transparent" Width="50" Height="50"
+            <ui:FAProgressRing IsIndeterminate="True" Background="Transparent" Width="50" Height="50"
                              BorderThickness="5" />
             <TextBlock Text="{Binding Status, RelativeSource={RelativeSource AncestorType=loading:LoadingIndicator}}"
                        FontFamily="{StaticResource SFDisplaySemibold}"

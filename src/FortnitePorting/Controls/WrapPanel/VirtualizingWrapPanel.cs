@@ -541,7 +541,7 @@ public class VirtualizingWrapPanel : VirtualizingPanel
             return element;
         }
 
-        if (this.GetVisualRoot() is ILayoutRoot root)
+        if (TopLevel.GetTopLevel(this) is not null)
         {
             // Create and measure the element to be brought into view. Store it in a field so that
             // it can be re-used in the layout pass.
@@ -1060,12 +1060,14 @@ public class VirtualizingWrapPanel : VirtualizingPanel
         var newViewportStartV = horizontal ? _viewport.Top : _viewport.Left;
         var newViewportEndV = horizontal ? _viewport.Bottom : _viewport.Right;
 
-        if (!MathUtilities.AreClose(oldViewportStartU, newViewportStartU) ||
-            !MathUtilities.AreClose(oldViewportEndU, newViewportEndU) ||
-            !MathUtilities.AreClose(oldViewportStartV, newViewportStartV) ||
-            !MathUtilities.AreClose(oldViewportEndV, newViewportEndV))
+        if (!AreClose(oldViewportStartU, newViewportStartU) ||
+            !AreClose(oldViewportEndU, newViewportEndU) ||
+            !AreClose(oldViewportStartV, newViewportStartV) ||
+            !AreClose(oldViewportEndV, newViewportEndV))
             InvalidateMeasure();
     }
+
+    private static bool AreClose(double a, double b) => Math.Abs(a - b) < 1e-6;
 
     private void OnUnrealizedFocusedElementLostFocus(object? sender, RoutedEventArgs e)
     {

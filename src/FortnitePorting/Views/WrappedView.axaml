@@ -20,8 +20,9 @@
                     Width="44" Height="44"
                     CornerRadius="22"
                     IsEnabled="{Binding CanGoBack}"
-                    Content="{material:MaterialIconExt ChevronLeft, Size=28}"
-                    Command="{Binding PreviousSlideCommand}" />
+                    Command="{Binding PreviousSlideCommand}">
+                <material:MaterialIcon Kind="ChevronLeft" Width="28" Height="28" />
+            </Button>
 
             <Carousel Grid.Column="1"
                       SelectedIndex="{Binding CurrentSlide}"
@@ -46,8 +47,9 @@
                     Width="44" Height="44"
                     CornerRadius="22"
                     IsEnabled="{Binding CanGoNext}"
-                    Content="{material:MaterialIconExt ChevronRight, Size=28}"
-                    Command="{Binding NextSlideCommand}" />
+                    Command="{Binding NextSlideCommand}">
+                <material:MaterialIcon Kind="ChevronRight" Width="28" Height="28" />
+            </Button>
         </Grid>
 
         <Grid Grid.Row="1"
@@ -72,7 +74,7 @@
                     VerticalAlignment="Center"
                     Spacing="{ext:Space 1}"
                     IsVisible="{Binding IsLoading}">
-            <ui:ProgressRing Width="32" Height="32" IsIndeterminate="True" />
+            <ui:FAProgressRing Width="32" Height="32" IsIndeterminate="True" />
             <TextBlock Text="Loading Wrapped..." Classes="CaptionTextBlockStyle TextFillColorSecondaryBrush" />
         </StackPanel>
     </Grid>

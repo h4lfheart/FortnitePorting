@@ -6,7 +6,7 @@
              xmlns:controls="clr-namespace:FortnitePorting.Controls"
              x:Class="FortnitePorting.Controls.WindowTitleBar"
              x:Name="Root">
-    <Grid HorizontalAlignment="Stretch" PointerPressed="OnPointerPressedUpperBar" Height="35">
+    <Grid HorizontalAlignment="Stretch" Background="Transparent" PointerPressed="OnPointerPressedUpperBar" Height="35">
         <Grid IsVisible="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:WindowTitleBar}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -16,7 +16,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <ui:ImageIcon Grid.Column="0" Source="{DynamicResource FPLogoBitmap}"
+            <ui:FAImageIcon Grid.Column="0" Source="{DynamicResource FPLogoBitmap}"
                           HorizontalAlignment="Right"
                           Width="20" Height="20"
                           RenderOptions.BitmapInterpolationMode="HighQuality"

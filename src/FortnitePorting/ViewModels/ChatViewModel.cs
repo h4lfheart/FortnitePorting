@@ -84,7 +84,7 @@ public partial class ChatViewModel(
     [RelayCommand]
     public async Task ClipboardPaste()
     {
-        if (await _app.Clipboard.GetTextAsync() is { } clipboardText)
+        if (await _app.Clipboard.TryGetTextAsync() is { } clipboardText)
         {
             Text += clipboardText;
         }
@@ -116,7 +116,7 @@ public partial class ChatViewModel(
         }
 
         if (text.StartsWith("/shrug"))
-            text = @"¯\_(?)_/¯";
+            text = @"ï¿½\_(?)_/ï¿½";
 
         var pendingImage = PendingImage;
         var pendingGameFile = PendingGameFile;

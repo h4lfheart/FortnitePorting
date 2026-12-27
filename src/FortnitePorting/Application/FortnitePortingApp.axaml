@@ -13,11 +13,6 @@
 
     <Application.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Nodify/Themes/Generic.xaml" />
-                <ResourceInclude Source="avares://Nodify/Themes/Dark.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-
             <converters:EnumToStringConverter x:Key="EnumToString" />
             <converters:EnumToRecordConverter x:Key="EnumToRecord" />
             <converters:EnumHasFlagConverter x:Key="EnumHasFlag" />
@@ -80,6 +75,7 @@
         <material:MaterialIconStyles />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <StyleInclude Source="avares://Nodify.Avalonia/Themes/Controls.xaml" />
         <StyleInclude Source="avares://FortnitePorting/Assets/Themes/AmethystTheme.axaml" />
 
         <Style Selector="controls|DynamicFadeScrollViewer">
@@ -724,7 +720,7 @@
             </Style>
         </Style>
 
-        <Style Selector="ui|NumberBox[IsVisible=true]">
+        <Style Selector="ui|FANumberBox[IsVisible=true]">
             <Setter Property="ClipToBounds" Value="False" />
 
             <Style Selector="^ /template/ RepeatButton">
@@ -792,7 +788,7 @@
                 <Setter Property="Margin" Value="{ext:Space 1, 0}" />
             </Style>
 
-            <Style Selector="^ /template/ ui|FontIcon#CheckGlyph">
+            <Style Selector="^ /template/ ui|FAFontIcon#CheckGlyph">
                 <Setter Property="IsHitTestVisible" Value="False" />
             </Style>
 
@@ -977,84 +973,6 @@
                 <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
             </Style>
         </Style>
-
-        <Style Selector="ui|TabViewItem[IsVisible=true]">
-            <Setter Property="Margin" Value="{ext:Space 1, 0, 0, 0}" />
-            <Setter Property="Cursor" Value="Hand" />
-
-            <Style Selector="^ /template/ Border#LayoutRootBorder">
-                <Setter Property="Background" Value="{DynamicResource FPButtonBackground}" />
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="CornerRadius" Value="16" />
-                <Setter Property="MinHeight" Value="32" />
-                <Setter Property="ClipToBounds" Value="False" />
-                <Setter Property="BackgroundSizing" Value="CenterBorder" />
-                <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
-
-                <Style Selector="^:pointerover">
-                    <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOver}" />
-                </Style>
-
-                <Style Selector="^:pressed">
-                    <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPressed}" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:selected /template/ Border#LayoutRootBorder">
-                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
-
-                <Style Selector="^:pointerover">
-                    <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
-                </Style>
-            </Style>
-        </Style>
-
-        <Style Selector="ui|TabViewItem[IsVisible=true] /template/ Button#CloseButton">
-            <Setter Property="Background" Value="{x:Null}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="16" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="ClipToBounds" Value="False" />
-
-            <Style Selector="^:pointerover /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundBright}" />
-            </Style>
-
-            <Style Selector="^:pressed /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundBright}" />
-            </Style>
-        </Style>
-
-        <Style
-            Selector="uip|TabViewListView[IsVisible=true] /template/ ScrollViewer /template/ Border#ScrollDecreaseButtonContainer RepeatButton#ScrollDecreaseButton">
-            <Setter Property="CornerRadius" Value="16" />
-            <Setter Property="Content">
-                <Template>
-                    <material:MaterialIcon Kind="ChevronLeft" />
-                </Template>
-            </Setter>
-        </Style>
-
-        <Style
-            Selector="uip|TabViewListView[IsVisible=true] /template/ ScrollViewer /template/ Border#ScrollIncreaseButtonContainer RepeatButton#ScrollIncreaseButton">
-            <Setter Property="CornerRadius" Value="16" />
-            <Setter Property="Content">
-                <Template>
-                    <material:MaterialIcon Kind="ChevronRight" />
-                </Template>
-            </Setter>
-        </Style>
-
-        <Style Selector="ui|TabViewItem[IsVisible=true] /template/ ContentPresenter#ContentPresenter">
-            <Setter Property="FontFamily" Value="{StaticResource SFTextRegular}" />
-            <Setter Property="FontWeight" Value="Regular" />
-        </Style>
-
-
-        <Style Selector="ui|TabViewItem[IsVisible=true] /template/ Border#TabContainerBorder">
-            <Setter Property="Background" Value="{x:Null}" />
-        </Style>
-
 
         <Style Selector="MenuItem">
             <Setter Property="CornerRadius" Value="12" />

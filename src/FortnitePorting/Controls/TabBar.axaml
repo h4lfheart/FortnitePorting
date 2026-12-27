@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FortnitePorting.Controls.TabBar"
+             ClipToBounds="False">
+    <UserControl.Styles>
+        <Style Selector="Border.TabBarPill">
+            <Setter Property="Background" Value="{DynamicResource FPButtonBackground}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4,6,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="BackgroundSizing" Value="CenterBorder" />
+            <Setter Property="BoxShadow" Value="{DynamicResource FPCardShadow}" />
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundPointerOver}" />
+            </Style>
+
+            <Style Selector="^.Selected">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelected}" />
+
+                <Style Selector="^:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundSelectedPointerOver}" />
+                </Style>
+            </Style>
+        </Style>
+
+        <Style Selector="Button.TabBarCloseButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BoxShadow" Value="none" />
+            </Style>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundBright}" />
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource FPButtonBackgroundBright}" />
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Disabled"
+                  ClipToBounds="False">
+        <StackPanel x:Name="PART_TabsPanel"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Margin="8,2,8,4"
+                    ClipToBounds="False" />
+    </ScrollViewer>
+</UserControl>

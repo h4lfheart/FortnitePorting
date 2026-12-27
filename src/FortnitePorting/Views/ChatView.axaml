@@ -460,7 +460,7 @@
             <Grid Grid.Row="5" Grid.Column="1" x:Name="TextBoxContainer">
                 <TextBox x:Name="TextBox"
                          Text="{Binding Text}"
-                         Watermark="Enter a message"
+                         PlaceholderText="Enter a message"
                          TextWrapping="Wrap"
                          AcceptsReturn="False" />
 

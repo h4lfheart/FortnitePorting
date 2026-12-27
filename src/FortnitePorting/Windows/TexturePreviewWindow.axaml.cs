@@ -1,6 +1,6 @@
 using System.Linq;
 using CUE4Parse.UE4.Assets.Exports.Texture;
-using FluentAvalonia.UI.Controls;
+using FortnitePorting.Controls;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Viewers;
 using FortnitePorting.WindowModels;
@@ -36,7 +36,7 @@ public partial class TexturePreviewWindow : PreviewWindowBase<TexturePreviewWind
         window.WindowModel.SelectedTexture = container;
     }
     
-    private void OnTabClosed(TabView sender, TabViewTabCloseRequestedEventArgs args)
+    private void OnTabClosed(object? sender, TabBarCloseRequestedEventArgs args)
     {
         RemoveTabAndCloseIfEmpty(WindowModel.Textures, args.Item);
     }

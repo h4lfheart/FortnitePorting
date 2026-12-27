@@ -14,7 +14,7 @@
         <StackPanel VerticalAlignment="Top" Margin="{ext:Space 1}" Spacing="{ext:Space 0, 0, 0, 1}">
             <controls:SettingsItem Title="Cached Chunk Lifetime" Description="The number of days any cached chunks should be kept for. Set this value to zero to keep chunks for forever.">
                 <controls:SettingsItem.Footer>
-                    <ui:NumberBox Value="{Binding ChunkCacheLifetime}" 
+                    <ui:FANumberBox Value="{Binding ChunkCacheLifetime}" 
                                   Minimum="0"
                                   SpinButtonPlacementMode="Inline"/>
                 </controls:SettingsItem.Footer>
@@ -22,7 +22,7 @@
             
             <controls:SettingsItem Title="Request Timeout Length" Description="The number of seconds in which web request should wait for before cancelling.">
                 <controls:SettingsItem.Footer>
-                    <ui:NumberBox Value="{Binding RequestTimeoutSeconds}" 
+                    <ui:FANumberBox Value="{Binding RequestTimeoutSeconds}" 
                                   Minimum="0"
                                   SpinButtonPlacementMode="Inline"/>
                 </controls:SettingsItem.Footer>

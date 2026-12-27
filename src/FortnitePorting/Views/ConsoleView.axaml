@@ -25,7 +25,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             
-            <TextBox Grid.Column="0" Watermark="Search..."
+            <TextBox Grid.Column="0" PlaceholderText="Search..."
                      Text="{Binding SearchFilter}"/>
             
             <ComboBox Grid.Column="2" ToolTip.Tip="Log Level Filter" HorizontalAlignment="Stretch"

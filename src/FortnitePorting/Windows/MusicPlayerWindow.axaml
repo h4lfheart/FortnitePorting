@@ -10,7 +10,7 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         TransparencyLevelHint="{Binding Settings.Application.TransparencyHints}"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
+        WindowDecorations="BorderOnly"
         ExtendClientAreaTitleBarHeightHint="35"
         FontFamily="{StaticResource SFTextRegular}"
         WindowStartupLocation="Manual"

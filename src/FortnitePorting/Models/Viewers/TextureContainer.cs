@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Linq;
+using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -98,7 +99,11 @@ public partial class TextureContainer : ObservableObject
 
         using (var framebuffer = bitmap.Lock())
         {
-            OriginalBitmap.CopyPixels(framebuffer, AlphaFormat.Unpremul);
+            OriginalBitmap.CopyPixels(
+                new PixelRect(OriginalBitmap.PixelSize),
+                framebuffer.Address,
+                framebuffer.RowBytes * framebuffer.Size.Height,
+                framebuffer.RowBytes);
 
             var enabledColorChannelCount = new[] { ShowRedChannel, ShowGreenChannel, ShowBlueChannel }.Count(boolean => boolean);
             var width = bitmap.PixelSize.Width;

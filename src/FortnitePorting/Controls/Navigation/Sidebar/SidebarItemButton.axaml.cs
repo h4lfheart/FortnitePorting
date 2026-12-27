@@ -44,7 +44,11 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
 
     public bool ShouldShowIcon => IconBitmap is not null || Icon is not null;
 
+    private static readonly DataFormat<string> SidebarItemFormat = DataFormat.CreateStringApplicationFormat("FortnitePorting.SidebarItemButton");
+    private static SidebarItemButton? _draggedButton;
+
     private Vector2? _dragStartPoint;
+    private PointerPressedEventArgs? _dragPressArgs;
     private const double DragThreshold = 25.0;
 
     public SidebarItemButton()
@@ -107,6 +111,7 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
         {
             var point = e.GetPosition(this);
             _dragStartPoint = new Vector2((float)point.X, (float)point.Y);
+            _dragPressArgs = e;
         }
     }
 
@@ -122,14 +127,22 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
                 (float)(currentPoint.Y - _dragStartPoint.Value.Y)
             );
 
-            if (diff.Length() > DragThreshold)
+            if (diff.Length() > DragThreshold && _dragPressArgs is { } pressArgs)
             {
-                var data = new DataObject();
-                data.Set("SidebarItemButton", this);
-                
-                await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
-                
-                _dragStartPoint = null;
+                var data = new DataTransfer();
+                data.Add(DataTransferItem.Create(SidebarItemFormat, nameof(SidebarItemButton)));
+
+                _draggedButton = this;
+                try
+                {
+                    await DragDrop.DoDragDropAsync(pressArgs, data, DragDropEffects.Move);
+                }
+                finally
+                {
+                    _draggedButton = null;
+                    _dragStartPoint = null;
+                    _dragPressArgs = null;
+                }
             }
         }
     }
@@ -137,15 +150,16 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _dragStartPoint = null;
+        _dragPressArgs = null;
     }
 
     private void OnDragEnter(object? sender, DragEventArgs e)
     {
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            var sourceButton = e.Data.Get("SidebarItemButton") as SidebarItemButton;
+            var sourceButton = _draggedButton;
             if (sourceButton != this && sourceButton?.CanReorder == true)
             {
                 e.DragEffects = DragDropEffects.Move;
@@ -164,9 +178,9 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
     {
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            var sourceButton = e.Data.Get("SidebarItemButton") as SidebarItemButton;
+            var sourceButton = _draggedButton;
             if (sourceButton != this && sourceButton?.CanReorder == true)
             {
                 e.DragEffects = DragDropEffects.Move;
@@ -195,9 +209,9 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
         
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            if (e.Data.Get("SidebarItemButton") is SidebarItemButton sourceButton && sourceButton != this && sourceButton.CanReorder)
+            if (_draggedButton is { CanReorder: true } sourceButton && sourceButton != this)
             {
                 RaiseEvent(new SidebarItemDragDropEventArgs(sourceButton, this)
                 {
