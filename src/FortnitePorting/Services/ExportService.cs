@@ -249,7 +249,10 @@ public class ExportService(
                 closeTime: 5.0f);
         }
 
-        return exportedCount > 0;
+        return exportedCount == outfits.Length
+            && exportedCount > 0
+            && failedCount == 0
+            && !metaData.CancellationToken.IsCancellationRequested;
     }
 
     private static string SanitizeFiguraFileName(string value)
