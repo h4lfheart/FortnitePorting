@@ -122,7 +122,7 @@ public sealed class FiguraTextureAtlasBuilder : IDisposable
             throw new InvalidDataException("The generated Figura atlas exceeds the supported texture height.");
 
         using var atlas = new SKBitmap(AtlasWidth, atlasHeight, SKColorType.Rgba8888, SKAlphaType.Unpremul);
-        atlas.Erase(SKColors.White);
+        atlas.Erase(SKColors.Transparent);
 
         using (var canvas = new SKCanvas(atlas))
         using (var paint = new SKPaint { IsAntialias = false, FilterQuality = SKFilterQuality.High })
