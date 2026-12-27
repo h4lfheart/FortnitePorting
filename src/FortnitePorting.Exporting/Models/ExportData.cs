@@ -48,6 +48,6 @@ public static class ExportLocationExtensions
 {
     extension(EExportLocation exportLocation)
     {
-        public bool IsFolder => exportLocation is EExportLocation.AssetsFolder or EExportLocation.CustomFolder;
+        public bool IsFolder => exportLocation is EExportLocation.AssetsFolder or EExportLocation.CustomFolder or EExportLocation.Figura;
     }
 }
