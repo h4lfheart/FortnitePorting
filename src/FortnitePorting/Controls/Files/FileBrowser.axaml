@@ -208,15 +208,15 @@
                             Command="{Binding GoToParentCommand}"
                             IsEnabled="{Binding CanGoToParent}" />
 
-                    <ui:BreadcrumbBar Grid.Column="6"
-                                      ItemsSource="{Binding FileViewStack}"
-                                      ItemClicked="OnBreadcrumbItemPressed">
-                        <ui:BreadcrumbBar.ItemTemplate>
+                    <controls:BreadcrumbBar Grid.Column="6"
+                                            ItemsSource="{Binding FileViewStack}"
+                                            ItemClicked="OnBreadcrumbItemPressed">
+                        <controls:BreadcrumbBar.ItemTemplate>
                             <DataTemplate DataType="files:TreeItem">
-                                <ui:BreadcrumbBarItem Content="{Binding Name}" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                             </DataTemplate>
-                        </ui:BreadcrumbBar.ItemTemplate>
-                    </ui:BreadcrumbBar>
+                        </controls:BreadcrumbBar.ItemTemplate>
+                    </controls:BreadcrumbBar>
                 </Grid>
 
                 <controls:ContentCard Grid.Row="1">

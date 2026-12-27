@@ -82,7 +82,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\external\CUE4Parse\CUE4Parse-Conversion\CUE4Parse-Conversion.csproj" />
         <ProjectReference Include="..\..\external\CUE4Parse\CUE4Parse\CUE4Parse.csproj" />
-        <ProjectReference Include="..\..\external\FluentAvalonia.BreadcrumbBar\FluentAvalonia.BreadcrumbBar\FluentAvalonia.BreadcrumbBar.csproj" />
         
         <ProjectReference Include="..\FortnitePorting.CUE4Parse\FortnitePorting.CUE4Parse.csproj" />
         <ProjectReference Include="..\FortnitePorting.Exporting\FortnitePorting.Exporting.csproj" />

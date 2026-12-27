@@ -8,7 +8,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.VisualTree;
-using FluentAvalonia.UI.Controls;
 using FortnitePorting.Application;
 using FortnitePorting.Controls;
 using FortnitePorting.Controls.WrapPanel;
@@ -212,7 +211,7 @@ public partial class FileBrowser : UserControl
         Context.FileViewJumpTo(item.FilePath);
     }
 
-    private void OnBreadcrumbItemPressed(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)
+    private void OnBreadcrumbItemPressed(object? sender, BreadcrumbBarItemClickedEventArgs args)
     {
         if (args.Item is not TreeItem treeItem) return;
 
