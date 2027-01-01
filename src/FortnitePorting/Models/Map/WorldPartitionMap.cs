@@ -158,19 +158,30 @@ public partial class WorldPartitionMap : ObservableObject
         if (poiGrids.Count == 0) return;
 
         var deselectAll = poiGrids.All(g => g.IsSelected);
-        foreach (var grid in poiGrids)
+        if (deselectAll)
         {
-            if (deselectAll)
-            {
-                grid.IsSelected = false;
-                foreach (var map in grid.Maps)
-                    SelectedMaps.Remove(map);
-            }
-            else if (!grid.IsSelected)
-            {
-                grid.IsSelected = true;
-                SelectedMaps.AddRange(grid.Maps);
-            }
+            var otherSelectedPOITags = POIs
+                .Where(other => other.HasRegion && !other.Tag.Equals(poi.Tag, StringComparison.OrdinalIgnoreCase))
+                .Where(other =>
+                {
+                    var otherGrids = Grids.Where(g => g.POITags.Contains(other.Tag)).ToList();
+                    return otherGrids.Count > 0 && otherGrids.All(g => g.IsSelected);
+                })
+                .Select(other => other.Tag)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var exclusiveGrids = poiGrids
+                .Where(grid => !grid.POITags.Any(otherSelectedPOITags.Contains))
+                .ToList();
+            var targetGrids = exclusiveGrids.Count > 0 ? exclusiveGrids : poiGrids;
+
+            foreach (var grid in targetGrids)
+                SetGridSelection(grid, false);
+        }
+        else
+        {
+            foreach (var grid in poiGrids)
+                SetGridSelection(grid, true);
         }
     }
 
@@ -258,13 +269,17 @@ public partial class WorldPartitionMap : ObservableObject
     [RelayCommand]
     public void InvertSelection()
     {
-        SelectedMaps.Clear();
+        var mapsToAdd = new List<WorldPartitionGridMap>();
         foreach (var grid in Grids)
         {
             grid.IsSelected = !grid.IsSelected;
             if (grid.IsSelected)
-                SelectedMaps.AddRange(grid.Maps);
+                mapsToAdd.AddRange(grid.Maps);
         }
+
+        SelectedMaps.Clear();
+        if (mapsToAdd.Count > 0)
+            SelectedMaps.AddRange(mapsToAdd);
     }
 
     [RelayCommand]
