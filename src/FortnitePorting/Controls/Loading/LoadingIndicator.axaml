@@ -5,31 +5,9 @@
              xmlns:loading="clr-namespace:FortnitePorting.Controls.Loading"
              x:Class="FortnitePorting.Controls.Loading.LoadingIndicator">
 
-    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Ellipse Width="600" Height="600" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Ellipse.Styles>
-                <Style Selector="Ellipse">
-                    <Style.Animations>
-                        <Animation Duration="0:0:3" IterationCount="Infinite" PlaybackDirection="Alternate"
-                                   Easing="SineEaseInOut">
-                            <KeyFrame Cue="0%">
-                                <Setter Property="Opacity" Value="0.2" />
-                            </KeyFrame>
-                            <KeyFrame Cue="100%">
-                                <Setter Property="Opacity" Value="0.5" />
-                            </KeyFrame>
-                        </Animation>
-                    </Style.Animations>
-                </Style>
-            </Ellipse.Styles>
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#33A855F7" Offset="0" />
-                    <GradientStop Color="#1AA855F7" Offset="0.5" />
-                    <GradientStop Color="#00A855F7" Offset="1" />
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
+    <Grid>
+        <loading:LoadingBackground AccentColor="{DynamicResource FPAccentColor}"
+                                   IsActive="{Binding IsVisible, RelativeSource={RelativeSource AncestorType=loading:LoadingIndicator}}" />
 
         <StackPanel Spacing="{ext:Space 1}" HorizontalAlignment="Center" VerticalAlignment="Center"
                     IsVisible="{Binding !IsIndeterminate, RelativeSource={RelativeSource AncestorType=loading:LoadingIndicator}}">

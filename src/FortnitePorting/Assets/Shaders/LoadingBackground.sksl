@@ -1,0 +1,136 @@
+uniform float2 iResolution;
+uniform float iTime;
+uniform float3 iAccent;
+uniform float iUseHueShift;
+uniform float iIntensity;
+uniform float iCellSize;
+uniform float iCenterCalm;
+uniform float2 iRadius;
+
+const float INV_SQRT2 = 0.70710678;
+const float HUE_SHIFT_ANGLE = -0.9076;
+const float SWEEP_SPEED = 0.48;
+const float SWEEP_PERIOD = 1.35;
+const float SWEEP_TRAIL = 0.40;
+const float SWEEP_DECAY = 6.8;
+
+float3 shiftHue(float3 color, float angle) {
+    const float3 axis = float3(0.57735027);
+    float c = cos(angle);
+    float3 rotated = color * c + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - c);
+    return clamp(rotated, 0.0, 1.0);
+}
+
+float4 blendOver(float4 dst, float3 srcColor, float srcAlpha) {
+    float invAlpha = 1.0 - srcAlpha;
+    return float4(srcColor * srcAlpha + dst.rgb * invAlpha, srcAlpha + dst.a * invAlpha);
+}
+
+float bayer2(float2 p) {
+    p = floor(mod(p, 2.0));
+    return mod(p.x * 2.0 + p.y * 3.0, 4.0);
+}
+
+float bayer4(float2 p) {
+    return 4.0 * bayer2(p) + bayer2(floor(p * 0.5));
+}
+
+float bayer8(float2 p) {
+    return (4.0 * bayer4(p) + bayer2(floor(p * 0.25)) + 0.5) / 64.0;
+}
+
+float energyField(float2 pos, float time) {
+    float w1 = sin(pos.x * 2.5 + time * 0.72 + cos(pos.y * 2.0 - time * 0.52));
+    float w2 = cos(pos.y * 2.7 - time * 0.58 + sin(pos.x * 2.3 + time * 0.44));
+    float w3 = sin((pos.x * 1.6 - pos.y * 1.4) + time * 0.48);
+    return (w1 * 0.42 + w2 * 0.36 + w3 * 0.22) * 0.5 + 0.5;
+}
+
+float computeEnvelope(float2 normPos, float dist) {
+    float outerFade = 1.0 - smoothstep(0.35, 1.0, dist);
+    float2 calmPos = float2(normPos.x * 1.05, normPos.y * 1.35);
+    float centerMask = 1.0 - iCenterCalm * exp(-dot(calmPos, calmPos) * 3.8);
+    return outerFade * centerMask;
+}
+
+float computeSweepPulse(float dist, float time) {
+    float phase = mod(time * SWEEP_SPEED, SWEEP_PERIOD);
+    float delta = phase - dist;
+    if (delta < 0.0) {
+        delta += SWEEP_PERIOD;
+    }
+    return delta < SWEEP_TRAIL ? exp(-delta * SWEEP_DECAY) : 0.0;
+}
+
+float sdPlus(float2 p, float arm, float halfThick) {
+    float2 a = abs(p);
+    float hBar = max(a.x - arm, a.y - halfThick);
+    float vBar = max(a.y - arm, a.x - halfThick);
+    return min(hBar, vBar);
+}
+
+float sdSquare(float2 p, float halfSize) {
+    float2 a = abs(p);
+    return max(a.x, a.y) - halfSize;
+}
+
+half4 main(float2 fragCoord) {
+    float2 res = max(iResolution, float2(1.0));
+    float2 center = res * 0.5;
+    float2 radius = max(min(iRadius, res * 0.48), float2(20.0));
+
+    float3 primary = iAccent;
+    float3 secondary = mix(primary, shiftHue(primary, HUE_SHIFT_ANGLE), iUseHueShift);
+    float3 highlight = mix(primary, float3(1.0), 0.58);
+
+    float glowDist = length((fragCoord - center) / radius);
+    float glowFalloff = 1.0 - smoothstep(0.0, 1.0, glowDist);
+    float underAlpha = glowFalloff * glowFalloff * 0.11 * iIntensity;
+    float3 underColor = mix(primary, secondary, 0.25);
+    float4 result = float4(underColor * underAlpha, underAlpha);
+
+    float cell = max(6.0, iCellSize);
+    float2 cellIdx = floor(fragCoord / cell);
+    float2 cellCenter = (cellIdx + 0.5) * cell;
+    float2 localPx = fragCoord - cellCenter;
+    float2 normPos = (cellCenter - center) / radius;
+
+    float dist = length(normPos);
+    if (dist >= 1.0) {
+        return half4(result);
+    }
+
+    float envelope = computeEnvelope(normPos, dist);
+    if (envelope <= 0.015) {
+        return half4(result);
+    }
+
+    float pulse = computeSweepPulse(dist, iTime);
+    float ambient = energyField(normPos * 1.4, iTime * 0.65) * 0.65;
+    float energy = (ambient + pulse * 0.95) * envelope * iIntensity;
+    if (energy <= bayer8(cellIdx) * 0.85) {
+        return half4(result);
+    }
+
+    float hueMix = 0.5 + 0.5 * sin(normPos.x * 1.9 - normPos.y * 1.5 + iTime * 0.42);
+    float3 baseColor = mix(primary, secondary, hueMix);
+
+    if (pulse > 0.22) {
+        float3 glyphColor = mix(baseColor, highlight, clamp(pulse * 0.9, 0.0, 0.85));
+        float arm = cell * (0.20 + pulse * 0.14);
+        float2 glyphPx = pulse > 0.55
+            ? float2(localPx.x + localPx.y, localPx.y - localPx.x) * INV_SQRT2
+            : localPx;
+
+        float mask = 1.0 - smoothstep(-0.5, 0.6, sdPlus(glyphPx, arm, 0.62));
+        float alpha = clamp((0.30 + pulse * 0.70) * envelope * iIntensity, 0.0, 0.95) * mask;
+        result = blendOver(result, glyphColor, alpha);
+    } else {
+        float halfSq = max(1.15, cell * 0.14);
+        float mask = 1.0 - smoothstep(-0.4, 0.5, sdSquare(localPx, halfSq));
+        float alpha = clamp(0.36 * envelope * iIntensity, 0.0, 0.62) * mask;
+        result = blendOver(result, baseColor, alpha);
+    }
+
+    return half4(result);
+}
