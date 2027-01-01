@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
+using Avalonia;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Engine;
 using CUE4Parse.UE4.Assets.Exports.Material;
@@ -25,8 +27,9 @@ public partial class WorldPartitionMap
 
     private EMapCategory ResolveCategory(UObject? mapUIData)
     {
-        if (MapInfo.IsNonDisplay || !MapInfo.IsPublished) return EMapCategory.Other;
+        if (MapInfo.IsNonDisplay) return EMapCategory.Other;
         if (mapUIData?.GetOrDefault<bool>("bUEFNMap") == true) return EMapCategory.ReloadBlitz;
+        if (!MapInfo.IsPublished) return EMapCategory.Other;
 
         return EMapCategory.BattleRoyale;
     }
@@ -111,53 +114,156 @@ public partial class WorldPartitionMap
 
         try
         {
-            var discoveryBitToTag = await LoadDiscoveryBitsAsync(mapUIData);
-            if (discoveryBitToTag.Count == 0) return;
+            if (await AssignPOIRegionsByDiscoveryBitsAsync(mapUIData))
+                return;
 
-            var discoverabilityTexture = await LoadDiscoverabilityTextureAsync(mapUIData);
-            if (discoverabilityTexture is null) return;
-
-            using var image = discoverabilityTexture.DecodeImageSharp();
-            if (image is null || image.Width <= 0 || image.Height <= 0) return;
-
-            const int samples = 5;
-            var mappedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var grid in Grids)
-            {
-                var bounds = grid.CellBounds;
-                var a = _projection.WorldToRawUV(bounds.Min.X, bounds.Min.Y);
-                var b = _projection.WorldToRawUV(bounds.Max.X, bounds.Max.Y);
-                var minU = Math.Min(a.X, b.X);
-                var maxU = Math.Max(a.X, b.X);
-                var minV = Math.Min(a.Y, b.Y);
-                var maxV = Math.Max(a.Y, b.Y);
-
-                for (var sy = 0; sy < samples; sy++)
-                {
-                    var tv = (sy + 0.5) / samples;
-                    var py = (int) Math.Clamp((minV + (maxV - minV) * tv) * image.Height, 0, image.Height - 1);
-                    for (var sx = 0; sx < samples; sx++)
-                    {
-                        var tu = (sx + 0.5) / samples;
-                        var px = (int) Math.Clamp((minU + (maxU - minU) * tu) * image.Width, 0, image.Width - 1);
-
-                        var bitId = image[px, py].R;
-                        if (!discoveryBitToTag.TryGetValue(bitId, out var tag)) continue;
-
-                        grid.POITags.Add(tag);
-                        mappedTags.Add(tag);
-                    }
-                }
-            }
-
-            foreach (var poi in POIs)
-                poi.HasRegion = mappedTags.Contains(poi.Tag);
+            AssignPOIRegionsByFloodFill();
         }
         catch (Exception e)
         {
             Log.Warning(e, "Failed to assign POI regions for {WorldName}", WorldName);
         }
+    }
+
+    private async Task<bool> AssignPOIRegionsByDiscoveryBitsAsync(UObject mapUIData)
+    {
+        var discoveryBitToTag = await LoadDiscoveryBitsAsync(mapUIData);
+        if (discoveryBitToTag.Count == 0) return false;
+
+        var discoverabilityTexture = await LoadDiscoverabilityTextureAsync(mapUIData);
+        using var image = discoverabilityTexture?.DecodeImageSharp();
+        if (image is null || image.Width <= 0 || image.Height <= 0) return false;
+
+        const int samples = 5;
+        var mappedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var grid in Grids)
+        {
+            var bounds = grid.CellBounds;
+            var a = _projection!.WorldToRawUV(bounds.Min.X, bounds.Min.Y);
+            var b = _projection.WorldToRawUV(bounds.Max.X, bounds.Max.Y);
+            var minU = Math.Min(a.X, b.X);
+            var maxU = Math.Max(a.X, b.X);
+            var minV = Math.Min(a.Y, b.Y);
+            var maxV = Math.Max(a.Y, b.Y);
+
+            for (var sy = 0; sy < samples; sy++)
+            {
+                var tv = (sy + 0.5) / samples;
+                var py = (int) Math.Clamp((minV + (maxV - minV) * tv) * image.Height, 0, image.Height - 1);
+                for (var sx = 0; sx < samples; sx++)
+                {
+                    var tu = (sx + 0.5) / samples;
+                    var px = (int) Math.Clamp((minU + (maxU - minU) * tu) * image.Width, 0, image.Width - 1);
+
+                    var bitId = image[px, py].R;
+                    if (!discoveryBitToTag.TryGetValue(bitId, out var tag)) continue;
+
+                    grid.POITags.Add(tag);
+                    mappedTags.Add(tag);
+                }
+            }
+        }
+
+        foreach (var poi in POIs)
+            poi.HasRegion = mappedTags.Contains(poi.Tag);
+
+        return true;
+    }
+
+    private void AssignPOIRegionsByFloodFill()
+    {
+        if (_projection is null || POIs.Count == 0 || Grids.Count == 0) return;
+
+        var centers = new Dictionary<WorldPartitionGrid, Vector2>(Grids.Count);
+        var minU = double.MaxValue;
+        var minV = double.MaxValue;
+        var cellWidth = double.MaxValue;
+        var cellHeight = double.MaxValue;
+
+        foreach (var grid in Grids)
+        {
+            var uvRect = _projection.WorldBoundsToUVRect(grid.CellBounds);
+            centers[grid] = new Vector2(
+                (float) (uvRect.MinU + uvRect.WidthU * 0.5),
+                (float) (uvRect.MinV + uvRect.HeightV * 0.5));
+            minU = Math.Min(minU, uvRect.MinU);
+            minV = Math.Min(minV, uvRect.MinV);
+            cellWidth = Math.Min(cellWidth, uvRect.WidthU);
+            cellHeight = Math.Min(cellHeight, uvRect.HeightV);
+        }
+
+        if (cellWidth <= 0 || cellHeight <= 0 || double.IsInfinity(cellWidth) || double.IsInfinity(cellHeight))
+            return;
+
+        var coords = new Dictionary<WorldPartitionGrid, PixelPoint>(Grids.Count);
+        var lookup = new Dictionary<PixelPoint, WorldPartitionGrid>(Grids.Count);
+        foreach (var grid in Grids)
+        {
+            var uvRect = _projection.WorldBoundsToUVRect(grid.CellBounds);
+            var coord = new PixelPoint(
+                (int) Math.Round((uvRect.MinU - minU) / cellWidth),
+                (int) Math.Round((uvRect.MinV - minV) / cellHeight));
+            coords[grid] = coord;
+            lookup[coord] = grid;
+        }
+
+        var owners = new Dictionary<PixelPoint, MapPOI>();
+        var queue = new Queue<PixelPoint>();
+        var mappedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var poi in POIs)
+        {
+            WorldPartitionGrid? seed = null;
+            var bestDistSq = float.MaxValue;
+            foreach (var grid in Grids)
+            {
+                var distSq = Vector2.DistanceSquared(centers[grid], poi.UV);
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    seed = grid;
+                }
+            }
+
+            if (seed is null) continue;
+
+            var seedCoord = coords[seed];
+            seed.POITags.Add(poi.Tag);
+            mappedTags.Add(poi.Tag);
+
+            if (owners.TryAdd(seedCoord, poi))
+                queue.Enqueue(seedCoord);
+        }
+
+        PixelPoint[] neighbors =
+        [
+            new(-1, 0),
+            new(1, 0),
+            new(0, -1),
+            new(0, 1)
+        ];
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            var owner = owners[current];
+
+            foreach (var offset in neighbors)
+            {
+                var next = new PixelPoint(current.X + offset.X, current.Y + offset.Y);
+                if (owners.ContainsKey(next)) continue;
+                if (!lookup.TryGetValue(next, out var neighborGrid)) continue;
+
+                owners[next] = owner;
+                neighborGrid.POITags.Add(owner.Tag);
+                mappedTags.Add(owner.Tag);
+                queue.Enqueue(next);
+            }
+        }
+
+        foreach (var poi in POIs)
+            poi.HasRegion = mappedTags.Contains(poi.Tag);
     }
 
     private static async Task<Dictionary<int, string>> LoadDiscoveryBitsAsync(UObject mapUIData)
