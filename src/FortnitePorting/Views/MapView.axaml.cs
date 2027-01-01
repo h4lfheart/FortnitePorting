@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using DynamicData;
+using ReactiveUI;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.Information;
@@ -17,35 +18,76 @@ namespace FortnitePorting.Views;
 public partial class MapView : ViewBase<MapViewModel>
 {
     private Point _lastPointerPosition;
+    private IDisposable? _selectedMapSubscription;
     
     public MapView()
     {
         InitializeComponent();
-        ViewModel.GridsControl = GridsControl;
     }
 
-    private void OnCellPressed(object? sender, PointerPressedEventArgs e)
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        if (sender is not Control control) return;
-        if (control.DataContext is not WorldPartitionGrid grid) return;
-        
-        var currentPoint = e.GetCurrentPoint(this);
-        if (!currentPoint.Properties.IsLeftButtonPressed) return;
-        
-        grid.IsSelected = !grid.IsSelected;
+        base.OnLoaded(e);
 
-        if (grid.IsSelected)
-        {
-            ViewModel.SelectedMap.SelectedMaps.AddRange(grid.Maps);
-        }
-        else
-        {
-            foreach (var map in grid.Maps)
-            {
-                ViewModel.SelectedMap.SelectedMaps.Remove(map);
-            }
-        }
+        _selectedMapSubscription?.Dispose();
+        _selectedMapSubscription = ViewModel.WhenAnyValue(vm => vm.SelectedMap)
+            .WhereNotNull()
+            .Subscribe(UpdateSelectedMapOverlay);
     }
+
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        _selectedMapSubscription?.Dispose();
+        _selectedMapSubscription = null;
+
+        base.OnUnloaded(e);
+    }
+
+    private void UpdateSelectedMapOverlay(WorldPartitionMap selectedMap)
+    {
+        selectedMap.UpdateOverlaySizes(MapImage.Bounds.Width, MapImage.Bounds.Height);
+        GridOverlay.InvalidateVisual();
+    }
+
+    private void OnMapStageSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var size = Math.Min(e.NewSize.Width, e.NewSize.Height);
+        if (size <= 0) return;
+
+        MapBorder.Width = size;
+        MapBorder.Height = size;
+    }
+
+    private void OnMapImageSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        ViewModel.SelectedMap?.UpdateOverlaySizes(e.NewSize.Width, e.NewSize.Height);
+        GridOverlay.InvalidateVisual();
+    }
+
+    private void OnPOIPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is not Control { DataContext: MapPOI poi }) return;
+
+        ViewModel.SelectedMap?.SetHoveredPOI(poi);
+    }
+
+    private void OnPOIPointerExited(object? sender, PointerEventArgs e)
+    {
+        ViewModel.SelectedMap?.SetHoveredPOI(null);
+    }
+
+    private void OnPOIPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: MapPOI poi }) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+
+        ViewModel.SelectedMap?.TogglePOISelection(poi);
+        e.Handled = true;
+    }
+
+    private void OnZoomInClicked(object? sender, RoutedEventArgs e) => ZoomBy(1.25);
+
+    private void OnZoomOutClicked(object? sender, RoutedEventArgs e) => ZoomBy(1.0 / 1.25);
 
     private async void OnMapPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -61,15 +103,27 @@ public partial class MapView : ViewBase<MapViewModel>
 
         var scaleFactor = e.Delta.Y > 0 ? 1.1 : 1.0 / 1.1;
         var position = e.GetPosition(control) - new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
+        ZoomBy(scaleFactor, position);
+    }
 
-        var newMatrix = ScaleMatrixAtPoint(ViewModel.MapMatrix, scaleFactor, position.X, position.Y);
+    private void ZoomBy(double scaleFactor, Point? center = null)
+    {
+        var currentScale = ViewModel.MapMatrix.ScaleX();
+        if (scaleFactor > 1 && currentScale >= MapViewModel.MaxZoomScale) return;
+
+        var targetScale = currentScale * scaleFactor;
+        if (targetScale > MapViewModel.MaxZoomScale)
+            scaleFactor = MapViewModel.MaxZoomScale / currentScale;
+
+        var origin = center ?? new Point(0, 0);
+        var newMatrix = ScaleMatrixAtPoint(ViewModel.MapMatrix, scaleFactor, origin.X, origin.Y);
         if (newMatrix.ScaleX() <= 1 || newMatrix.ScaleY() <= 1)
         {
             ViewModel.MapMatrix = Matrix.Identity;
         }
         else
         {
-            ViewModel.MapMatrix = ClampBounds(newMatrix, control.Bounds.Width, control.Bounds.Height);
+            ViewModel.MapMatrix = ClampBounds(newMatrix, MapBox.Bounds.Width, MapBox.Bounds.Height);
         }
     }
 
@@ -122,23 +176,6 @@ public partial class MapView : ViewBase<MapViewModel>
         if (control.DataContext is not WorldPartitionGridMap map) return;
 
         ViewModel.SelectedMap.SelectedMaps.Remove(map);
-    }
-
-    private void OnMainLevelIncludeChanged(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not ToggleButton button) return;
-
-        var mapPath = ViewModel.SelectedMap.MapInfo.MapPath;
-        if (button.IsChecked ?? false)
-        {
-            ViewModel.SelectedMap.SelectedMaps.Add(new WorldPartitionGridMap(mapPath));
-        }
-        else
-        {
-            ViewModel.SelectedMap.SelectedMaps.RemoveAll(map => map.Path.Equals(mapPath));
-        }
-        
-        ViewModel.SelectedMap.IncludeMainLevel = button.IsChecked ?? false;
     }
 
     private void OnAddMapPressed(object? sender, EventArgs e)

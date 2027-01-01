@@ -39,6 +39,7 @@
             <FontFamily x:Key="ContentControlThemeFontFamily">avares://FortnitePorting/Assets/Fonts/SF/SF-Pro-Text-Regular.otf#SF Pro Text</FontFamily>
             <FontFamily x:Key="SymbolThemeFontFamily">avares://FortnitePorting/Assets/Fonts/Segoe Fluent Icons.ttf#Segoe Fluent Icons</FontFamily>
             <FontFamily x:Key="TimeWasterFontFamily">avares://FortnitePorting/Assets/TimeWaster/Fonts/BurbankBigRegular-Bold.ttf#Burbank Big</FontFamily>
+            <FontFamily x:Key="HeadingNowFontFamily">avares://FortnitePorting/Assets/Fonts/HeadingNow_76Bold.otf#FN Heading Now</FontFamily>
             <Brush x:Key="TabViewItemHeaderBackgroundSelected">#1C000000</Brush>
             <Brush x:Key="TabViewItemHeaderBackgroundPointerOver">#0DFFFFFF</Brush>
             <Brush x:Key="TabViewItemHeaderBackground">#09FFFFFF</Brush>

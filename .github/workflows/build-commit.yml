@@ -16,24 +16,37 @@ jobs:
         with:
           submodules: 'recursive'
 
-      - name: Fetch Submodules Recursively
-        run: git submodule update --init --recursive
-
       - name: .NET 10 Setup
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
       - name: .NET Restore
-        run: dotnet restore ./src/FortnitePorting.slnx
+        run: dotnet restore ./src/FortnitePorting.slnx -r win-x64
+
+      - name: Identify native sources
+        id: natives
+        run: |
+          $tree = git -C external/CUE4Parse rev-parse --verify HEAD:CUE4Parse-Natives
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify CUE4Parse-Natives sources' }
+          "tree=$tree" >> $env:GITHUB_OUTPUT
+
+      - name: Cache CUE4Parse-Natives
+        id: native-cache
+        uses: actions/cache@v4
+        with:
+          path: external/CUE4Parse/CUE4Parse-Natives/bin/Release/CUE4Parse-Natives.dll
+          key: cue4parse-natives-win-x64-release-v1-${{ steps.natives.outputs.tree }}
       
       - name: Get Version
         shell: bash
         run: echo "FP_VERSION=4.0.0-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: .NET Publish
+        env:
+          CUE4PARSE_SKIP_NATIVE: ${{ steps.native-cache.outputs.cache-hit == 'true' }}
         run: |
-          dotnet publish ./src/FortnitePorting -c Release --self-contained -r win-x64 -o "./Release" `
+          dotnet publish ./src/FortnitePorting -c Release --no-restore --self-contained -r win-x64 -o "./Release" `
             -p:PublishSingleFile=true `
             -p:DebugType=None `
             -p:DebugSymbols=false `

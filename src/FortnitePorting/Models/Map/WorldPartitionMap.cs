@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
@@ -10,8 +10,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CUE4Parse_Conversion.Textures;
 using CUE4Parse.UE4.Assets.Exports;
-using CUE4Parse.UE4.Assets.Exports.Actor;
-using CUE4Parse.UE4.Assets.Exports.Component.Landscape;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Objects.Properties;
@@ -20,189 +18,235 @@ using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.Utils;
 using DynamicData;
-using FortnitePorting.Exporting;
 using FortnitePorting.Exporting.Models;
-using FortnitePorting.Extensions;
-using FortnitePorting.Shared.Extensions;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Drawing.Processing;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
-using ImageExtensions = FortnitePorting.Extensions.ImageExtensions;
+using Material.Icons;
 
 namespace FortnitePorting.Models.Map;
 
-
 public partial class WorldPartitionMap : ObservableObject
 {
+    private const double MinValidCellSize = 100.0;
+    private const double SmallestTierTolerance = 1.25;
+
     [ObservableProperty] private MapInfo _mapInfo;
     [ObservableProperty] private Bitmap? _mapBitmap;
-    [ObservableProperty] private Bitmap? _maskBitmap;
     [ObservableProperty] private string _worldName = string.Empty;
-    [ObservableProperty] private bool _dataLoaded = false;
-    [ObservableProperty] private EMapTextureExportType _textureExportType = EMapTextureExportType.Minimap;
-    
+    [ObservableProperty] private bool _dataLoaded;
     [ObservableProperty] private bool _worldFlagsActors = true;
     [ObservableProperty] private bool _worldFlagsInstancedFoliage = true;
-    [ObservableProperty] private bool _worldFlagsLandscape = true;
-    [ObservableProperty] private bool _worldFlagsHLODs = false;
-
-    [ObservableProperty] private bool _includeMainLevel;
-    
+    [ObservableProperty] private bool _worldFlagsHLODs;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanExport))]
+    private EMapTerrainMode _terrainMode = EMapTerrainMode.Selected;
     [ObservableProperty] private bool _isExporting;
-    
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ExportProgressText))] private int _exportProgress;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ExportProgressText))] private int _exportTotal = 1;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SelectedCellIDsIcon))] private bool _showSelectedCellIDs;
     [ObservableProperty] private ObservableCollection<WorldPartitionGridMap> _selectedMaps = [];
-    
     [ObservableProperty] private ObservableCollection<WorldPartitionGrid> _grids = [];
-    
-    public DirectoryInfo MapsFolder => new(Path.Combine(App.ApplicationDataFolder.FullName, "Maps"));
-    private string ExportPath => Path.Combine(MapsFolder.FullName, WorldName);
-    
+    [ObservableProperty] private IReadOnlyList<MapPOI> _pOIs = [];
+    [ObservableProperty] private bool _showPOIs = true;
+    [ObservableProperty] private bool _showGrids = true;
+
+    public bool IsSupportedDisplayMap { get; private set; } = true;
+    public EMapCategory Category { get; private set; } = EMapCategory.BattleRoyale;
+    public bool CanExport => SelectedMaps.Count > 0 || TerrainMode is EMapTerrainMode.FullMap;
+    public bool HasSelection => SelectedMaps.Count > 0;
+    public MaterialIconKind SelectedCellIDsIcon => ShowSelectedCellIDs ? MaterialIconKind.ChevronUp : MaterialIconKind.ChevronDown;
+    public string ExportProgressText => $"{ExportProgress} / {ExportTotal}";
+    public string SelectionTitle
+    {
+        get
+        {
+            var count = Grids.Count(g => g.IsSelected);
+            return $"{count} Selected {(count == 1 ? "Grid" : "Grids")}";
+        }
+    }
+
+    public string SelectionSubtitle => $"{SelectedMaps.Count} Streaming {(SelectedMaps.Count == 1 ? "Cell" : "Cells")}";
+
+    private readonly List<WorldPartitionCellEntry> _allStreamingCells = [];
+    private MapProjection? _projection;
+    private MapPOI? _hoveredPOI;
+    private double _overlayWidth;
+    private double _overlayHeight;
     private UWorld? _world;
     private ULevel? _level;
     private ExportDataMeta? _exportMeta;
+
+    public WorldPartitionMap(MapInfo info)
+    {
+        MapInfo = info;
+        SelectedMaps.CollectionChanged += OnSelectedMapsChanged;
+    }
+
+    private void OnSelectedMapsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (SelectedMaps.Count == 0)
+            ShowSelectedCellIDs = false;
+
+        OnPropertyChanged(nameof(CanExport));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(SelectionTitle));
+        OnPropertyChanged(nameof(SelectionSubtitle));
+    }
 
     public void Detach()
     {
         _world = null;
         _level = null;
+        _allStreamingCells.Clear();
+        _projection = null;
+        _hoveredPOI = null;
+        POIs = [];
         MapBitmap?.Dispose();
-        MaskBitmap?.Dispose();
         MapBitmap = null;
-        MaskBitmap = null;
     }
 
-    private static readonly Color HeightBaseColor = Color.FromRgb(0x79, 0x79, 0x79);
-    private static readonly Color NormalBaseColor = Color.FromRgb(0x7f, 0x7f, 0xFF);
-
-    public WorldPartitionMap(MapInfo info)
+    public void UpdateOverlaySizes(double width, double height)
     {
-        MapInfo = info;
+        if (width <= 0 || height <= 0) return;
+
+        _overlayWidth = width;
+        _overlayHeight = height;
+
+        foreach (var grid in Grids)
+            grid.UpdateCanvasBounds(width, height);
+
+        foreach (var poi in POIs)
+            poi.UpdateCanvasPosition(width, height);
+    }
+
+    public void SetGridSelection(WorldPartitionGrid grid, bool isSelected)
+    {
+        if (grid.IsSelected == isSelected) return;
+
+        grid.IsSelected = isSelected;
+
+        if (isSelected)
+        {
+            SelectedMaps.AddRange(grid.Maps);
+        }
+        else
+        {
+            foreach (var map in grid.Maps)
+                SelectedMaps.Remove(map);
+        }
+    }
+
+    public void SetHoveredPOI(MapPOI? poi)
+    {
+        if (ReferenceEquals(_hoveredPOI, poi)) return;
+
+        if (_hoveredPOI is not null)
+            _hoveredPOI.IsHovered = false;
+
+        _hoveredPOI = poi;
+
+        if (_hoveredPOI is not null)
+            _hoveredPOI.IsHovered = true;
+
+        foreach (var grid in Grids)
+            grid.IsHighlighted = poi is not null && grid.POITags.Contains(poi.Tag);
+    }
+
+    public void TogglePOISelection(MapPOI poi)
+    {
+        var poiGrids = Grids.Where(g => g.POITags.Contains(poi.Tag)).ToList();
+        if (poiGrids.Count == 0) return;
+
+        var deselectAll = poiGrids.All(g => g.IsSelected);
+        if (deselectAll)
+        {
+            var otherSelectedPOITags = POIs
+                .Where(other => other.HasRegion && !other.Tag.Equals(poi.Tag, StringComparison.OrdinalIgnoreCase))
+                .Where(other =>
+                {
+                    var otherGrids = Grids.Where(g => g.POITags.Contains(other.Tag)).ToList();
+                    return otherGrids.Count > 0 && otherGrids.All(g => g.IsSelected);
+                })
+                .Select(other => other.Tag)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var exclusiveGrids = poiGrids
+                .Where(grid => !grid.POITags.Any(otherSelectedPOITags.Contains))
+                .ToList();
+            var targetGrids = exclusiveGrids.Count > 0 ? exclusiveGrids : poiGrids;
+
+            foreach (var grid in targetGrids)
+                SetGridSelection(grid, false);
+        }
+        else
+        {
+            foreach (var grid in poiGrids)
+                SetGridSelection(grid, true);
+        }
     }
 
     public async Task Load()
     {
         Grids = [];
-        
+        POIs = [];
+        _projection = null;
+        _hoveredPOI = null;
+        _allStreamingCells.Clear();
+        IsSupportedDisplayMap = true;
+
+        var mapPath = MapInfo.MapPath.SubstringBefore('.');
+        WorldName = mapPath.SubstringAfterLast("/");
+
+        var mapUIData = await LoadMapUIDataAsync();
+        if (!MapInfo.IsNonDisplay && _hasMapUIRegistry && mapUIData is null)
+        {
+            IsSupportedDisplayMap = false;
+            return;
+        }
+
         if (!MapInfo.IsNonDisplay)
         {
-            var maskTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.UseMask ? MapInfo.MaskPath : "FortniteGame/Content/Global/Textures/Default/Blanks/T_White");
-            maskTexture ??= await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>("FortniteGame/Content/Global/Textures/Default/Blanks/T_White");
-            MaskBitmap = maskTexture?.Decode()?.ToSkBitmap().ToOpacityMask().ToWriteableBitmap();
-        
-            var mapTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath);
+            var mapTexture = mapUIData is not null
+                ? await LoadMinimapTextureAsync(mapUIData)
+                : null;
+            if (mapTexture is null && !string.IsNullOrWhiteSpace(MapInfo.MinimapPath))
+                mapTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath.SubstringBefore('.'));
             MapBitmap = mapTexture?.Decode()?.ToWriteableBitmap();
         }
-        
-        WorldName = MapInfo.MapPath.SubstringAfterLast("/");
-        
-        _world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(MapInfo.MapPath);
+
+        _world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(mapPath);
+        if (_world is null) return;
+
         _level = await _world.PersistentLevel.LoadAsync<ULevel>();
+        if (_level is null) return;
 
-        async Task RuntimeHash(UObject runtimeHash)
-        {
-            var cellToStreamingData = runtimeHash.GetOrDefault<UScriptMap?>("CellToStreamingData");
-            foreach (var streamingData in runtimeHash.GetOrDefault("RuntimeStreamingData", Array.Empty<FStructFallback>()))
-            {
-                var cells = new List<FPackageIndex>();
-                cells.AddRange(streamingData.GetOrDefault("SpatiallyLoadedCells", Array.Empty<FPackageIndex>()));
-                cells.AddRange(streamingData.GetOrDefault("NonSpatiallyLoadedCells", Array.Empty<FPackageIndex>()));
-
-                foreach (var cell in cells)
-                {
-                    var gridCell = await cell.LoadAsync();
-                    if (gridCell is null) continue;
-                    
-                    var position = FVector.ZeroVector;
-                    var runtimeCellData = gridCell.Get<UObject>("RuntimeCellData");
-                    var boundsProperty = runtimeCellData.GetOrDefault<StructProperty?>("CellBounds");
-                    if (boundsProperty?.GetValue<FBox>() is { } bounds)
-                    {
-                        position = bounds.GetCenter();
-
-                        // please don't break other maps
-                        position.X -= position.X % MapInfo.MinGridDistance;
-                        position.Y -= position.Y % MapInfo.MinGridDistance;
-                    }
-
-                    FSoftObjectPath? worldAssetPath = null;
-                    if (gridCell.GetOrDefault<UObject?>("LevelStreaming") is { } levelStreamingObject)
-                    {
-                        worldAssetPath = levelStreamingObject.Get<FSoftObjectPath>("WorldAsset");
-                    }
-
-                    if (worldAssetPath is null && cellToStreamingData is not null)
-                    {
-                        var (worldNameProperty, worldDataProperty) = cellToStreamingData.Properties.FirstOrDefault(prop =>
-                            prop.Key.GetValue<FName?>()?.Text?.Equals(gridCell.Name) ?? false);
-
-                        var worldData = worldDataProperty?.GetValue<FStructFallback>();
-                        worldAssetPath = worldData?.GetOrDefault<FSoftObjectPath>("WorldAsset");
-                    }
-                    
-                    if (worldAssetPath is not { } worldAsset) continue;
-                
-                    if (Grids.FirstOrDefault(grid => grid.OriginalPosition == position) is { } targetGrid)
-                    {
-                        targetGrid.AddMap(worldAsset.AssetPathName.Text);
-                    }
-                    else
-                    {
-                        var grid = new WorldPartitionGrid(position, MapInfo);
-                        grid.AddMap(worldAsset.AssetPathName.Text);
-                        Grids.Add(grid);
-                    }
-                }
-            }
-            
-            foreach (var streamingGrid in runtimeHash.GetOrDefault("StreamingGrids", Array.Empty<FStructFallback>()))
-            {
-                foreach (var gridLevel in streamingGrid.GetOrDefault("GridLevels", Array.Empty<FStructFallback>()))
-                foreach (var layerCell in gridLevel.GetOrDefault("LayerCells", Array.Empty<FStructFallback>()))
-                foreach (var gridCell in layerCell.GetOrDefault("GridCells", Array.Empty<UObject>()))
-                {
-                    var levelStreaming = gridCell.GetOrDefault<UObject?>("LevelStreaming");
-                    if (levelStreaming is null) continue;
-
-                    var worldAsset = levelStreaming.Get<FSoftObjectPath>("WorldAsset");
-
-                    var runtimeCellData = gridCell.Get<UObject>("RuntimeCellData");
-                    var position = runtimeCellData.GetOrDefault<FVector>("Position");
-
-                    if (Grids.FirstOrDefault(grid => grid.OriginalPosition == position) is { } targetGrid)
-                    {
-                        targetGrid.AddMap(worldAsset.AssetPathName.Text);
-                    }
-                    else
-                    {
-                        var grid = new WorldPartitionGrid(position, MapInfo);
-                        grid.AddMap(worldAsset.AssetPathName.Text);
-                        Grids.Add(grid);
-                    }
-                }
-            }
-        }
-
+        await LoadMetadataAsync(mapUIData);
+        Category = ResolveCategory(mapUIData);
 
         if (_level.GetOrDefault<UObject>("WorldSettings") is { } worldSettings
             && worldSettings.GetOrDefault<UObject>("WorldPartition") is { } worldPartition
             && worldPartition.GetOrDefault<UObject>("RuntimeHash") is { } worldPartitionRuntimeHash)
         {
-            await RuntimeHash(worldPartitionRuntimeHash);
+            await CollectRuntimeHashCellsAsync(worldPartitionRuntimeHash);
         }
 
-        var streamingObjectFiles = UEParse.Provider.Files.Where(kvp =>
-            kvp.Key.Contains($"{_world.Name}/_Generated_/StreamingObject", StringComparison.OrdinalIgnoreCase));
-        foreach (var (path, streamingObjectFile) in streamingObjectFiles)
+        var streamingObjectFiles = UEParse.Provider.Files
+            .Where(kvp => kvp.Key.Contains($"{_world.Name}/_Generated_/StreamingObject", StringComparison.OrdinalIgnoreCase));
+        foreach (var (_, streamingObjectFile) in streamingObjectFiles)
         {
             var streamingObjectPackage = await UEParse.Provider.LoadPackageAsync(streamingObjectFile);
             var streamingObjectRuntimeHash = streamingObjectPackage.GetExportOrNull("RuntimeHashExternalStreamingObjectBase", StringComparison.OrdinalIgnoreCase);
             if (streamingObjectRuntimeHash is null) continue;
-            
-            await RuntimeHash(streamingObjectRuntimeHash);
+
+            await CollectRuntimeHashCellsAsync(streamingObjectRuntimeHash);
         }
-        
-        Directory.CreateDirectory(ExportPath);
+
+        BuildGrids();
+        if (mapUIData is not null)
+            await AssignPOIRegionsAsync(mapUIData);
+
+        var targetWidth = _overlayWidth > 0 ? _overlayWidth : MapBitmap?.PixelSize.Width ?? 0;
+        var targetHeight = _overlayHeight > 0 ? _overlayHeight : MapBitmap?.PixelSize.Height ?? 0;
+        if (targetWidth > 0 && targetHeight > 0)
+            UpdateOverlaySizes(targetWidth, targetHeight);
+
         DataLoaded = true;
     }
 
@@ -211,9 +255,9 @@ public partial class WorldPartitionMap : ObservableObject
     {
         Grids.ForEach(grid => grid.IsSelected = false);
         SelectedMaps.Clear();
-        IncludeMainLevel = false;
+        ShowSelectedCellIDs = false;
     }
-    
+
     [RelayCommand]
     public void SelectAllMaps()
     {
@@ -221,88 +265,21 @@ public partial class WorldPartitionMap : ObservableObject
         Grids.ForEach(grid => grid.IsSelected = true);
         SelectedMaps.AddRange(Grids.SelectMany(x => x.Maps));
     }
-    
-    [RelayCommand]
-    public async Task SetTextureExportType(EMapTextureExportType type)
-    {
-        TextureExportType = type;
-    }
-
 
     [RelayCommand]
-    public async Task ExportImage()
+    public void InvertSelection()
     {
-        if (TextureExportType == EMapTextureExportType.Minimap)
+        var mapsToAdd = new List<WorldPartitionGridMap>();
+        foreach (var grid in Grids)
         {
-            MapBitmap.Save(GetExportPath($"Minimap_{WorldName}"));
-            MaskBitmap.Save(GetExportPath($"Minimap_Mask_{WorldName}"));
-            App.Launch(ExportPath);
+            grid.IsSelected = !grid.IsSelected;
+            if (grid.IsSelected)
+                mapsToAdd.AddRange(grid.Maps);
         }
-        else
-        {
-            await ExportLandscapeMaps(TextureExportType);
-        }
-    }
-    
-    [RelayCommand]
-    public async Task Export()
-    {
-        _exportMeta = AppSettings.ExportSettings.CreateExportMeta(MapVM.ExportLocation);
-        IsExporting = true;
-        
-        try
-        {
-            _exportMeta.WorldFlags = 0;
-            if (WorldFlagsActors) _exportMeta.WorldFlags |= EWorldFlags.Actors;
-            if (WorldFlagsInstancedFoliage) _exportMeta.WorldFlags |= EWorldFlags.InstancedFoliage;
-            if (WorldFlagsLandscape) _exportMeta.WorldFlags |= EWorldFlags.Landscape;
-            if (WorldFlagsHLODs) _exportMeta.WorldFlags |= EWorldFlags.HLODs;
 
-            SelectedMaps.ForEach(map => map.Status = EWorldPartitionGridMapStatus.Waiting);
-            
-            var exportedProperly = true;
-            foreach (var map in SelectedMaps.ToArray())
-            {
-                map.Status = EWorldPartitionGridMapStatus.Exporting;
-                
-                var world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(map.Path);
-                if (world is null) continue;
-                
-                exportedProperly &= await Exporter.Export(world, EExportType.World, _exportMeta);
-                
-                if (_exportMeta.CancellationToken.IsCancellationRequested)
-                {
-                    exportedProperly = false;
-                    break;
-                }
-                
-                map.Status = EWorldPartitionGridMapStatus.Finished;
-            }
-            
-            if (exportedProperly && SupaBase.IsLoggedIn)
-            {
-                await SupaBase.PostExports(
-                    SelectedMaps
-                        .Select(map => map.Path)
-                );
-            }
-            
-            SelectedMaps.ForEach(map => map.Status = EWorldPartitionGridMapStatus.None);
-            if (exportedProperly)
-                ClearSelectedMaps();
-        }
-        finally
-        {
-            _exportMeta?.Dispose();
-            _exportMeta = null;
-            IsExporting = false;
-        }
-    }
-
-    [RelayCommand]
-    public void CancelExport()
-    {
-        _exportMeta?.Cancel();
+        SelectedMaps.Clear();
+        if (mapsToAdd.Count > 0)
+            SelectedMaps.AddRange(mapsToAdd);
     }
 
     [RelayCommand]
@@ -313,257 +290,148 @@ public partial class WorldPartitionMap : ObservableObject
         await Load();
     }
 
-    private async Task ExportLandscapeMaps(EMapTextureExportType exportType)
+    private async Task CollectRuntimeHashCellsAsync(UObject runtimeHash)
     {
-        var heightTileInfos = new List<MapTextureTileInfo>();
-        var weightmapTileInfos = new Dictionary<string, List<MapTextureTileInfo>>();
-        
-        async Task<int> CollectTileInfos(ULevel level)
+        var cellToStreamingData = runtimeHash.GetOrDefault<UScriptMap?>("CellToStreamingData");
+        foreach (var streamingData in runtimeHash.GetOrDefault("RuntimeStreamingData", Array.Empty<FStructFallback>()))
         {
-            var proxyDetectedCount = 0;
-            foreach (var actorLazy in level.Actors)
+            var cells = new List<FPackageIndex>();
+            cells.AddRange(streamingData.GetOrDefault("SpatiallyLoadedCells", Array.Empty<FPackageIndex>()));
+            cells.AddRange(streamingData.GetOrDefault("NonSpatiallyLoadedCells", Array.Empty<FPackageIndex>()));
+
+            foreach (var cell in cells)
             {
-                if (actorLazy.IsNull) continue;
-                
-                var actor = await actorLazy.LoadAsync();
-                if (actor is null) continue;
-                
-                if (actor is not ALandscapeProxy && actor.ExportType != "Landscape") continue;
+                var gridCell = await cell.LoadAsync();
+                if (gridCell is null) continue;
 
-                proxyDetectedCount++;
-                
-                var landscapeComponents = actor.GetOrDefault("LandscapeComponents", Array.Empty<UObject>());
-                foreach (var landscapeComponent in landscapeComponents)
+                var runtimeCellData = gridCell.Get<UObject>("RuntimeCellData");
+                var gridName = runtimeCellData.GetOrDefault<FName>("GridName").Text ?? string.Empty;
+                var isSpatiallyLoaded = gridCell.GetOrDefault("bIsSpatiallyLoaded", true);
+                var cellBounds = runtimeCellData.GetOrDefault<StructProperty?>("CellBounds")?.GetValue<FBox>();
+
+                FSoftObjectPath? worldAssetPath = null;
+                if (gridCell.GetOrDefault<UObject?>("LevelStreaming") is { } levelStreamingObject)
                 {
-                    var x = landscapeComponent.GetOrDefault<int>("SectionBaseX");
-                    var y = landscapeComponent.GetOrDefault<int>("SectionBaseY");
-                    
-                    switch (exportType)
-                    {
-                        case EMapTextureExportType.Height or EMapTextureExportType.Normal
-                            when landscapeComponent.TryGetValue(out UTexture2D heightTexture, "HeightmapTexture"):
-                        {
-                            heightTileInfos.Add(new MapTextureTileInfo(heightTexture.DecodeImageSharp()!, x, y));
-                            break;
-                        }
-                        case EMapTextureExportType.Weight 
-                        when landscapeComponent.TryGetValue(out UTexture2D[] weightmapTextures, "WeightmapTextures")
-                             && landscapeComponent.TryGetValue(out FWeightmapLayerAllocationInfo[] weightmapAllocations, "WeightmapLayerAllocations"):
-                        {
-                            var weightmapImages = weightmapTextures.Select(tex => tex.DecodeImageSharp()).ToList();
-                            foreach (var weightmapLayerInfo in weightmapAllocations)
-                            {
-                                var layerInfo = await weightmapLayerInfo.LayerInfo.LoadAsync();
-                                var layerName = layerInfo.Get<FName>("LayerName").Text;
-                                weightmapTileInfos.TryAdd(layerName, []);
-                                weightmapTileInfos[layerName].Add(new MapTextureTileInfo(weightmapImages[weightmapLayerInfo.WeightmapTextureIndex]!, x, y, weightmapLayerInfo.WeightmapTextureChannel));
-                            }
-
-                            break;
-                        }
-                    }
-                }
-            }
-
-            return proxyDetectedCount;
-        }
-
-        var proxyCount = await CollectTileInfos(_level);
-
-        if (proxyCount == 0)
-        {
-            var worldSettings = _level.Get<UObject>("WorldSettings");
-            var worldPartition = worldSettings.Get<UObject>("WorldPartition");
-            var runtimeHash = worldPartition.Get<UObject>("RuntimeHash");
-            foreach (var streamingGrid in runtimeHash.GetOrDefault("StreamingGrids", Array.Empty<FStructFallback>()))
-            {
-                foreach (var gridLevel in streamingGrid.GetOrDefault("GridLevels", Array.Empty<FStructFallback>()))
-                foreach (var layerCell in gridLevel.GetOrDefault("LayerCells", Array.Empty<FStructFallback>()))
-                foreach (var gridCell in layerCell.GetOrDefault("GridCells", Array.Empty<UObject>()))
-                {
-                    var levelStreaming = gridCell.GetOrDefault<UObject?>("LevelStreaming");
-                    if (levelStreaming is null) continue;
-
-                    var worldAsset = levelStreaming.Get<FSoftObjectPath>("WorldAsset");
-                    var world = await worldAsset.LoadAsync<UWorld>();
-                    var level = await world.PersistentLevel.LoadAsync<ULevel>();
-                    proxyCount += await CollectTileInfos(level);
+                    worldAssetPath = levelStreamingObject.Get<FSoftObjectPath>("WorldAsset");
                 }
 
-                break;
+                if (worldAssetPath is null && cellToStreamingData is not null)
+                {
+                    var (_, worldDataProperty) = cellToStreamingData.Properties.FirstOrDefault(prop =>
+                        prop.Key.GetValue<FName?>()?.Text?.Equals(gridCell.Name, StringComparison.OrdinalIgnoreCase) ?? false);
+
+                    var worldData = worldDataProperty?.GetValue<FStructFallback>();
+                    worldAssetPath = worldData?.GetOrDefault<FSoftObjectPath>("WorldAsset");
+                }
+
+                if (worldAssetPath is not { } worldAsset) continue;
+
+                _allStreamingCells.Add(new WorldPartitionCellEntry(
+                    worldAsset.AssetPathName.Text,
+                    cellBounds,
+                    gridName,
+                    isSpatiallyLoaded));
             }
         }
 
-        switch (exportType)
+        foreach (var streamingGrid in runtimeHash.GetOrDefault("StreamingGrids", Array.Empty<FStructFallback>()))
         {
-            // TODO can definitely be done using index offset for faster memory access
-            case EMapTextureExportType.Height:
+            var gridName = streamingGrid.GetOrDefault<FName>("GridName").Text ?? string.Empty;
+            foreach (var gridLevel in streamingGrid.GetOrDefault("GridLevels", Array.Empty<FStructFallback>()))
+            foreach (var layerCell in gridLevel.GetOrDefault("LayerCells", Array.Empty<FStructFallback>()))
+            foreach (var gridCell in layerCell.GetOrDefault("GridCells", Array.Empty<UObject>()))
             {
-                async Task ExportHeightMap(string folderName = "")
-                {
-                    var heightImage = new Image<L16>(2048, 2048);
-                    heightImage.Mutate(ctx => ctx.Fill(MapInfo.Name.Equals("Rufus") ? Color.Black : HeightBaseColor));
+                var levelStreaming = gridCell.GetOrDefault<UObject?>("LevelStreaming");
+                if (levelStreaming is null) continue;
 
-                    var minX = Math.Abs(heightTileInfos.Min(x => x.X));
-                    var minY = Math.Abs(heightTileInfos.Min(x => x.Y));
+                var worldAsset = levelStreaming.Get<FSoftObjectPath>("WorldAsset");
+                var runtimeCellData = gridCell.Get<UObject>("RuntimeCellData");
+                var cellBounds = runtimeCellData.GetOrDefault<StructProperty?>("CellBounds")?.GetValue<FBox>();
+                var isSpatiallyLoaded = gridCell.GetOrDefault("bIsSpatiallyLoaded", true);
 
-                    var normalizedTiles = heightTileInfos.Select(info => info with { X = info.X + minX, Y = info.Y + minY });
-                    foreach (var heightTileInfo in normalizedTiles)
-                    {
-                        if (heightTileInfo.Image.Width > 128 || heightTileInfo.Image.Height > 128) continue;
-                        PixelOperations(heightTileInfo, (color, x, y, _) =>
-                        {
-                            if (x >= 2048 || y >= 2048) return;
-                            
-                            var correctedColor = (ushort) ((color.R << 8) | color.G);
-                            heightImage[x, y] = new L16(correctedColor);
-                        });
-                    }
-
-                    await heightImage.SaveAsPngAsync(GetExportPath($"Height_{WorldName}", folderName));
-                }
-                
-                if (MapInfo.Name.Equals("Rufus"))
-                {
-                    await ExportHeightMap("BaseMap");
-                    await ExportHeightMap("SnowBiome");
-                }
-                else
-                {
-                    await ExportHeightMap();
-                }
-                break;
-            }
-            case EMapTextureExportType.Normal:
-            {
-                async Task ExportNormalMap(string folderName = "", Predicate<MapTextureTileInfo>? predicate = null)
-                {
-                    var normalImage = new Image<Rgb24>(2048, 2048);
-                    normalImage.Mutate(ctx => ctx.Fill(NormalBaseColor));
-                    
-                    var minX = Math.Abs(heightTileInfos.Min(x => x.X));
-                    var minY = Math.Abs(heightTileInfos.Min(x => x.Y));
-
-                    var normalizedTiles = heightTileInfos.Select(info => info with { X = info.X + minX, Y = info.Y + minY });
-                    foreach (var heightTileInfo in normalizedTiles)
-                    {
-                        if (predicate is not null && !predicate(heightTileInfo)) continue;
-                        PixelOperations(heightTileInfo, (color, x, y, _) =>
-                        {
-                            if (x >= 2048 || y >= 2048) return;
-                            
-                            normalImage[x, y] = new Rgb24(color.B, color.A, 0xFF);
-                        });
-                    }
-
-                    await normalImage.SaveAsPngAsync(GetExportPath($"Normal_{WorldName}", folderName));
-                }
-                
-                if (MapInfo.Name.Equals("Rufus"))
-                {
-                    await ExportNormalMap("BaseMap", info => info.Image.Width <= 128 || info.Image.Height <= 128);
-                    await ExportNormalMap("SnowBiome", info => info.Image.Width > 128 || info.Image.Height > 128);
-                }
-                else
-                {
-                    await ExportNormalMap(predicate: info => info.Image is { Width: <= 128, Height: <= 128 });;
-                }
-               
-                break;
-            }
-            case EMapTextureExportType.Weight:
-            {
-                async Task ExportWeightMap(string layerName, List<MapTextureTileInfo> weightTileInfos, string folderName = "", Predicate<MapTextureTileInfo>? predicate = null)
-                {
-                    var weightImage = new Image<L8>(2048, 2048);
-                    
-                    var minX = Math.Abs(weightTileInfos.Min(x => x.X));
-                    var minY = Math.Abs(weightTileInfos.Min(x => x.Y));
-
-                    var normalizedTiles = weightTileInfos.Select(info => info with { X = info.X + minX, Y = info.Y + minY });
-                    foreach (var weightTileInfo in normalizedTiles)
-                    {
-                        if (predicate is not null && !predicate(weightTileInfo)) continue;
-                        PixelOperations(weightTileInfo, (color, x, y, channel) =>
-                        {
-                            if (x >= 2048 || y >= 2048) return;
-                            
-                            var l8 = channel switch
-                            {
-                                0 => color.R,
-                                1 => color.G,
-                                2 => color.B,
-                                3 => color.A
-                            };
-
-                            weightImage[x, y] = new L8(l8);
-                        });
-                    }
-                    
-                    await weightImage.SaveAsPngAsync(GetExportPath($"Weight_{layerName}_{WorldName}", folderName));
-                }
-                
-                foreach (var (layerName, weightTileInfos) in weightmapTileInfos)
-                {
-                    if (MapInfo.Name.Equals("Rufus"))
-                    {
-                        await ExportWeightMap(layerName, weightTileInfos, "BaseMap", info => info.Image.Width <= 128 || info.Image.Height <= 128);
-                        await ExportWeightMap(layerName, weightTileInfos, "SnowBiome", info => info.Image.Width > 128 || info.Image.Height > 128);
-                    }
-                    else
-                    {
-                        await ExportWeightMap(layerName, weightTileInfos, predicate: info => info.Image is { Width: <= 128, Height: <= 128 });
-                    }
-                }
-                break;
+                _allStreamingCells.Add(new WorldPartitionCellEntry(
+                    worldAsset.AssetPathName.Text,
+                    cellBounds,
+                    gridName,
+                    isSpatiallyLoaded));
             }
         }
-        
-        App.Launch(ExportPath);
     }
 
-    private string GetExportPath(string name, string folderName = "")
+    private void BuildGrids()
     {
-        if (!string.IsNullOrEmpty(folderName))
-        {
-            var folderPath = Path.Combine(ExportPath, folderName);
-            Directory.CreateDirectory(folderPath);
-            return Path.Combine(folderPath, name + ".png");
+        if (_projection is null) return;
 
-        }
-        return Path.Combine(ExportPath, name + ".png");
-    }
-    
-    private void PixelOperations(MapTextureTileInfo tileInfo, Action<Rgba32, int, int, int> action)
-    {
-        for (var texX = 0; texX < tileInfo.Image.Width; texX++)
-        {
-            for (var texY = 0; texY < tileInfo.Image.Height; texY++)
+        var sizedCells = _allStreamingCells
+            .Where(c => c.IsSpatiallyLoaded && c.CellBounds is { IsValid: 1 })
+            .Select(c =>
             {
-                var color = tileInfo.Image[texX, texY];
-                var xOffset = texX + tileInfo.X;
-                var yOffset = texY + tileInfo.Y;
+                var bounds = c.CellBounds!.Value;
+                var size = Math.Max(Math.Abs(bounds.Max.X - bounds.Min.X), Math.Abs(bounds.Max.Y - bounds.Min.Y));
+                return (Cell: c, Bounds: bounds, Size: size);
+            })
+            .Where(x => x.Size >= MinValidCellSize)
+            .ToList();
 
-                action(color, xOffset, yOffset, tileInfo.ChannelIndex);
+        if (sizedCells.Count == 0) return;
+
+        var maxAllowedSize = sizedCells.Min(x => x.Size) * SmallestTierTolerance;
+        var newGrids = new List<WorldPartitionGrid>();
+        var gridsByBounds = new Dictionary<(int MinX, int MinY, int MaxX, int MaxY), WorldPartitionGrid>();
+
+        foreach (var (cell, bounds, size) in sizedCells)
+        {
+            if (size > maxAllowedSize) continue;
+
+            var key = QuantizeBounds2D(bounds);
+            if (!gridsByBounds.TryGetValue(key, out var targetGrid))
+            {
+                targetGrid = new WorldPartitionGrid(bounds, _projection);
+                gridsByBounds[key] = targetGrid;
+                newGrids.Add(targetGrid);
             }
+
+            targetGrid.AddMap(cell.WorldAssetPath);
         }
+
+        Grids = [.. newGrids];
+    }
+
+    private static (int MinX, int MinY, int MaxX, int MaxY) QuantizeBounds2D(FBox bounds)
+    {
+        return (
+            (int)Math.Round(bounds.Min.X),
+            (int)Math.Round(bounds.Min.Y),
+            (int)Math.Round(bounds.Max.X),
+            (int)Math.Round(bounds.Max.Y)
+        );
     }
 }
 
+internal sealed record WorldPartitionCellEntry(
+    string WorldAssetPath,
+    FBox? CellBounds,
+    string GridName,
+    bool IsSpatiallyLoaded);
 
-public record MapTextureTileInfo(Image<Rgba32> Image, int X, int Y, int ChannelIndex = -1);
-
-public enum EMapTextureExportType
+public enum EMapTerrainMode
 {
-    [Description("Minimap")]
-    Minimap,
-    
-    [Description("Heightmap")]
-    Height,
-    
-    [Description("Normalmap")]
-    Normal,
-    
-    [Description("Weightmaps")]
-    Weight
+    [Description("None")]
+    [Icon(MaterialIconKind.Close)]
+    None,
+
+    [Description("Selected Grids")]
+    [Icon(MaterialIconKind.Grid)]
+    Selected,
+
+    [Description("Full Map")]
+    [Icon(MaterialIconKind.Terrain)]
+    FullMap
+}
+
+public enum EMapCategory
+{
+    BattleRoyale,
+    ReloadBlitz,
+    Other
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using Avalonia;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,50 +8,55 @@ using CUE4Parse.UE4.Objects.Core.Math;
 
 namespace FortnitePorting.Models.Map;
 
-
-public partial class WorldPartitionGrid : ObservableObject
+public partial class WorldPartitionGrid(
+    FBox cellBounds,
+    MapProjection projection) : ObservableObject
 {
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ToolTipNames))] private List<WorldPartitionGridMap> _maps = [];
-    public string ToolTipNames => string.Join("\n", Maps.Select(map => map.Name));
-    
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(OffsetMargin))] private FVector _position;
-    [ObservableProperty] private FVector _originalPosition;
-    public Thickness OffsetMargin => new(Position.X * MapInfo.Scale + MapInfo.XOffset, Position.Y * MapInfo.Scale + MapInfo.YOffset, 0, 0);
+    private static readonly SolidColorBrush UnselectedBrush = SolidColorBrush.Parse("#808080");
+    private static readonly SolidColorBrush ExportingBrush = SolidColorBrush.Parse("#FFBA00");
+    private static readonly SolidColorBrush FinishedBrush = SolidColorBrush.Parse("#00FF00");
+    private static readonly SolidColorBrush WaitingBrush = SolidColorBrush.Parse("#FF0000");
+    private static readonly SolidColorBrush SelectedBrush = SolidColorBrush.Parse("#00CFFF");
 
-    [ObservableProperty] private int _cellSize;
-
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(GridBrush))] private List<WorldPartitionGridMap> _maps = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(GridBrush))] private bool _isSelected;
+    [ObservableProperty] private bool _isHighlighted;
 
-    public SolidColorBrush GridBrush
+    public FBox CellBounds { get; } = cellBounds;
+    public MapProjection Projection { get; } = projection;
+    public Rect CanvasRect { get; private set; }
+    public HashSet<string> POITags { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public EWorldPartitionGridMapStatus Status
     {
         get
         {
-            if (!IsSelected)
-                return SolidColorBrush.Parse("#808080");
+            if (Maps.Any(map => map.Status is EWorldPartitionGridMapStatus.Exporting)) return EWorldPartitionGridMapStatus.Exporting;
+            if (Maps.Count > 0 && Maps.All(map => map.Status is EWorldPartitionGridMapStatus.Finished)) return EWorldPartitionGridMapStatus.Finished;
+            if (Maps.Any(map => map.Status is EWorldPartitionGridMapStatus.Waiting)) return EWorldPartitionGridMapStatus.Waiting;
 
-            if (Maps.Any(map => map.Status == EWorldPartitionGridMapStatus.Exporting))
-                return SolidColorBrush.Parse("#FFBA00");
-
-            if (Maps.Count > 0 && Maps.All(map => map.Status == EWorldPartitionGridMapStatus.Finished))
-                return SolidColorBrush.Parse("#00FF00");
-
-            if (Maps.Any(map => map.Status == EWorldPartitionGridMapStatus.Waiting))
-                return SolidColorBrush.Parse("#FF0000");
-
-            return SolidColorBrush.Parse("#00CFFF");
+            return EWorldPartitionGridMapStatus.None;
         }
     }
 
-    public MapInfo MapInfo;
+    public SolidColorBrush GridBrush => !IsSelected
+        ? UnselectedBrush
+        : Status switch
+        {
+            EWorldPartitionGridMapStatus.Exporting => ExportingBrush,
+            EWorldPartitionGridMapStatus.Finished => FinishedBrush,
+            EWorldPartitionGridMapStatus.Waiting => WaitingBrush,
+            _ => SelectedBrush,
+        };
 
-    public WorldPartitionGrid(FVector position, MapInfo mapInfo)
+    public void UpdateCanvasBounds(double mapWidth, double mapHeight)
     {
-        OriginalPosition = position;
-
-        var rotatedPosition = mapInfo.RotateGrid ? RotateAboutOrigin(new Vector2(position.X, position.Y), Vector2.Zero) : new Vector2(position.X, position.Y);
-        Position = new FVector(rotatedPosition.X, rotatedPosition.Y, 0);
-        MapInfo = mapInfo;
-        CellSize = (int)(mapInfo.MinGridDistance * mapInfo.Scale / 2);
+        var rect = Projection.WorldBoundsToUVRect(CellBounds);
+        CanvasRect = new Rect(
+            rect.MinU * mapWidth,
+            rect.MinV * mapHeight,
+            Math.Max(1, rect.WidthU * mapWidth),
+            Math.Max(1, rect.HeightV * mapHeight));
     }
 
     public void AddMap(string path)
@@ -61,11 +65,4 @@ public partial class WorldPartitionGrid : ObservableObject
         map.StatusChanged += (_, _) => OnPropertyChanged(nameof(GridBrush));
         Maps.Add(map);
     }
-    
-    public Vector2 RotateAboutOrigin(Vector2 point, Vector2 origin)
-    {
-        return Vector2.Transform(point - origin, Matrix3x2.CreateRotation(-MathF.PI/2f)) + origin;
-    } 
-    
-    
 }

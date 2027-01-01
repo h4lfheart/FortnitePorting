@@ -1,6 +1,7 @@
 
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CUE4Parse.Utils;
 using Newtonsoft.Json;
 
 namespace FortnitePorting.Models.Map;
@@ -60,19 +61,19 @@ public partial class MapInfo() : ObservableObject
 
     public bool IsValid()
     {
-        var isValid = true;
-        
-        isValid &= UEParse.Provider.Files.ContainsKey(
-            UEParse.Provider.FixPath(MapPath + ".umap")
+        if (string.IsNullOrWhiteSpace(MapPath)) return false;
+
+        var isValid = UEParse.Provider.Files.ContainsKey(
+            UEParse.Provider.FixPath(MapPath.SubstringBefore('.') + ".umap")
         );
 
-        if (!IsNonDisplay)
+        if (!IsNonDisplay && !string.IsNullOrWhiteSpace(MinimapPath))
         {
             isValid &= UEParse.Provider.Files.ContainsKey(
-                UEParse.Provider.FixPath(MinimapPath + ".uasset")
+                UEParse.Provider.FixPath(MinimapPath.SubstringBefore('.') + ".uasset")
             );
         }
-        
+
         return isValid;
     }
 }
