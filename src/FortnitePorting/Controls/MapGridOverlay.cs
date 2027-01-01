@@ -31,7 +31,7 @@ public partial class MapGridOverlay : Control
     [AvaStyledProperty] private WorldPartitionMap? _map;
 
     private WorldPartitionGrid? _hoveredGrid;
-    private WorldPartitionGrid? _lastPaintedGrid;
+    private Point _lastPaintPoint;
     private bool _isPainting;
     private bool _paintSelectionState;
     private IDisposable? _mapSubscription;
@@ -49,7 +49,6 @@ public partial class MapGridOverlay : Control
         if (change.Property == MapProperty)
         {
             _hoveredGrid = null;
-            _lastPaintedGrid = null;
             _isPainting = false;
             Cursor = null;
             SubscribeToMap();
@@ -77,17 +76,15 @@ public partial class MapGridOverlay : Control
     {
         base.OnPointerMoved(e);
 
-        var hit = HitTestGrid(e.GetPosition(this));
+        var position = e.GetPosition(this);
+        var hit = HitTestGrid(position);
         if (_isPainting)
         {
             _hoveredGrid = hit;
-            if (hit is not null && !ReferenceEquals(hit, _lastPaintedGrid))
-            {
-                _lastPaintedGrid = hit;
-                Map?.SetGridSelection(hit, _paintSelectionState);
+            if (PaintGridsAlongSegment(_lastPaintPoint, position))
                 InvalidateVisual();
-            }
 
+            _lastPaintPoint = position;
             return;
         }
 
@@ -116,10 +113,11 @@ public partial class MapGridOverlay : Control
         if (Map is null) return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
 
-        var hit = HitTestGrid(e.GetPosition(this));
+        var position = e.GetPosition(this);
+        var hit = HitTestGrid(position);
         _paintSelectionState = hit is null || !hit.IsSelected;
         _isPainting = true;
-        _lastPaintedGrid = hit;
+        _lastPaintPoint = position;
 
         if (hit is not null)
         {
@@ -138,7 +136,6 @@ public partial class MapGridOverlay : Control
         if (!_isPainting) return;
 
         _isPainting = false;
-        _lastPaintedGrid = null;
         e.Pointer.Capture(null);
         e.Handled = true;
     }
@@ -148,7 +145,6 @@ public partial class MapGridOverlay : Control
         base.OnPointerCaptureLost(e);
 
         _isPainting = false;
-        _lastPaintedGrid = null;
     }
 
     public override void Render(DrawingContext context)
@@ -176,6 +172,51 @@ public partial class MapGridOverlay : Control
         }
 
         return null;
+    }
+
+    private bool PaintGridsAlongSegment(Point start, Point end)
+    {
+        var changed = false;
+        foreach (var grid in Map!.Grids)
+        {
+            if (grid.IsSelected == _paintSelectionState) continue;
+            if (!SegmentIntersectsRect(start, end, grid.CanvasRect)) continue;
+
+            Map.SetGridSelection(grid, _paintSelectionState);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static bool SegmentIntersectsRect(Point a, Point b, Rect rect)
+    {
+        if (rect.Contains(a) || rect.Contains(b)) return true;
+
+        var dx = b.X - a.X;
+        var dy = b.Y - a.Y;
+        var tMin = 0.0;
+        var tMax = 1.0;
+
+        if (!ClipAxis(dx, a.X, rect.Left, rect.Right, ref tMin, ref tMax)) return false;
+        if (!ClipAxis(dy, a.Y, rect.Top, rect.Bottom, ref tMin, ref tMax)) return false;
+
+        return tMin <= tMax;
+    }
+
+    private static bool ClipAxis(double delta, double origin, double min, double max, ref double tMin, ref double tMax)
+    {
+        if (Math.Abs(delta) < 1e-9)
+            return origin >= min && origin <= max;
+
+        var inv = 1.0 / delta;
+        var t1 = (min - origin) * inv;
+        var t2 = (max - origin) * inv;
+        if (t1 > t2) (t1, t2) = (t2, t1);
+
+        tMin = Math.Max(tMin, t1);
+        tMax = Math.Min(tMax, t2);
+        return tMin <= tMax;
     }
 
     private static void DrawCornerDots(DrawingContext context, IReadOnlyList<WorldPartitionGrid> grids)
