@@ -129,9 +129,9 @@
                         </StackPanel>
                     </Grid>
 
-                    <Grid Grid.Row="2">
+                    <Grid Grid.Row="2" SizeChanged="OnMapStageSizeChanged">
                         <Border x:Name="MapBorder" CornerRadius="16" ClipToBounds="True"
-                                Height="{Binding $self.Bounds.Width}"
+                                HorizontalAlignment="Center"
                                 VerticalAlignment="Top">
                                 <Viewbox x:Name="MapBox" StretchDirection="Both" Stretch="Uniform"
                                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
