@@ -351,6 +351,7 @@ public partial class MapViewModel(
         }
         
         await SelectedMap.Refresh();
+        RebuildSidebarItems();
     }
     
     [RelayCommand]

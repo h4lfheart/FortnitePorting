@@ -392,90 +392,44 @@
                 <Grid Grid.Column="2" IsVisible="{Binding UseMapInfoCreator}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="{ext:Space 2}" />
+                        <RowDefinition Height="{ext:Space 1}" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <controls:DynamicFadeScrollViewer Grid.Row="0">
-                        <StackPanel Spacing="{ext:Space 2}">
-                            <TextBlock Text="Loading Options" Classes="BodyStrongTextBlockStyle"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <controls:DynamicFadeScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden">
+                        <controls:ContentCard Padding="{ext:Space 2}">
+                            <StackPanel Spacing="{ext:Space 2}">
+                                <TextBlock Text="Map Creator" Classes="BodyStrongTextBlockStyle"
+                                           HorizontalAlignment="Center" />
 
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Map Name" Classes="BodyStrongTextBlockStyle" />
-                                <TextBox Text="{Binding SelectedMap.MapInfo.Name, Mode=TwoWay}"
-                                         Watermark="Ex. Athena" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Ordering Priority" Classes="BodyStrongTextBlockStyle" />
-                                <NumericUpDown Value="{Binding SelectedMap.MapInfo.Priority, Mode=TwoWay}"
-                                               Increment="1" FormatString="F0" Minimum="1" />
-                            </StackPanel>
-
-                            <CheckBox Content="Non-Display Map"
-                                      IsChecked="{Binding SelectedMap.MapInfo.IsNonDisplay, Mode=TwoWay}" />
-
-                            <Separator HorizontalAlignment="Stretch" Margin="0" />
-
-                            <TextBlock Text="Map Options" Classes="BodyStrongTextBlockStyle"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-
-                            <StackPanel Spacing="{ext:Space 1}">
-                                <TextBlock Text="Map Path" Classes="BodyStrongTextBlockStyle" />
-                                <TextBox Text="{Binding SelectedMap.MapInfo.MapPath, Mode=TwoWay}"
-                                         Watermark="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="{ext:Space 2}" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}">
                                 <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Minimap Path" Classes="BodyStrongTextBlockStyle" />
+                                    <TextBlock Text="Map Name" Classes="BodyStrongTextBlockStyle" />
+                                    <TextBox Text="{Binding SelectedMap.MapInfo.Name, Mode=TwoWay}"
+                                             Watermark="Ex. Athena" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Ordering Priority" Classes="BodyStrongTextBlockStyle" />
+                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.Priority, Mode=TwoWay}"
+                                                   Increment="1" FormatString="F0" Minimum="1" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}">
+                                    <TextBlock Text="Map Path" Classes="BodyStrongTextBlockStyle" />
+                                    <TextBox Text="{Binding SelectedMap.MapInfo.MapPath, Mode=TwoWay}"
+                                             Watermark="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{ext:Space 1}" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}">
+                                    <TextBlock Text="Minimap Path (Optional)" Classes="BodyStrongTextBlockStyle" />
                                     <TextBox Text="{Binding SelectedMap.MapInfo.MinimapPath, Mode=TwoWay}"
                                              Watermark="Ex. FortniteGame/Content/Athena/UI/Minimap_Athena_Terrain" />
                                 </StackPanel>
 
-                                <CheckBox Content="Use Mask"
-                                          IsChecked="{Binding SelectedMap.MapInfo.UseMask, Mode=TwoWay}" />
-
-                                <StackPanel Spacing="{ext:Space 1}" IsVisible="{Binding SelectedMap.MapInfo.UseMask}">
-                                    <TextBlock Text="Mask Path" Classes="BodyStrongTextBlockStyle" />
-                                    <TextBox Text="{Binding SelectedMap.MapInfo.MaskPath, Mode=TwoWay}"
-                                             Watermark="Ex. FortniteGame/Content/Athena/UI/PostMask_Athena_Terrain" />
-                                </StackPanel>
-
-                                <Separator HorizontalAlignment="Stretch" Margin="0" />
-
-                                <TextBlock Text="Grid Options" Classes="BodyStrongTextBlockStyle"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Scale" Classes="BodyStrongTextBlockStyle" />
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.Scale, Mode=TwoWay}"
-                                                   Increment="0.01" FormatString="F4" Minimum="0.0001" />
-                                </StackPanel>
-
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="X Offset" Classes="BodyStrongTextBlockStyle" />
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.XOffset, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0" />
-                                </StackPanel>
-
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Y Offset" Classes="BodyStrongTextBlockStyle" />
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.YOffset, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0" />
-                                </StackPanel>
-
-                                <StackPanel Spacing="{ext:Space 1}">
-                                    <TextBlock Text="Min Grid Distance" Classes="BodyStrongTextBlockStyle" />
-                                    <NumericUpDown Value="{Binding SelectedMap.MapInfo.MinGridDistance, Mode=TwoWay}"
-                                                   Increment="1" FormatString="F0" Minimum="1" />
-                                </StackPanel>
-
-                                <CheckBox Content="Rotate Grid"
-                                          IsChecked="{Binding SelectedMap.MapInfo.RotateGrid, Mode=TwoWay}" />
+                                <CheckBox Content="Non-Display Map"
+                                          IsChecked="{Binding SelectedMap.MapInfo.IsNonDisplay, Mode=TwoWay}" />
                             </StackPanel>
-                        </StackPanel>
+                        </controls:ContentCard>
                     </controls:DynamicFadeScrollViewer>
 
                     <StackPanel Grid.Row="2" Spacing="{ext:Space 1}">

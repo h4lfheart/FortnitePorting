@@ -30,7 +30,6 @@ public partial class WorldPartitionMap : ObservableObject
 
     [ObservableProperty] private MapInfo _mapInfo;
     [ObservableProperty] private Bitmap? _mapBitmap;
-    [ObservableProperty] private Bitmap? _maskBitmap;
     [ObservableProperty] private string _worldName = string.Empty;
     [ObservableProperty] private bool _dataLoaded;
     [ObservableProperty] private bool _worldFlagsActors = true;
@@ -100,9 +99,7 @@ public partial class WorldPartitionMap : ObservableObject
         _hoveredPOI = null;
         POIs = [];
         MapBitmap?.Dispose();
-        MaskBitmap?.Dispose();
         MapBitmap = null;
-        MaskBitmap = null;
     }
 
     public void UpdateOverlaySizes(double width, double height)
@@ -194,7 +191,8 @@ public partial class WorldPartitionMap : ObservableObject
         _allStreamingCells.Clear();
         IsSupportedDisplayMap = true;
 
-        WorldName = MapInfo.MapPath.SubstringAfterLast("/");
+        var mapPath = MapInfo.MapPath.SubstringBefore('.');
+        WorldName = mapPath.SubstringAfterLast("/");
 
         var mapUIData = await LoadMapUIDataAsync();
         if (!MapInfo.IsNonDisplay && _hasMapUIRegistry && mapUIData is null)
@@ -205,18 +203,15 @@ public partial class WorldPartitionMap : ObservableObject
 
         if (!MapInfo.IsNonDisplay)
         {
-            var maskTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.UseMask ? MapInfo.MaskPath : "FortniteGame/Content/Global/Textures/Default/Blanks/T_White");
-            maskTexture ??= await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>("FortniteGame/Content/Global/Textures/Default/Blanks/T_White");
-            MaskBitmap = maskTexture?.Decode()?.ToSkBitmap().ToOpacityMask().ToWriteableBitmap();
-
             var mapTexture = mapUIData is not null
                 ? await LoadMinimapTextureAsync(mapUIData)
                 : null;
-            mapTexture ??= await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath);
+            if (mapTexture is null && !string.IsNullOrWhiteSpace(MapInfo.MinimapPath))
+                mapTexture = await UEParse.Provider.SafeLoadPackageObjectAsync<UTexture2D>(MapInfo.MinimapPath.SubstringBefore('.'));
             MapBitmap = mapTexture?.Decode()?.ToWriteableBitmap();
         }
 
-        _world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(MapInfo.MapPath);
+        _world = await UEParse.Provider.SafeLoadPackageObjectAsync<UWorld>(mapPath);
         if (_world is null) return;
 
         _level = await _world.PersistentLevel.LoadAsync<ULevel>();
@@ -246,6 +241,11 @@ public partial class WorldPartitionMap : ObservableObject
         BuildGrids();
         if (mapUIData is not null)
             await AssignPOIRegionsAsync(mapUIData);
+
+        var targetWidth = _overlayWidth > 0 ? _overlayWidth : MapBitmap?.PixelSize.Width ?? 0;
+        var targetHeight = _overlayHeight > 0 ? _overlayHeight : MapBitmap?.PixelSize.Height ?? 0;
+        if (targetWidth > 0 && targetHeight > 0)
+            UpdateOverlaySizes(targetWidth, targetHeight);
 
         DataLoaded = true;
     }
@@ -395,11 +395,6 @@ public partial class WorldPartitionMap : ObservableObject
         }
 
         Grids = [.. newGrids];
-
-        var targetWidth = _overlayWidth > 0 ? _overlayWidth : MapBitmap?.PixelSize.Width ?? 0;
-        var targetHeight = _overlayHeight > 0 ? _overlayHeight : MapBitmap?.PixelSize.Height ?? 0;
-        if (targetWidth > 0 && targetHeight > 0)
-            UpdateOverlaySizes(targetWidth, targetHeight);
     }
 
     private static (int MinX, int MinY, int MaxX, int MaxY) QuantizeBounds2D(FBox bounds)
