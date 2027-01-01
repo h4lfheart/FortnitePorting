@@ -49,6 +49,15 @@ public partial class MapView : ViewBase<MapViewModel>
         GridOverlay.InvalidateVisual();
     }
 
+    private void OnMapStageSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var size = Math.Min(e.NewSize.Width, e.NewSize.Height);
+        if (size <= 0) return;
+
+        MapBorder.Width = size;
+        MapBorder.Height = size;
+    }
+
     private void OnMapImageSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         ViewModel.SelectedMap?.UpdateOverlaySizes(e.NewSize.Width, e.NewSize.Height);
