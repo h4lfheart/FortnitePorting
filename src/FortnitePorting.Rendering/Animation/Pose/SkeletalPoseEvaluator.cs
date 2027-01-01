@@ -1,5 +1,6 @@
 using CUE4Parse_Conversion.Animations;
 using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Meshes;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Objects.Core.Math;
 using FortnitePorting.Rendering.Animation.Montage;
