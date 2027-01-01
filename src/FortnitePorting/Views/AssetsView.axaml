@@ -270,7 +270,7 @@
                                                             <Image Stretch="UniformToFill"
                                                                    Source="{Binding IconDisplayImage}"
                                                                    RenderOptions.BitmapInterpolationMode="LowQuality" />
-                                                            <ui:ProgressRing IsIndeterminate="True"
+                                                            <ui:FAProgressRing IsIndeterminate="True"
                                                                              Background="Transparent"
                                                                              IsHitTestVisible="False"
                                                                              BorderThickness="2"

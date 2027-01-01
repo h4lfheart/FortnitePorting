@@ -15,7 +15,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls;
 
@@ -24,19 +23,41 @@ public partial class CardCarousel : UserControl
     private const double ItemSpacing = 16;
     private static readonly TimeSpan SlideDuration = TimeSpan.FromMilliseconds(400);
 
-    [AvaStyledProperty] private IEnumerable? _itemsSource;
-    [AvaStyledProperty] private IDataTemplate? _itemTemplate;
-    [AvaStyledProperty] private int _visibleCount = 3;
-    [AvaStyledProperty] private bool _loop;
-    [AvaStyledProperty] private TimeSpan _autoScrollInterval;
-    [AvaStyledProperty] private int _autoScrollStep = 3;
+    [GeneratedStyledProperty]
+    public partial IEnumerable? ItemsSource { get; set; }
 
-    [AvaDirectProperty] private bool _canGoPrevious;
-    [AvaDirectProperty] private bool _canGoNext;
-    [AvaDirectProperty] private bool _hasItems;
-    [AvaDirectProperty] private double _itemWidth;
-    [AvaDirectProperty] private int _stripColumns = 1;
-    [AvaDirectProperty] private double _stripWidth = double.NaN;
+    [GeneratedStyledProperty]
+    public partial IDataTemplate? ItemTemplate { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = 3)]
+    public partial int VisibleCount { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial bool Loop { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial TimeSpan AutoScrollInterval { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = 3)]
+    public partial int AutoScrollStep { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool CanGoPrevious { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool CanGoNext { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool HasItems { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial double ItemWidth { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial int StripColumns { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial double StripWidth { get; set; }
 
     public ObservableCollection<object?> DisplayItems { get; } = [];
 
@@ -55,6 +76,9 @@ public partial class CardCarousel : UserControl
 
     public CardCarousel()
     {
+        StripColumns = 1;
+        StripWidth = double.NaN;
+
         _autoScrollTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(10)

@@ -11,7 +11,7 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         TransparencyLevelHint="{Binding Settings.Application.TransparencyHints}"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
+        WindowDecorations="BorderOnly"
         FontFamily="{StaticResource SFTextRegular}"
         WindowStartupLocation="CenterOwner"
         ClosingBehavior="OwnerAndChildWindows"

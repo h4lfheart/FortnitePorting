@@ -2,19 +2,31 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls;
 
 public partial class OutlinedTextBlock : Control
 {
-    [AvaStyledProperty] private string? _text;
-    [AvaStyledProperty] private FontFamily? _fontFamily;
-    [AvaStyledProperty] private double _fontSize;
-    [AvaStyledProperty] private FontWeight _fontWeight;
-    [AvaStyledProperty] private IBrush? _fill;
-    [AvaStyledProperty] private IBrush? _stroke;
-    [AvaStyledProperty] private double _strokeThickness;
+    [GeneratedStyledProperty]
+    public partial string? Text { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial FontFamily? FontFamily { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial double FontSize { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial FontWeight FontWeight { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial IBrush? Fill { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial IBrush? Stroke { get; set; }
+
+    [GeneratedStyledProperty]
+    public partial double StrokeThickness { get; set; }
 
     private Geometry? _textGeometry;
     private Pen? _strokePen;

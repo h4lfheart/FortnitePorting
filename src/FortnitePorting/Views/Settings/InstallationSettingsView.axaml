@@ -96,7 +96,7 @@
                     <controls:SettingsItem.Footer>
                         <StackPanel Orientation="Horizontal">
                             <TextBox Text="{Binding ArchiveDirectory}"
-                                     Watermark="Ex. C:/Fortnite/FortniteGame/Content/Paks" />
+                                     PlaceholderText="Ex. C:/Fortnite/FortniteGame/Content/Paks" />
                             <Button Margin="4 0 0 0" Command="{Binding BrowseArchivePath}">
                                 <material:MaterialIcon Kind="Folder"/>
                             </Button>
@@ -115,7 +115,7 @@
                     <controls:SettingsItem.Footer>
                         <StackPanel Orientation="Horizontal">
                             <TextBox Text="{Binding FetchVersion}"
-                                     Watermark="Ex. 32.10"  MinWidth="200"/>
+                                     PlaceholderText="Ex. 32.10"  MinWidth="200"/>
                             <Button Margin="4 0 0 0"
                                     ToolTip.Tip="Fetch"
                                     IsEnabled="{Binding CanFetchVersion}"
@@ -137,7 +137,7 @@
                                        Description="The encryption keys required to decrypt Fortnite's game files.">
                     <controls:SettingsItem.Footer>
                         <TextBox Text="{Binding MainKey.KeyString}"
-                                 Watermark="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000"
+                                 PlaceholderText="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000"
                                  IsVisible="{Binding EncryptionKeyEnabled}" />
                     </controls:SettingsItem.Footer>
                     <controls:SettingsItem.Content>
@@ -149,7 +149,7 @@
                                               Margin="{ext:Space 0, 0, 0, 1}">
                                             <TextBox Grid.Column="0"
                                                      Text="{Binding KeyString}"
-                                                     Watermark="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000" />
+                                                     PlaceholderText="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000" />
                                             <Button Grid.Column="1"
                                                     Classes="GhostButton"
                                                     Margin="4 0 0 0"
@@ -179,7 +179,7 @@
                         <StackPanel Orientation="Horizontal">
                             <CheckBox IsChecked="{Binding UseMappingsFile}" />
                             <TextBox Text="{Binding MappingsFile, Mode=TwoWay}"
-                                     Watermark="Ex. C:/Users/FortnitePorting/Downloads/Mappings.usmap"
+                                     PlaceholderText="Ex. C:/Users/FortnitePorting/Downloads/Mappings.usmap"
                                      IsEnabled="{Binding UseMappingsFile}"
                                      MaxWidth="500" />
                             <Button Margin="4 0 0 0" Command="{Binding BrowseMappingsFile}"

@@ -9,47 +9,23 @@ public partial class ScrollingBackground : UserControl
     public static readonly StyledProperty<IEnumerable<ScrollingCardItem>> ItemsProperty =
         AvaloniaProperty.Register<ScrollingBackground, IEnumerable<ScrollingCardItem>>(nameof(Items), []);
 
-    public static readonly StyledProperty<ICommand?> CardCommandProperty =
-        AvaloniaProperty.Register<ScrollingBackground, ICommand?>(nameof(CardCommand));
-
-    public static readonly StyledProperty<bool> IsInteractiveProperty =
-        AvaloniaProperty.Register<ScrollingBackground, bool>(nameof(IsInteractive), true);
-
-    public static readonly StyledProperty<double> CardGapProperty =
-        AvaloniaProperty.Register<ScrollingBackground, double>(nameof(CardGap), 10);
-
-    public static readonly StyledProperty<double> ImageOpacityProperty =
-        AvaloniaProperty.Register<ScrollingBackground, double>(nameof(ImageOpacity), 0.14);
-
     public IEnumerable<ScrollingCardItem> Items
     {
         get => GetValue(ItemsProperty);
         set => SetValue(ItemsProperty, value);
     }
 
-    public ICommand? CardCommand
-    {
-        get => GetValue(CardCommandProperty);
-        set => SetValue(CardCommandProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ICommand? CardCommand { get; set; }
 
-    public bool IsInteractive
-    {
-        get => GetValue(IsInteractiveProperty);
-        set => SetValue(IsInteractiveProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = true)]
+    public partial bool IsInteractive { get; set; }
 
-    public double CardGap
-    {
-        get => GetValue(CardGapProperty);
-        set => SetValue(CardGapProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 10d)]
+    public partial double CardGap { get; set; }
 
-    public double ImageOpacity
-    {
-        get => GetValue(ImageOpacityProperty);
-        set => SetValue(ImageOpacityProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 0.14d)]
+    public partial double ImageOpacity { get; set; }
 
     public ScrollingBackground()
     {

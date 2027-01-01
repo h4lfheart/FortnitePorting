@@ -26,47 +26,23 @@ public partial class ScrollingCardGrid : Canvas
     public static readonly StyledProperty<IEnumerable<ScrollingCardItem>> ItemsProperty =
         AvaloniaProperty.Register<ScrollingCardGrid, IEnumerable<ScrollingCardItem>>(nameof(Items), []);
 
-    public static readonly StyledProperty<double> CardGapProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, double>(nameof(CardGap), 16);
-
-    public static readonly StyledProperty<double> ImageOpacityProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, double>(nameof(ImageOpacity), 1);
-
-    public static readonly StyledProperty<ICommand?> CardCommandProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, ICommand?>(nameof(CardCommand));
-
-    public static readonly StyledProperty<bool> IsInteractiveProperty =
-        AvaloniaProperty.Register<ScrollingCardGrid, bool>(nameof(IsInteractive), true);
-
     public IEnumerable<ScrollingCardItem> Items
     {
         get => GetValue(ItemsProperty);
         set => SetValue(ItemsProperty, value);
     }
 
-    public double CardGap
-    {
-        get => GetValue(CardGapProperty);
-        set => SetValue(CardGapProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 16d)]
+    public partial double CardGap { get; set; }
 
-    public double ImageOpacity
-    {
-        get => GetValue(ImageOpacityProperty);
-        set => SetValue(ImageOpacityProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 1d)]
+    public partial double ImageOpacity { get; set; }
 
-    public ICommand? CardCommand
-    {
-        get => GetValue(CardCommandProperty);
-        set => SetValue(CardCommandProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial ICommand? CardCommand { get; set; }
 
-    public bool IsInteractive
-    {
-        get => GetValue(IsInteractiveProperty);
-        set => SetValue(IsInteractiveProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = true)]
+    public partial bool IsInteractive { get; set; }
 
     private const int RowCount = 6;
     private const int DecodeWidth = 256;
@@ -83,6 +59,8 @@ public partial class ScrollingCardGrid : Canvas
     private Rect _builtBounds;
     private List<ScrollingCardItem>? _builtItems;
     private double _builtOpacity = double.NaN;
+    private bool _isAnimating;
+    private TimeSpan? _lastFrameTime;
 
     public ScrollingCardGrid()
     {
@@ -126,16 +104,51 @@ public partial class ScrollingCardGrid : Canvas
 
     private void StopRows()
     {
-        foreach (var row in _rows)
-        {
-            row.Cancellation.Cancel();
-            row.Cancellation.Dispose();
-        }
-
+        _isAnimating = false;
+        _lastFrameTime = null;
         _rows.Clear();
         _builtBounds = default;
         _builtItems = null;
         _builtOpacity = double.NaN;
+    }
+
+    private void StartAnimationLoop()
+    {
+        if (_isAnimating || _rows.Count == 0) return;
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null) return;
+
+        _isAnimating = true;
+        _lastFrameTime = null;
+        topLevel.RequestAnimationFrame(OnAnimationFrame);
+    }
+
+    private void OnAnimationFrame(TimeSpan timestamp)
+    {
+        if (!_isAnimating || !IsLoaded || _rows.Count == 0)
+        {
+            _isAnimating = false;
+            return;
+        }
+
+        if (_lastFrameTime is { } last)
+        {
+            var dt = Math.Clamp((timestamp - last).TotalSeconds, 0, 0.1);
+            foreach (var row in _rows)
+            {
+                row.Offset += row.Velocity * dt;
+                if (row.Velocity < 0 && row.Offset <= -row.SetWidth)
+                    row.Offset += row.SetWidth;
+                else if (row.Velocity > 0 && row.Offset >= 0)
+                    row.Offset -= row.SetWidth;
+
+                row.Transform.X = row.Offset;
+            }
+        }
+
+        _lastFrameTime = timestamp;
+        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(OnAnimationFrame);
     }
 
     private void Rebuild()
@@ -186,15 +199,21 @@ public partial class ScrollingCardGrid : Canvas
         {
             BuildRow(r, items, cardWidth, rowHeight, step, setCount, setWidth);
         }
+
+        StartAnimationLoop();
     }
 
     private void BuildRow(int rowIndex, List<ScrollingCardItem> items, double cardWidth, double rowHeight, double step, int setCount, double setWidth)
     {
+        var direction = rowIndex % 2 == 0 ? -1 : 1;
+        var initialOffset = direction < 0 ? 0 : -setWidth;
+        var transform = new TranslateTransform(initialOffset, 0);
+
         var container = new Canvas
         {
             Width = Bounds.Width,
             Height = rowHeight,
-            RenderTransform = new TranslateTransform()
+            RenderTransform = transform
         };
 
         SetTop(container, rowIndex * (rowHeight + CardGap));
@@ -214,14 +233,8 @@ public partial class ScrollingCardGrid : Canvas
             container.Children.Add(card);
         }
 
-        var direction = rowIndex % 2 == 0 ? -1 : 1;
-        var from = direction < 0 ? 0 : -setWidth;
-        var to = direction < 0 ? -setWidth : 0;
-        var duration = TimeSpan.FromSeconds(setWidth / _rowSpeeds[rowIndex % _rowSpeeds.Length]);
-
-        var cancellation = new CancellationTokenSource();
-        _rows.Add(new RowInfo(cancellation));
-        _ = RunRowAnimationAsync(container, from, to, duration, cancellation.Token);
+        var speed = _rowSpeeds[rowIndex % _rowSpeeds.Length];
+        _rows.Add(new RowInfo(transform, initialOffset, direction * speed, setWidth));
     }
 
     private Grid CreateCard(ScrollingCardItem item, double cardWidth, double rowHeight)
@@ -357,38 +370,6 @@ public partial class ScrollingCardGrid : Canvas
             if (!IsInteractive) return;
             if (CardCommand?.CanExecute(item) == true) CardCommand.Execute(item);
         };
-    }
-
-    private static async Task RunRowAnimationAsync(Canvas container, double from, double to, TimeSpan duration, CancellationToken token)
-    {
-        var animation = new Animation
-        {
-            Duration = duration,
-            Easing = new LinearEasing(),
-            FillMode = FillMode.Forward,
-            IterationCount = new IterationCount(ulong.MaxValue),
-            Children =
-            {
-                new KeyFrame
-                {
-                    Cue = new Cue(0d),
-                    Setters = { new Setter(TranslateTransform.XProperty, from) }
-                },
-                new KeyFrame
-                {
-                    Cue = new Cue(1d),
-                    Setters = { new Setter(TranslateTransform.XProperty, to) }
-                }
-            }
-        };
-
-        try
-        {
-            await animation.RunAsync(container, token);
-        }
-        catch (OperationCanceledException)
-        {
-        }
     }
 
     private static (Bitmap Dim, Bitmap Bright) DecodeProcessed(byte[] data, double opacity)
@@ -532,5 +513,11 @@ public partial class ScrollingCardGrid : Canvas
         public CancellationTokenSource? FadeCts;
     }
 
-    private sealed record RowInfo(CancellationTokenSource Cancellation);
+    private sealed class RowInfo(TranslateTransform transform, double offset, double velocity, double setWidth)
+    {
+        public TranslateTransform Transform { get; } = transform;
+        public double Offset { get; set; } = offset;
+        public double Velocity { get; } = velocity;
+        public double SetWidth { get; } = setWidth;
+    }
 }

@@ -23,7 +23,7 @@
             <controls:SettingsItem Title="Port"
                                    Description="Localhost port for the MCP server.">
                 <controls:SettingsItem.Footer>
-                    <ui:NumberBox Value="{Binding Port}"
+                    <ui:FANumberBox Value="{Binding Port}"
                                   Minimum="1024"
                                   Maximum="65535"
                                   SpinButtonPlacementMode="Inline"/>

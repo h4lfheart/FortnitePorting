@@ -7,23 +7,11 @@ namespace FortnitePorting.Controls;
 
 public partial class SearchBar : UserControl
 {
-    public static readonly StyledProperty<string> TextProperty =
-        AvaloniaProperty.Register<SearchBar, string>(nameof(Text), string.Empty);
+    [GeneratedStyledProperty(DefaultValue = "")]
+    public partial string Text { get; set; }
 
-    public string Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
-
-    public static readonly StyledProperty<string> WatermarkProperty =
-        AvaloniaProperty.Register<SearchBar, string>(nameof(Watermark), string.Empty);
-
-    public string Watermark
-    {
-        get => GetValue(WatermarkProperty);
-        set => SetValue(WatermarkProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = "")]
+    public partial string Watermark { get; set; }
 
     public static readonly IValueConverter StringNotEmptyConverter =
         new FuncValueConverter<string?, bool>(s => !string.IsNullOrEmpty(s));

@@ -8,20 +8,19 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.VisualTree;
-using FluentAvalonia.UI.Controls;
 using FortnitePorting.Application;
 using FortnitePorting.Controls;
 using FortnitePorting.Controls.WrapPanel;
 using FortnitePorting.Models.Files;
 using FortnitePorting.Services;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Newtonsoft.Json;
 
 namespace FortnitePorting.Controls.Files;
 
 public partial class FileBrowser : UserControl
 {
-    [AvaDirectProperty] private FileBrowserContext _context;
+    [GeneratedDirectProperty]
+    public partial FileBrowserContext Context { get; set; }
 
     public event Action<TreeItem>? FileItemDoubleTapped;
 
@@ -160,7 +159,7 @@ public partial class FileBrowser : UserControl
         _dragPressArgs = null;
     }
 
-    private async Task StartDragAsync(PointerEventArgs e)
+    private async Task StartDragAsync(PointerPressedEventArgs e)
     {
         var paths = Context.GetSelectedFilePaths();
         if (paths.Length == 0) return;
@@ -175,10 +174,10 @@ public partial class FileBrowser : UserControl
 
         if (storageFile is null) return;
 
-        var data = new DataObject();
-        data.Set(DataFormats.Files, new[] { storageFile });
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.CreateFile(storageFile));
 
-        await DragDrop.DoDragDrop(e, data, DragDropEffects.Copy | DragDropEffects.Move);
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy | DragDropEffects.Move);
     }
 
     private static async Task<string> WriteDragDropInfoAsync(string[] paths)
@@ -212,7 +211,7 @@ public partial class FileBrowser : UserControl
         Context.FileViewJumpTo(item.FilePath);
     }
 
-    private void OnBreadcrumbItemPressed(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)
+    private void OnBreadcrumbItemPressed(object? sender, BreadcrumbBarItemClickedEventArgs args)
     {
         if (args.Item is not TreeItem treeItem) return;
 

@@ -26,9 +26,7 @@
         <PackageReference Include="Avalonia.Desktop" />
         <PackageReference Include="Avalonia.Markup.Xaml.Loader" />
         <PackageReference Include="Avalonia.Themes.Fluent" />
-        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" />
-        <PackageReference Include="Avalonia_Gif" />
-        <PackageReference Include="AvaSourceGenerators" />
+        <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" />
         <PackageReference Include="Clowd.Clipboard" />
         <PackageReference Include="Clowd.Clipboard.Gdi" />
         <PackageReference Include="CommunityToolkit.Mvvm" />
@@ -38,7 +36,7 @@
         <PackageReference Include="EpicManifestParser" />
         <PackageReference Include="FFMpegCore" />
         <PackageReference Include="FluentAvaloniaUI" />
-        <PackageReference Include="LibVLCSharp.Avalonia" />
+        <PackageReference Include="LibVLCSharp" />
         <PackageReference Include="Mapster" />
         <PackageReference Include="Material.Icons" />
         <PackageReference Include="Material.Icons.Avalonia" />
@@ -48,7 +46,7 @@
         <PackageReference Include="Shiny.Net.HttpServer.Mcp" />
         <PackageReference Include="NAudio" />
         <PackageReference Include="NAudio.Vorbis" />
-        <PackageReference Include="NodifyAvalonia" />
+        <PackageReference Include="Nodify.Avalonia" />
         <PackageReference Include="ReactiveUI" />
         <PackageReference Include="RestSharp" />
         <PackageReference Include="RestSharp.Serializers.NewtonsoftJson" />
@@ -57,6 +55,7 @@
         <PackageReference Include="Serilog.Sinks.File" />
         <PackageReference Include="SixLabors.ImageSharp" />
         <PackageReference Include="SixLabors.ImageSharp.Drawing" />
+        <PackageReference Include="SkiaSharp" />
         <PackageReference Include="Supabase" />
         <PackageReference Include="System.Security.Cryptography.ProtectedData" />
         <PackageReference Include="Tomlyn" />
@@ -66,6 +65,8 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\**" />
+        <Using Include="Avalonia.Input.Platform" />
+        <Using Include="FortnitePorting.Models.Information.InfoBarSeverity" Alias="InfoBarSeverity" />
     </ItemGroup>
 
     <PropertyGroup>
@@ -82,7 +83,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\external\CUE4Parse\CUE4Parse-Conversion\CUE4Parse-Conversion.csproj" />
         <ProjectReference Include="..\..\external\CUE4Parse\CUE4Parse\CUE4Parse.csproj" />
-        <ProjectReference Include="..\..\external\FluentAvalonia.BreadcrumbBar\FluentAvalonia.BreadcrumbBar\FluentAvalonia.BreadcrumbBar.csproj" />
         
         <ProjectReference Include="..\FortnitePorting.CUE4Parse\FortnitePorting.CUE4Parse.csproj" />
         <ProjectReference Include="..\FortnitePorting.Exporting\FortnitePorting.Exporting.csproj" />

@@ -8,35 +8,17 @@ using Avalonia.Metadata;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
-public class SidebarItemsSource : AvaloniaObject, ISidebarItem
+public partial class SidebarItemsSource : AvaloniaObject, ISidebarItem
 {
-    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-        AvaloniaProperty.Register<SidebarItemsSource, IEnumerable?>(nameof(ItemsSource));
-
-    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-        AvaloniaProperty.Register<SidebarItemsSource, IDataTemplate?>(nameof(ItemTemplate));
-
-    public static readonly StyledProperty<bool> CanReorderProperty =
-        AvaloniaProperty.Register<SidebarItemsSource, bool>(nameof(CanReorder), defaultValue: false);
-
     [Content]
-    public IEnumerable? ItemsSource
-    {
-        get => GetValue(ItemsSourceProperty);
-        set => SetValue(ItemsSourceProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IEnumerable? ItemsSource { get; set; }
 
-    public IDataTemplate? ItemTemplate
-    {
-        get => GetValue(ItemTemplateProperty);
-        set => SetValue(ItemTemplateProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial IDataTemplate? ItemTemplate { get; set; }
 
-    public bool CanReorder
-    {
-        get => GetValue(CanReorderProperty);
-        set => SetValue(CanReorderProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool CanReorder { get; set; }
 
     public event EventHandler? ItemsChanged;
 

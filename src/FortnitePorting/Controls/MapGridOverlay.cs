@@ -8,7 +8,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using FortnitePorting.Models.Map;
 using FortnitePorting.Services;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using ReactiveUI;
 
 namespace FortnitePorting.Controls;
@@ -28,7 +27,8 @@ public partial class MapGridOverlay : Control
     private static readonly SolidColorBrush HighlightBorderBrush = SolidColorBrush.Parse("#FFFFD166");
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
-    [AvaStyledProperty] private WorldPartitionMap? _map;
+    [GeneratedStyledProperty]
+    public partial WorldPartitionMap? Map { get; set; }
 
     private WorldPartitionGrid? _hoveredGrid;
     private Point _lastPaintPoint;

@@ -26,7 +26,7 @@
                 <controls:SettingsItem.Footer>
                     <StackPanel Orientation="Horizontal">
                         <CheckBox IsChecked="{Binding UseAppDataPath}"/>
-                        <TextBox Text="{Binding AppDataPath}" Watermark="Ex. D:/Apps/FortnitePorting" IsEnabled="{Binding UseAppDataPath}"/>
+                        <TextBox Text="{Binding AppDataPath}" PlaceholderText="Ex. D:/Apps/FortnitePorting" IsEnabled="{Binding UseAppDataPath}"/>
                         <Button Margin="4 0 0 0" Command="{Binding BrowseAppDataPath}" IsEnabled="{Binding UseAppDataPath}">
                             <avalonia:MaterialIcon Kind="Folder"/>
                         </Button>
@@ -38,7 +38,7 @@
                 <controls:SettingsItem.Footer>
                     <StackPanel Orientation="Horizontal">
                         <CheckBox IsChecked="{Binding UseAssetsPath}"/>
-                        <TextBox Text="{Binding AssetsPath}" Watermark="Ex. D:/Art/FortnitePorting/Assets" IsEnabled="{Binding UseAssetsPath}"/>
+                        <TextBox Text="{Binding AssetsPath}" PlaceholderText="Ex. D:/Art/FortnitePorting/Assets" IsEnabled="{Binding UseAssetsPath}"/>
                         <Button Margin="4 0 0 0" Command="{Binding BrowseAssetsPath}" IsEnabled="{Binding UseAssetsPath}">
                             <avalonia:MaterialIcon Kind="Folder"/>
                         </Button>
@@ -162,7 +162,7 @@
 
             <controls:SettingsItem Title="Maximum Parallel Icon Loads" Description="Determines how many visible asset icons can be queued to load at once.">
                 <controls:SettingsItem.Footer>
-                    <ui:NumberBox Value="{Binding MaxParallelIconLoads}"
+                    <ui:FANumberBox Value="{Binding MaxParallelIconLoads}"
                                   Minimum="1"
                                   SpinButtonPlacementMode="Inline"/>
                 </controls:SettingsItem.Footer>

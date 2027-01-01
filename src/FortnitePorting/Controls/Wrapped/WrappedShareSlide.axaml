@@ -24,7 +24,7 @@
                        Stretch="Uniform"
                        MaxHeight="560"
                        RenderOptions.BitmapInterpolationMode="HighQuality" />
-                <ui:ProgressRing Width="32" Height="32"
+                <ui:FAProgressRing Width="32" Height="32"
                                  IsIndeterminate="True"
                                  IsVisible="{Binding IsRenderingCard}" />
             </Panel>

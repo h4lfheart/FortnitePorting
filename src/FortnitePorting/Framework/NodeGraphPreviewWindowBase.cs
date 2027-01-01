@@ -2,10 +2,10 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using FluentAvalonia.UI.Controls;
+using FortnitePorting.Controls;
 using FortnitePorting.Models.Nodes;
 using FortnitePorting.WindowModels;
-using Nodify;
+using Nodify.Avalonia;
 using Node = FortnitePorting.Models.Nodes.Node;
 
 namespace FortnitePorting.Framework;
@@ -28,12 +28,12 @@ public abstract class NodeGraphPreviewWindowBase<TWindow, TModel, TTree> : Previ
         GraphEditor ??= this.FindControl<NodifyEditor>("Editor");
     }
 
-    protected void OnTabClosed(TabView sender, TabViewTabCloseRequestedEventArgs args)
+    protected void OnTabClosed(object? sender, TabBarCloseRequestedEventArgs args)
     {
         RemoveTabAndCloseIfEmpty(WindowModel.Trees, args.Item);
     }
 
-    protected void OnTabSelectionChanged(object? sender, SelectionChangedEventArgs args)
+    protected void OnTabSelectionChanged(object? sender, object? selected)
     {
         CenterViewport();
     }

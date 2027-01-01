@@ -201,7 +201,7 @@ public partial class AssetsView : ViewBase<AssetsViewModel>
         _assetDragArgs = null;
     }
 
-    private async Task StartDragAsync(PointerEventArgs e)
+    private async Task StartDragAsync(PointerPressedEventArgs e)
     {
         var paths = ViewModel.GetSelectedAssetPaths();
         var dragDropInfoFile = await WriteDragDropInfoAsync(paths);
@@ -214,10 +214,10 @@ public partial class AssetsView : ViewBase<AssetsViewModel>
 
         if (storageFile is null) return;
 
-        var data = new DataObject();
-        data.Set(DataFormats.Files, new[] { storageFile });
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.CreateFile(storageFile));
 
-        await DragDrop.DoDragDrop(e, data, DragDropEffects.Copy | DragDropEffects.Move);
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy | DragDropEffects.Move);
     }
 
     private static async Task<string> WriteDragDropInfoAsync(string[] paths)

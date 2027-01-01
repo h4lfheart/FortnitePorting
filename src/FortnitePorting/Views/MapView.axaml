@@ -405,7 +405,7 @@
                                 <StackPanel Spacing="{ext:Space 1}">
                                     <TextBlock Text="Map Name" Classes="BodyStrongTextBlockStyle" />
                                     <TextBox Text="{Binding SelectedMap.MapInfo.Name, Mode=TwoWay}"
-                                             Watermark="Ex. Athena" />
+                                             PlaceholderText="Ex. Athena" />
                                 </StackPanel>
 
                                 <StackPanel Spacing="{ext:Space 1}">
@@ -417,13 +417,13 @@
                                 <StackPanel Spacing="{ext:Space 1}">
                                     <TextBlock Text="Map Path" Classes="BodyStrongTextBlockStyle" />
                                     <TextBox Text="{Binding SelectedMap.MapInfo.MapPath, Mode=TwoWay}"
-                                             Watermark="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain" />
+                                             PlaceholderText="Ex. FortniteGame/Content/Athena/Maps/Athena_Terrain" />
                                 </StackPanel>
 
                                 <StackPanel Spacing="{ext:Space 1}" IsVisible="{Binding !SelectedMap.MapInfo.IsNonDisplay}">
                                     <TextBlock Text="Minimap Path (Optional)" Classes="BodyStrongTextBlockStyle" />
                                     <TextBox Text="{Binding SelectedMap.MapInfo.MinimapPath, Mode=TwoWay}"
-                                             Watermark="Ex. FortniteGame/Content/Athena/UI/Minimap_Athena_Terrain" />
+                                             PlaceholderText="Ex. FortniteGame/Content/Athena/UI/Minimap_Athena_Terrain" />
                                 </StackPanel>
 
                                 <CheckBox Content="Non-Display Map"

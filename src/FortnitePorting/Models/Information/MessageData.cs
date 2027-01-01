@@ -6,6 +6,15 @@ using FluentAvalonia.UI.Controls;
 using Material.Icons;
 
 namespace FortnitePorting.Models.Information;
+
+public enum InfoBarSeverity
+{
+    Informational,
+    Success,
+    Warning,
+    Error
+}
+
 public partial class MessageData : ObservableObject
 {
     [ObservableProperty] private string _title;

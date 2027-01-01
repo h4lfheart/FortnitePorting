@@ -1,22 +1,32 @@
+using Avalonia;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 
 namespace FortnitePorting.Controls.Settings;
 
 public partial class SettingsItem : UserControl
 {
-    [AvaDirectProperty] private string _title;
-    [AvaDirectProperty] private string _description;
-    
-    [AvaDirectProperty] private Control? _header;
-    [AvaDirectProperty] private Control? _titleContent;
-    [AvaDirectProperty] private Control? _content;
-    [AvaDirectProperty] private Control? _footer;
-    
+    [GeneratedDirectProperty]
+    public partial string Title { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial string Description { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? Header { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? TitleContent { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? Content { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? Footer { get; set; }
+
     public SettingsItemModel Model { get; } = new();
-    
+
     public SettingsItem()
     {
         InitializeComponent();

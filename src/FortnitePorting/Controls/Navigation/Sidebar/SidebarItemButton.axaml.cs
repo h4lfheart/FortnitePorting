@@ -8,26 +8,47 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 using Material.Icons;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
 public partial class SidebarItemButton : UserControl, ISidebarItem
 {
-    [AvaDirectProperty] private string _text;
-    [AvaDirectProperty] private MaterialIconKind? _icon;
-    [AvaDirectProperty] private Bitmap? _iconBitmap;
-    [AvaDirectProperty] private bool _isSelectable = true;
-    [AvaDirectProperty] private Control? _footer;
-    [AvaDirectProperty] private int _notificationCount = 0;
-    [AvaDirectProperty] private bool _isExpanded = false;
-    [AvaDirectProperty] private bool _hasItems = false;
-    [AvaDirectProperty] private MaterialIconKind _chevronIcon = MaterialIconKind.ChevronRight;
-    
-    [AvaStyledProperty] private bool _isSelected = false;
-    [AvaStyledProperty] private bool _isDragOver = false;
-    [AvaStyledProperty] private bool _canReorder = false;
+    [GeneratedDirectProperty]
+    public partial string Text { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial MaterialIconKind? Icon { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Bitmap? IconBitmap { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsSelectable { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial Control? Footer { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial int NotificationCount { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsExpanded { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool HasItems { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial MaterialIconKind ChevronIcon { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool IsSelected { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool IsDragOver { get; set; }
+
+    [GeneratedStyledProperty(DefaultValue = false)]
+    public partial bool CanReorder { get; set; }
 
     public ObservableCollection<ISidebarItem> Items { get; } = [];
     
@@ -44,11 +65,17 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
 
     public bool ShouldShowIcon => IconBitmap is not null || Icon is not null;
 
+    private static readonly DataFormat<string> SidebarItemFormat = DataFormat.CreateStringApplicationFormat("FortnitePorting.SidebarItemButton");
+    private static SidebarItemButton? _draggedButton;
+
     private Vector2? _dragStartPoint;
+    private PointerPressedEventArgs? _dragPressArgs;
     private const double DragThreshold = 25.0;
 
     public SidebarItemButton()
     {
+        IsSelectable = true;
+        ChevronIcon = MaterialIconKind.ChevronRight;
         InitializeComponent();
         
         DragDrop.SetAllowDrop(this, true);
@@ -107,6 +134,7 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
         {
             var point = e.GetPosition(this);
             _dragStartPoint = new Vector2((float)point.X, (float)point.Y);
+            _dragPressArgs = e;
         }
     }
 
@@ -122,14 +150,22 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
                 (float)(currentPoint.Y - _dragStartPoint.Value.Y)
             );
 
-            if (diff.Length() > DragThreshold)
+            if (diff.Length() > DragThreshold && _dragPressArgs is { } pressArgs)
             {
-                var data = new DataObject();
-                data.Set("SidebarItemButton", this);
-                
-                await DragDrop.DoDragDrop(e, data, DragDropEffects.Move);
-                
-                _dragStartPoint = null;
+                var data = new DataTransfer();
+                data.Add(DataTransferItem.Create(SidebarItemFormat, nameof(SidebarItemButton)));
+
+                _draggedButton = this;
+                try
+                {
+                    await DragDrop.DoDragDropAsync(pressArgs, data, DragDropEffects.Move);
+                }
+                finally
+                {
+                    _draggedButton = null;
+                    _dragStartPoint = null;
+                    _dragPressArgs = null;
+                }
             }
         }
     }
@@ -137,15 +173,16 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _dragStartPoint = null;
+        _dragPressArgs = null;
     }
 
     private void OnDragEnter(object? sender, DragEventArgs e)
     {
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            var sourceButton = e.Data.Get("SidebarItemButton") as SidebarItemButton;
+            var sourceButton = _draggedButton;
             if (sourceButton != this && sourceButton?.CanReorder == true)
             {
                 e.DragEffects = DragDropEffects.Move;
@@ -164,9 +201,9 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
     {
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            var sourceButton = e.Data.Get("SidebarItemButton") as SidebarItemButton;
+            var sourceButton = _draggedButton;
             if (sourceButton != this && sourceButton?.CanReorder == true)
             {
                 e.DragEffects = DragDropEffects.Move;
@@ -195,9 +232,9 @@ public partial class SidebarItemButton : UserControl, ISidebarItem
         
         if (!CanReorder) return;
         
-        if (e.Data.Contains("SidebarItemButton"))
+        if (e.DataTransfer.Contains(SidebarItemFormat))
         {
-            if (e.Data.Get("SidebarItemButton") is SidebarItemButton sourceButton && sourceButton != this && sourceButton.CanReorder)
+            if (_draggedButton is { CanReorder: true } sourceButton && sourceButton != this)
             {
                 RaiseEvent(new SidebarItemDragDropEventArgs(sourceButton, this)
                 {

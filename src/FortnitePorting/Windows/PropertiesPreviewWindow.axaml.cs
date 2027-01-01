@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
-using FluentAvalonia.UI.Controls;
+using FortnitePorting.Controls;
 using FortnitePorting.Extensions;
 using FortnitePorting.Framework;
 using FortnitePorting.Models.AvaloniaEdit;
@@ -121,7 +121,7 @@ public partial class PropertiesPreviewWindow : PreviewWindowBase<PropertiesPrevi
         window.WindowModel.SelectedAsset = container;
     }
 
-    private void OnTabClosed(TabView sender, TabViewTabCloseRequestedEventArgs args)
+    private void OnTabClosed(object? sender, TabBarCloseRequestedEventArgs args)
     {
         RemoveTabAndCloseIfEmpty(WindowModel.Assets, args.Item);
     }

@@ -120,7 +120,7 @@
                             <controls:SettingsItem Title="Level of Detail"
                                                    Description="Level of Detail that should be imported for each mesh. The highest quality starts at zero and reduces as the LOD increases.">
                                 <controls:SettingsItem.Footer>
-                                    <ui:NumberBox Value="{Binding TargetLOD}"
+                                    <ui:FANumberBox Value="{Binding TargetLOD}"
                                                   Minimum="0"
                                                   SpinButtonPlacementMode="Inline"/>
                                 </controls:SettingsItem.Footer>

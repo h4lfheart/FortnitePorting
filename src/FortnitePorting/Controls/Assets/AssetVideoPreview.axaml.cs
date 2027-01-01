@@ -7,7 +7,6 @@ using Avalonia.Input;
 using FortnitePorting.Models.API.Responses;
 using FortnitePorting.Services;
 using LibVLCSharp.Shared;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls.Assets;
 
@@ -15,8 +14,11 @@ public partial class AssetVideoPreview : UserControl
 {
     private static readonly Lazy<LibVLC> SharedLibVLC = new(CreateLibVLC);
 
-    [AvaStyledProperty] private string _cosmeticId = string.Empty;
-    [AvaDirectProperty] private bool _isVideoReady;
+    [GeneratedStyledProperty(DefaultValue = "")]
+    public partial string CosmeticId { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial bool IsVideoReady { get; set; }
 
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
 

@@ -10,7 +10,7 @@
     <Panel>
         <TextBox x:Name="PART_TextBox"
                  Text="{Binding Text, RelativeSource={RelativeSource AncestorType=controls:SearchBar}, Mode=TwoWay}"
-                 Watermark="{Binding Watermark, RelativeSource={RelativeSource AncestorType=controls:SearchBar}}"
+                 PlaceholderText="{Binding Watermark, RelativeSource={RelativeSource AncestorType=controls:SearchBar}}"
                  Padding="12,0,36,0" />
 
         <Border x:Name="PART_ClearBorder"

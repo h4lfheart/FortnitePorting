@@ -64,7 +64,7 @@
                                      IsVisible="{Binding Profile.ArchiveDirectoryEnabled}">
                     <controls:SettingsItem.Footer>
                         <StackPanel Orientation="Horizontal">
-                            <TextBox Text="{Binding Profile.ArchiveDirectory}" Watermark="Ex. C:/Program Files/Epic Games/Fortnite/FortniteGame/Content/Paks"/>
+                            <TextBox Text="{Binding Profile.ArchiveDirectory}" PlaceholderText="Ex. C:/Program Files/Epic Games/Fortnite/FortniteGame/Content/Paks"/>
                             <Button Margin="4 0 0 0" Command="{Binding Profile.BrowseArchivePath}">
                                 <avalonia:MaterialIcon Kind="Folder"/>
                             </Button>
@@ -91,7 +91,7 @@
                                        IsVisible="{Binding Profile.IsCustom}">
                     <controls:SettingsItem.Footer>
                         <StackPanel Orientation="Horizontal">
-                            <TextBox Text="{Binding Profile.FetchVersion}" Watermark="Ex. 32.10"/>
+                            <TextBox Text="{Binding Profile.FetchVersion}" PlaceholderText="Ex. 32.10"/>
                             <Button Margin="4 0 0 0"
                                     ToolTip.Tip="Fetch"
                                     IsEnabled="{Binding Profile.CanFetchVersion}"
@@ -105,7 +105,7 @@
                                      Description="The encryption keys required to decrypt Fortnite's game files." 
                                      IsVisible="{Binding Profile.EncryptionKeyEnabled}">
                     <controls:SettingsItem.Footer>
-                        <TextBox Text="{Binding Profile.MainKey.KeyString}" Watermark="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000"/>
+                        <TextBox Text="{Binding Profile.MainKey.KeyString}" PlaceholderText="Ex. 0x0000000000000000000000000000000000000000000000000000000000000000"/>
                     </controls:SettingsItem.Footer>
                 </controls:SettingsItem>
                 <controls:SettingsItem Title="Mappings File" 
@@ -115,7 +115,7 @@
                         <StackPanel Orientation="Horizontal">
                             <CheckBox IsChecked="{Binding Profile.UseMappingsFile}"/>
                             <TextBox Text="{Binding Profile.MappingsFile}" 
-                                     Watermark="Ex. C:/Users/FortnitePorting/Downloads/Mappings.usmap" 
+                                     PlaceholderText="Ex. C:/Users/FortnitePorting/Downloads/Mappings.usmap" 
                                      IsEnabled="{Binding Profile.UseMappingsFile}"
                                      MaxWidth="500"/>
                             <Button Margin="4 0 0 0" Command="{Binding Profile.BrowseMappingsFile}" IsEnabled="{Binding Profile.UseMappingsFile}">

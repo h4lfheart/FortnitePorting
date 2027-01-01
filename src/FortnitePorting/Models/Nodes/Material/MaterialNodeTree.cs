@@ -597,7 +597,7 @@ public class MaterialNodeTree : NodeTree
                 var defaultValue = expression.GetOrDefault<float>("DefaultValue");
                 
                 node.Label = name;
-                node.Content = new NumberBox
+                node.Content = new FANumberBox
                 {
                     Value = defaultValue,
                     Minimum = Math.Min(sliderMin, defaultValue),
@@ -609,7 +609,7 @@ public class MaterialNodeTree : NodeTree
             case "MaterialExpressionConstant":
             {
                 var value = expression.GetOrDefault<float>("R");
-                node.Content = new NumberBox
+                node.Content = new FANumberBox
                 {
                     Value = value,
                     Margin = SpaceExtension.Space(1)

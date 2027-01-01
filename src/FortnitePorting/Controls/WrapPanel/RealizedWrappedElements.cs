@@ -141,7 +141,7 @@ internal class RealizedWrappedElements
             return (-1, new UVSize(viewportStart.Orientation));
 
         // If we're at 0 then display the first item.
-        if (MathUtilities.IsZero(viewportStart.U) && MathUtilities.IsZero(viewportStart.V))
+        if (Math.Abs(viewportStart.U) < 1e-6 && Math.Abs(viewportStart.V) < 1e-6)
             return (0, new UVSize(viewportStart.Orientation));
 
         if (_positions is not null && !_startUUnstable)

@@ -1,11 +1,12 @@
+using Avalonia;
 using Avalonia.Controls;
-using Lucdem.Avalonia.SourceGenerators.Attributes;
 
 namespace FortnitePorting.Controls.Navigation.Sidebar;
 
 public partial class SidebarItemText : UserControl, ISidebarItem
 {
-    [AvaDirectProperty] private string _text;
+    [GeneratedDirectProperty]
+    public partial string Text { get; set; }
 
     public SidebarItemText()
     {

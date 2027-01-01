@@ -14,7 +14,7 @@
         x:DataType="windowModels:AppWindowModel"
         Width="1600" Height="900" RequestedThemeVariant="Dark" Background="{DynamicResource WindowBackgroundBrush}"
         TransparencyLevelHint="{Binding Settings.Application.TransparencyHints}"
-        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
         FontFamily="{StaticResource SFTextRegular}"
         WindowStartupLocation="CenterScreen" ClosingBehavior="OwnerAndChildWindows"
         ExtendClientAreaTitleBarHeightHint="35"
